@@ -1,0 +1,24 @@
+NILESH AI FUND MANAGER — MASTER CHECKPOINT
+Date: 16-Dec-2026
+Latest package built: Round 189 / Mobile Paper Build
+Base artifact: NILESH_AI_Fund_Manager_Round188_NoTermux_Chrome.zip
+
+ROUND 189 CHANGES
+- Corrected package-level release identity to Round 189 while preserving historical internal references.
+- Added a compact status strip: local paper dashboard, Groww connection not verified, live orders off.
+- Updated Hindi quick-start instructions.
+- Preserved the existing dashboard behavior and local browser paper state.
+
+VERIFICATION
+- Inline JavaScript syntax: 27/27 PASS.
+- Manifest JSON parse and icon paths: PASS.
+- ZIP integrity: PASS.
+- Physical Android Chrome runtime test: NOT DONE.
+- Groww authenticated connection/live feed: NOT VERIFIED.
+- Backend hosting/deployment: NOT DONE.
+- Broker order execution: DISABLED / NOT IMPLEMENTED.
+
+NEXT STEP
+- User should open extracted Round189 index.html in Chrome and confirm whether dashboard renders on the OnePlus phone.
+- If browser preview works, continue secure HTTPS backend deployment and read-only Groww connection separately.
+- Keep NIFTY-only options buying, 30 paper sessions, and all existing risk locks. No live orders until paper validation and separate explicit approval.

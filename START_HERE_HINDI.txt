@@ -1,0 +1,24 @@
+NILESH AI FUND MANAGER — ROUND 190
+
+ANDROID CHROME PAR KHOLNE KA TARIKA (GITHUB / TERMUX KI ZAROORAT NAHI):
+1. ZIP ko phone ke Downloads folder mein save karein.
+2. File Manager mein ZIP par tap karke Extract / Unzip chunein.
+3. Extract kiye hue folder ko kholein.
+4. index.html par tap karein; Open with aaye to Chrome chunein.
+5. ZIP ke andar se file ka preview na kholein. Pehle poora ZIP extract karein.
+
+AGAR CHROME MEIN NA KHULE YA BLANK SCREEN AAYE:
+- Confirm karein ki index.html extract folder ke andar hai; ZIP preview se na kholein.
+- File Manager mein index.html ko long-press karke Share / Open with > Chrome try karein.
+- Agar error panel aaye, uska exact text bhejein. Agar koi panel nahi aaye, Chrome address bar aur screen ka screenshot bhejein.
+- Physical OnePlus Chrome runtime test abhi is build ke saath complete nahi hua hai; isliye phone par khulne ka claim nahi kiya ja raha.
+
+APP STATUS / SAFETY:
+- Local browser paper dashboard; demo/synthetic prices real market prices nahi hain.
+- Groww authenticated connection aur live market feed verified nahi hain.
+- Live broker orders disabled / implemented nahi hain.
+- NIFTY-only options buying; 30 paper sessions aur separate explicit approval required before any future live-order work.
+- API key, secret, access token, OTP ya password chat / HTML / ZIP mein kabhi share na karein.
+- Paper journal browser ke local storage mein hota hai. Browser data clear karne se pehle JSON backup export karein.
+
+NOTE: Static ZIP ko Chrome mein local file ke roop mein kholna hosting/deployment nahi hai. Secure Groww backend ke liye alag HTTPS hosting abhi pending hai.

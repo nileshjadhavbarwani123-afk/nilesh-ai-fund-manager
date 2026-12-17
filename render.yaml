@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: nilesh-ai-fund-manager-preview
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

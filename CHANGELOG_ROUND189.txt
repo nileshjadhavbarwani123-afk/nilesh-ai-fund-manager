@@ -1,0 +1,6 @@
+ROUND 189 — RELEASE LABEL + MOBILE STATUS CLARITY
+- Continued from the exact Round 188 No-Termux Chrome ZIP.
+- Updated the visible package identity to Round 189 (without rewriting historical internal round references).
+- Added a compact status strip clearly stating local paper preview, unverified Groww connection, and disabled live orders.
+- Preserved existing dashboard logic and local paper data behavior.
+- No broker order routing, Groww authentication, or live-feed claim added.

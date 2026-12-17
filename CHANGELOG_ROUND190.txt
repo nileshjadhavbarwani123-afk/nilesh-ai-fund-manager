@@ -1,0 +1,7 @@
+ROUND 190 — MOBILE OPEN INSTRUCTIONS + RELEASE METADATA CLEANUP
+- Continued directly from Round 189 Mobile Paper ZIP; no restart and no dashboard logic rewrite.
+- Corrected stale release metadata in HTML and PWA manifest to Round 190.
+- Rewrote Hindi quick-start with exact extract-first Android Chrome steps; explicitly no GitHub or Termux required for local preview.
+- Added clear recovery instructions for blank screen and error diagnostic panel.
+- Explicitly documented unverified Groww connection, synthetic/demo prices, disabled live orders, and pending physical Android runtime test.
+- Existing paper dashboard behavior and risk locks preserved.

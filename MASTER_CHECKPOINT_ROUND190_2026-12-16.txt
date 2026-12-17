@@ -1,0 +1,25 @@
+NILESH AI FUND MANAGER — MASTER CHECKPOINT
+Date: 16-Dec-2026
+Latest package: Round 190 / Mobile Open Instructions + Metadata Cleanup
+Base artifact: Round 189 Mobile Paper ZIP
+
+ROUND 190 CHANGES
+- Release metadata corrected to Round 190 in HTML and PWA manifest.
+- Hindi Android Chrome open instructions made explicit: download ZIP, extract fully, open extracted index.html in Chrome.
+- No GitHub or Termux required for local browser preview.
+- Blank-screen recovery steps documented.
+- Safety/status disclosures retained: local paper preview, synthetic prices, Groww not verified, live orders disabled.
+
+VERIFICATION
+- 27/27 inline JavaScript syntax checks pass.
+- Manifest JSON and icon paths pass.
+- ZIP integrity checked after packaging.
+- Physical Android Chrome runtime test NOT DONE.
+- Groww authentication/live feed NOT VERIFIED.
+- HTTPS hosting NOT DONE.
+- Live broker orders DISABLED / NOT IMPLEMENTED.
+
+NEXT STEP
+- User opens extracted index.html in Chrome on OnePlus and reports render/error.
+- After local browser confirmation, proceed with secure HTTPS backend deployment and read-only Groww verification.
+- Preserve NIFTY-only options buying, 30 paper sessions, existing risk locks, and explicit approval. No live orders until paper validation and separate explicit approval.

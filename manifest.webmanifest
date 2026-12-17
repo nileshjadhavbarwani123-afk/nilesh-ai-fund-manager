@@ -1,0 +1,27 @@
+{
+  "id": "./index.html",
+  "name": "NILESH AI Fund Manager",
+  "short_name": "NILESH AI",
+  "description": "Round 190 NIFTY mobile paper dashboard. Local browser preview only; no verified Groww feed or live broker orders.",
+  "lang": "hi-IN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

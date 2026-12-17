@@ -1,0 +1,3 @@
+Package scope: Round 190 static dashboard hosting preview only.
+No Groww API integration, live market feed, authentication, or broker order route is added.
+Original Round 190 UI assets and paper-only status are retained.
