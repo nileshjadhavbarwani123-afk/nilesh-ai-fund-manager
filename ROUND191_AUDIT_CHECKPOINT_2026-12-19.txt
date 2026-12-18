@@ -1,0 +1,39 @@
+NILESH AI FUND MANAGER — ROUND 191 AUDIT CHECKPOINT
+Date: 2026-12-19
+Base: main branch / Round 190
+
+STATUS
+- Repository and current main-branch source were inspected through the connected GitHub repository.
+- Round 190 remains the actual code baseline. No source code was changed in this audit.
+- index.html is a large single-file dashboard (about 309 KB).
+- server.mjs is a static-file server with /health and /api/health only.
+- The server health response identifies Round 190, static-paper-preview, Groww not-connected, liveOrders disabled.
+
+CONFIRMED SAFETY / LIMITATIONS
+- Groww authenticated market feed is NOT VERIFIED.
+- Dashboard includes demo/synthetic market values and simulation code; these are not live exchange prices.
+- No broker order placement route exists in server.mjs.
+- Live orders remain disabled / not implemented.
+- The simple decision panel defaults to WAIT and explicitly says the Groww live feed is not verified.
+- The app contains a 30-session paper validation requirement and approval-first wording.
+- Do not put Groww API keys, secrets, access tokens, passwords, or OTPs in GitHub, HTML, ZIP files, or chat.
+
+ROUND 191 AUDIT FINDINGS
+1. UI release labels are inconsistent: document/body/header indicate Round 190, while the launch-status banner still says Round 189 and another banner references Round 168.
+2. The simple panel has TARGET and STOP-LOSS fields defaulting to em dashes and a PAPER P&L field defaulting to ₹0.00. The current source search did not find a direct updater for those simple-panel fields; this needs a focused wiring review before claiming they are live/dynamic.
+3. The simple/advanced toggle exists and its click handler toggles simple-mode, then scrolls to the secure Groww section.
+4. The advanced dashboard has a feed connector scaffold, but a client WebSocket scaffold is not proof of a broker-authenticated feed.
+5. Current Render package is only a static preview server; it does not yet provide secure Groww authentication/session endpoints.
+
+NEXT IMPLEMENTATION ORDER
+A. Fix stale Round 189 / Round 168 release labels and align all visible release metadata.
+B. Wire the simple panel's target, stop-loss, P&L, and decision reason only to validated paper-engine state; show WAIT and em dashes whenever required data is missing or stale.
+C. Add/verify automated regression checks for the above UI wiring and for fail-closed behavior.
+D. Only after those checks, implement a secure backend read-only Groww authentication/quote adapter using server-side secrets; never expose credentials to browser code.
+E. Validate HTTPS deployment and actual read-only Groww responses before calling the feed connected.
+F. Keep all broker order routes absent/disabled. No live trading before 30 completed paper sessions, safety review, and separate explicit user approval.
+
+DO NOT CLAIM
+- Do not claim the app is complete, live, or automatically trading.
+- Do not claim Groww connectivity, live market data, 30-session completion, or passing new tests unless independently verified.
+- Do not overwrite or remove the Round 190 baseline artifacts.
