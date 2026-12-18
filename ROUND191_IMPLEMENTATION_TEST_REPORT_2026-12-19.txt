@@ -1,0 +1,34 @@
+NILESH AI FUND MANAGER — ROUND 191 IMPLEMENTATION TEST REPORT
+Date: 2026-12-19
+Branch: round191-simple-panel-wiring
+Base branch: main / Round 190
+
+CHANGES IN THIS BRANCH
+- Updated HTML document title, description, release metadata and body release marker to Round 191.
+- Updated visible header and launch banner release labels to Round 191.
+- Replaced stale combined-build Round 168 label with "SECURE PAPER PREVIEW".
+- Added refreshSimpleDecisionPanel() to mirror local paper-journal position target, stop-loss and unrealized P&L into the simple screen.
+- The simple screen only shows BUY CE / BUY PE / EXIT when the backend-asserted snapshot receipt is no older than five seconds; otherwise it displays WAIT.
+- P&L is calculated from the local paper journal: realized daily P&L plus open paper position mark-to-entry P&L.
+- No broker execution code or Groww secret handling was added.
+
+CHECKS RUN
+- Retrieved the committed branch version of index.html from GitHub.
+- Extracted 27 inline script blocks and compiled each with JavaScript Function constructor: 27 found, 0 syntax errors.
+- Verified Round 191 release metadata is present.
+- Verified stale Round 189 launch banner text is absent.
+- Verified stale Round 168 combined-build label is absent.
+- Verified simple panel updater exists and is called from the main refresh routine.
+- Verified stale/no accepted snapshot maps the simple decision to WAIT.
+
+LIMITATIONS / NOT YET TESTED
+- No browser DOM/runtime test was run; JavaScript syntax compilation does not prove runtime correctness.
+- No Android Chrome test was run.
+- No Render deployment test was run.
+- No authenticated Groww feed or exchange source was tested. The existing snapshot provenance remains backend-asserted and must not be treated as independently verified live data.
+- No 30-session paper validation completion is claimed.
+- Live broker orders remain disabled and not implemented.
+
+REVIEW
+- Changes are isolated on a feature branch. Round 190 main branch baseline remains unchanged.
+- Review the branch before merging or deploying.
