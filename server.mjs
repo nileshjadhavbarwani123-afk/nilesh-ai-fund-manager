@@ -21,7 +21,7 @@ const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url || "/", "http://localhost").pathname;
     if (pathname === "/health" || pathname === "/api/health") {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-      res.end(JSON.stringify({ ok: true, app: "NILESH AI Fund Manager", release: "Round 190", mode: "static-paper-preview", groww: "not-connected", liveOrders: "disabled" }));
+      res.end(JSON.stringify({ ok: true, app: "NILESH AI Fund Manager", release: "Round 191", mode: "static-paper-preview", groww: "not-connected", liveOrders: "disabled" }));
       return;
     }
 
@@ -46,5 +46,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 190 preview listening on ${PORT}`);
+  console.log(`NILESH AI Fund Manager Round 191 preview listening on ${PORT}`);
 });
