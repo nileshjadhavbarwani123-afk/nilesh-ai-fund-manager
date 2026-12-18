@@ -38,5 +38,6 @@ test("missing or stale accepted snapshot fails closed to WAIT", () => {
 test("server health endpoint explicitly keeps Groww disconnected and live orders disabled", () => {
   assert.match(server, /groww: "not-connected"/);
   assert.match(server, /liveOrders: "disabled"/);
-  assert.doesNotMatch(server, /placeOrder|createOrder|/);
+  assert.equal(server.includes("placeOrder"), false);
+  assert.equal(server.includes("createOrder"), false);
 });
