@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs",
+    "check": "node --check server.mjs && node scripts/check-inline.mjs",
     "test": "node --test"
   }
 }
