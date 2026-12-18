@@ -955,6 +955,7 @@ function autoStatus(){
  autoSet('autoLastDecision',lastAutoDecision);
  autoSet('autoEntries',currentDayTrades().length+' / '+MAX_TRADES_DAY);
  autoSet('autoPosition',open?open.side+' · '+open.instrument:'NONE');
+ if(typeof refreshSimpleDecisionPanel==='function')refreshSimpleDecisionPanel();
 }
 function autoRiskLockState(x){
  // Fail closed: corrupted/missing risk counters must never be interpreted as a safe-to-trade state.
