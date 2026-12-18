@@ -1,0 +1,25 @@
+name: Round 191 checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, round191-simple-panel-wiring]
+
+permissions:
+  contents: read
+
+jobs:
+  paper-preview-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check server syntax and inline browser scripts
+        run: npm run check
+      - name: Run Round 191 regression tests
+        run: npm test
