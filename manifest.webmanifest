@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "NILESH AI Fund Manager",
   "short_name": "NILESH AI",
-  "description": "Round 190 NIFTY mobile paper dashboard. Local browser preview only; no verified Groww feed or live broker orders.",
+  "description": "Round 191 NIFTY mobile paper dashboard. Groww feed unverified; live broker orders disabled.",
   "lang": "hi-IN",
   "start_url": "./index.html",
   "scope": "./",
