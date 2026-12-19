@@ -62,3 +62,16 @@ ROUND 191 SIMPLE-PANEL INTEGRATION — COMMIT 4b77470d3f6b292638bb0de8b78e733c12
 - No synthetic prices are used by this publisher. This does not turn demo chart values into market data.
 - Verification performed: GitHub re-fetch confirms index.html contains qtOpenTarget, qtOpenStop, qtOpenPnl and the read-only status publisher. No browser runtime test, deployed URL check, or Groww live-feed verification has been performed yet.
 - package.json still only defines start and server syntax-check scripts. Next work: add actual browser-level regression tests for stale-feed WAIT, no-position blank target/SL/P&L, fresh open-position values, and stale P&L suppression; then verify deployment. Live broker orders remain disabled.
+
+
+ROUND 191 AUTOMATED CHECKS — VERIFIED
+- GitHub Actions workflow .github/workflows/round191-dashboard.yml ran on push commit 083b04908b9b8c01fc3201b40e30fef7fed4b3e7.
+- Run 50431775906 / job dashboard-tests completed successfully. Steps checkout, setup Node 22, npm test --if-present, and npm run check all completed.
+- Test log confirms 4 tests, 4 passed, 0 failed. Coverage: inline browser-script syntax; required compact panel fields; AI_AUTO paper-engine linkage and stale-feed WAIT behavior; no broker order action in the simple panel.
+- This is source-level regression coverage, not an end-to-end browser/deployment test or Groww connectivity proof.
+
+ROUND 191 HINDI SIMPLE DASHBOARD — COMMIT f62ada744c416b5865ec1f14f91deacc941be471
+- Localized visible compact dashboard labels, buttons, approval card, and status prefix into Hindi while retaining standard signal codes BUY CE / BUY PE / WAIT and technical reason text where applicable.
+- Advanced/technical sections were not translated in this pass and remain separate; no data or execution logic was intentionally changed.
+- Recheck GitHub Actions after this localization commit before calling the change verified.
+- Groww live feed remains unverified; live orders remain disabled.
