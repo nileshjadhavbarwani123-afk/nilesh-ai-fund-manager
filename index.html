@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -37,7 +37,7 @@ body.simple-view .quicknav a:not([href="#overview"]):not([href="#autoPaperEngine
 
 </style></head>
 <body data-release="Round 190" data-mode="PAPER_ONLY" class="simple-mode">
-<noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript बंद है। NILESH AI Fund Manager चलाने के लिए Chrome में JavaScript चालू करें।</div></noscript>
+<noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
 <script>
 /* Round 110 startup failsafe: surface runtime errors instead of a silent blank screen. */
 (()=>{
@@ -77,15 +77,15 @@ body.simple-mode section.section.card:not(#simpleDecisionPanel){display:none!imp
 body:not(.simple-mode) #simpleDecisionPanel{display:block}
 </style>
 <section class="section card" id="simpleDecisionPanel">
- <div class="row" style="justify-content:space-between;align-items:center"><div><div class="small">AI फंड मैनेजर · निफ्टी ऑप्शंस</div><div class="decision-main" id="simpleDecision">WAIT</div></div><span class="pill" id="simpleModeBadge">केवल अभ्यास</span></div>
- <p class="small" id="simpleDecisionReason" role="status">Groww का लाइव बाज़ार डेटा अभी सत्यापित नहीं है। इसलिए अभी BUY/SELL संकेत नहीं दिया जाएगा।</p>
+ <div class="row" style="justify-content:space-between;align-items:center"><div><div class="small">AI FUND MANAGER · NIFTY OPTIONS</div><div class="decision-main" id="simpleDecision">WAIT</div></div><span class="pill" id="simpleModeBadge">PAPER ONLY</span></div>
+ <p class="small" id="simpleDecisionReason" role="status">Groww live market data is not verified. BUY/SELL signals are disabled until the feed is authenticated.</p>
  <div class="simple-metrics">
-  <div class="simple-metric"><span class="small">लक्ष्य</span><b id="simpleTarget">—</b></div>
-  <div class="simple-metric"><span class="small">स्टॉप-लॉस</span><b id="simpleStopLoss">—</b></div>
-  <div class="simple-metric"><span class="small">अभ्यास का लाभ/हानि</span><b id="simplePnl">₹0.00</b></div>
+  <div class="simple-metric"><span class="small">TARGET</span><b id="simpleTarget">—</b></div>
+  <div class="simple-metric"><span class="small">STOP-LOSS</span><b id="simpleStopLoss">—</b></div>
+  <div class="simple-metric"><span class="small">PAPER P&L</span><b id="simplePnl">₹0.00</b></div>
  </div>
- <p class="small">30 सत्रों का अभ्यास पूरा होने और सुरक्षा जाँच से पहले असली ऑर्डर बंद रहेंगे। भविष्य में हर असली ट्रेड से पहले आपकी मंज़ूरी ज़रूरी होगी।</p>
- <button type="button" id="simpleAdvancedToggle" class="primary">कनेक्शन और एडवांस सेटिंग खोलें</button>
+ <p class="small">Live orders remain disabled until 30 paper-trading sessions and a safety review are completed. Your approval will be required before every future live trade.</p>
+ <button type="button" id="simpleAdvancedToggle" class="primary">CONNECTION & ADVANCED SETTINGS</button>
 </section>
 
 <header class="top"><div><div class="brand">◈ NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 190</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
@@ -97,28 +97,28 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
 <section class="section card" id="secureGrowwConnect" style="margin:12px 0"><div class="row"><div><h2 class="section-title">Secure Groww Connect</h2><div class="small">Backend session · Read-only · Live orders disabled</div></div><span class="pill" id="secureGrowwState">NOT CONNECTED</span></div><p class="small">App login se secure session khulega. Groww API Key/Secret sirf hosting ke private environment variables mein rakhein—yahan kabhi paste na karein.</p><div class="controls"><input id="appLoginPassword" type="password" autocomplete="current-password" placeholder="App login password"><button class="primary" id="appLoginBtn" type="button">Secure Login</button><button id="appLogoutBtn" type="button">Logout</button></div><div class="actions section"><button id="growwRefreshBtn" type="button" disabled>Refresh Groww Token</button><button id="growwStatusBtn" type="button" disabled>Check Read-only Status</button></div><div class="small" id="secureGrowwMessage" role="status" aria-live="polite">Backend deployed hone aur HTTPS session login ke baad hi connection check hoga. Abhi koi live data verified nahi hai.</div><div class="section" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#344054)"><b>Read-only NIFTY Market Data</b><p class="small">Sirf Groww backend se aaya asli response dikhaya jayega. Is data se abhi BUY/SELL signal generate nahi hota.</p><div class="controls"><input id="growwTradingSymbol" value="NIFTY" maxlength="40" aria-label="Groww trading symbol" placeholder="Groww trading symbol"><select id="growwSegment" aria-label="Market segment"><option value="CASH">CASH</option><option value="FNO" selected>FNO</option></select><button id="growwQuoteBtn" type="button" disabled>Read Quote</button></div><div class="controls" style="margin-top:8px"><input id="growwExpiry" type="date" aria-label="NIFTY option expiry"><button id="growwChainBtn" type="button" disabled>Read Option Chain</button></div><pre id="growwMarketResult" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto" aria-live="polite">WAIT · Login + token refresh + read permission required. No market data verified.</pre></div></section>
 <nav class="quicknav" aria-label="Dashboard navigation">
 <a href="#overview">Overview</a><a href="#institutionalFramework">Institutional Playbook</a><a href="#smartMoneyLab">Smart Money Evidence</a><a href="#decisionEngine">AI Decision</a><a href="#autoPaperEngine">Auto Paper</a><a href="#knowledgeEngine">Finance Learning</a><a href="#universalResearchEngine">Data Research</a><a href="#marketAnalysisLab">Market Analysis</a><a href="#userLearning">My Instructions & Learning</a><a class="advanced-nav" href="#optionEngine">Option Chain</a><a class="advanced-nav" href="#feedGateway">Market Feed</a><a class="advanced-nav" href="#optionIntel">Option Intel</a><a class="advanced-nav" href="#paperLab">Backtest</a>
-<button id="viewModeToggle" type="button" aria-pressed="false">और जानकारी / Advanced</button>
+<button id="viewModeToggle" type="button" aria-pressed="false">ADVANCED VIEW</button>
 </nav>
 <p class="view-mode-note" id="viewModeNote">Simple view: key signals and safety controls are shown. Technical panels are tucked away, not deleted.</p>
-<section id="quickTrade" aria-label="सरल ट्रेडिंग डैशबोर्ड">
- <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><div><div class="label">निफ्टी · अभ्यास मोड</div><div class="qt-signal" id="qtSignal">WAIT</div></div><span class="pill">असली ऑर्डर बंद</span></div>
+<section id="quickTrade" aria-label="SIMPLE TRADING DASHBOARD">
+ <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><div><div class="label">NIFTY · PAPER MODE</div><div class="qt-signal" id="qtSignal">WAIT</div></div><span class="pill">LIVE ORDERS DISABLED</span></div>
  <div class="qt-grid">
-  <div class="qt-box"><span class="qt-label">हर ट्रेड का मुनाफ़ा लक्ष्य</span><div class="qt-value">₹550 net*</div></div>
-  <div class="qt-box"><span class="qt-label">एक दिन की अधिकतम हानि</span><div class="qt-value" style="color:#ff8795">₹100</div></div>
-  <div class="qt-box"><span class="qt-label">हर ट्रेड का अधिकतम जोखिम</span><div class="qt-value">₹50</div></div>
-  <div class="qt-box"><span class="qt-label">आभासी पूँजी</span><div class="qt-value">₹10,000</div></div>
-  <div class="qt-box"><span class="qt-label">खुले अभ्यास ट्रेड का लक्ष्य</span><div class="qt-value" id="qtOpenTarget">—</div></div>
-  <div class="qt-box"><span class="qt-label">खुले अभ्यास ट्रेड का स्टॉप-लॉस</span><div class="qt-value" id="qtOpenStop">—</div></div>
-  <div class="qt-box"><span class="qt-label">अभ्यास ट्रेड का अभी तक का लाभ/हानि</span><div class="qt-value" id="qtOpenPnl">—</div></div>
+  <div class="qt-box"><span class="qt-label">NET PROFIT TARGET / TRADE</span><div class="qt-value">₹550 net*</div></div>
+  <div class="qt-box"><span class="qt-label">MAXIMUM DAILY LOSS</span><div class="qt-value" style="color:#ff8795">₹100</div></div>
+  <div class="qt-box"><span class="qt-label">MAXIMUM RISK / TRADE</span><div class="qt-value">₹50</div></div>
+  <div class="qt-box"><span class="qt-label">VIRTUAL CAPITAL</span><div class="qt-value">₹10,000</div></div>
+  <div class="qt-box"><span class="qt-label">OPEN PAPER TRADE TARGET</span><div class="qt-value" id="qtOpenTarget">—</div></div>
+  <div class="qt-box"><span class="qt-label">OPEN PAPER TRADE STOP-LOSS</span><div class="qt-value" id="qtOpenStop">—</div></div>
+  <div class="qt-box"><span class="qt-label">CURRENT PAPER TRADE P&L</span><div class="qt-value" id="qtOpenPnl">—</div></div>
  </div>
- <div class="qt-actions"><button class="primary" id="qtStart" type="button">AI स्कैनर शुरू करें</button><button id="qtPause" type="button">AI रोकें</button><button id="qtMore" type="button">और जानकारी</button></div>
+ <div class="qt-actions"><button class="primary" id="qtStart" type="button">START AI SCANNER</button><button id="qtPause" type="button">PAUSE AI</button><button id="qtMore" type="button">MORE DETAILS</button></div>
  <div id="qtApprovalCard" class="notice" style="display:none;margin-top:12px;border:1px solid #e5b85c;background:rgba(122,82,18,.16)">
-  <b>AI का अभ्यास ट्रेड प्रस्ताव · आपकी मंज़ूरी ज़रूरी है</b>
-  <div id="qtProposalDetails" class="small" style="margin:8px 0;line-height:1.6">अभी कोई प्रस्ताव नहीं है।</div>
-  <div class="qt-actions"><button class="primary" id="qtApprove" type="button">अभ्यास ट्रेड को मंज़ूरी दें</button><button id="qtReject" type="button">प्रस्ताव अस्वीकार करें</button></div>
-  <p class="small" id="qtApprovalMessage" role="status" aria-live="polite">हर नए अभ्यास ट्रेड के लिए आपकी मंज़ूरी ज़रूरी है। कोई असली ब्रोकर ऑर्डर नहीं भेजा जाएगा।</p>
+  <b>AI PAPER TRADE PROPOSAL · YOUR APPROVAL REQUIRED</b>
+  <div id="qtProposalDetails" class="small" style="margin:8px 0;line-height:1.6">No proposal is available.</div>
+  <div class="qt-actions"><button class="primary" id="qtApprove" type="button">APPROVE PAPER TRADE</button><button id="qtReject" type="button">REJECT PROPOSAL</button></div>
+  <p class="small" id="qtApprovalMessage" role="status" aria-live="polite">Your approval is required for every new paper trade. No live broker order will be sent.</p>
  </div>
- <div class="qt-note" id="qtStatus">AI संकेत: WAIT। BUY CE / BUY PE से पहले ताज़ा और सत्यापित बाज़ार तथा ऑप्शन-चेन डेटा ज़रूरी है। लक्ष्य और हानि-सीमा केवल अभ्यास के नियम हैं, पक्के नतीजे नहीं। *₹550 न्यूनतम अनुमानित शुद्ध लाभ की तय सीमा है।</div>
+ <div class="qt-note" id="qtStatus">AI DECISION: WAIT. Fresh, authenticated market and option-chain data are required before any BUY CE / BUY PE signal. Targets and stop-losses are paper-trading rules, not guaranteed outcomes. ₹550 is the minimum estimated net-profit threshold.</div>
 </section>
 
 
@@ -957,7 +957,7 @@ function autoStatus(){
  }
  if(qStatus){
   const reason=$('autoReason')?.textContent?.trim()||'Waiting for accepted market snapshot.';
-  qStatus.textContent='AI स्थिति: '+(!autoEnabled?'रुका हुआ':fresh?'सक्रिय · केवल अभ्यास':'WAIT · ताज़ा डेटा ज़रूरी')+' · फैसला: '+(fresh?lastAutoDecision:'WAIT')+' · पोज़िशन: '+(open?open.side+' · '+open.instrument:'कोई नहीं')+' · '+reason+' · असली ऑर्डर बंद हैं।';
+  qStatus.textContent='AI स्थिति: '+(!autoEnabled?'रुका हुआ':fresh?'सक्रिय · PAPER ONLY':'WAIT · ताज़ा डेटा ज़रूरी')+' · फैसला: '+(fresh?lastAutoDecision:'WAIT')+' · पोज़िशन: '+(open?open.side+' · '+open.instrument:'कोई नहीं')+' · '+reason+' · LIVE ORDERS DISABLED हैं।';
  }
 }
 function autoRiskLockState(x){
