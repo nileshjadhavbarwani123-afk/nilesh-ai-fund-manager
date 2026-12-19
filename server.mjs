@@ -1,4 +1,5 @@
 import http from "node:http";
+import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,36 @@ const MIME = {
   ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml",
   ".png": "image/png", ".ico": "image/x-icon"
 };
-const token = () => process.env.GROWW_ACCESS_TOKEN || "";
+const directToken = () => process.env.GROWW_ACCESS_TOKEN || "";
+const apiKey = () => process.env.GROWW_API_KEY || "";
+const apiSecret = () => process.env.GROWW_API_SECRET || "";
+const hasAuthConfig = () => Boolean(directToken() || (apiKey() && apiSecret()));
+const authMode = () => directToken() ? "access_token" : (apiKey() && apiSecret() ? "api_key_secret" : "not_configured");
+let cachedGrowwToken = "";
+let cachedGrowwTokenExpiry = 0;
+const getGrowwToken = async () => {
+  if (directToken()) return directToken();
+  if (!apiKey() || !apiSecret()) return "";
+  if (cachedGrowwToken && Date.now() < cachedGrowwTokenExpiry - 60000) return cachedGrowwToken;
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const checksum = createHash("sha256").update(apiSecret() + timestamp).digest("hex");
+  const response = await fetch(new URL("/v1/token/api/access", API), {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${apiKey()}`, "X-API-VERSION": "1.0" },
+    body: JSON.stringify({ key_type: "approval", checksum, timestamp }),
+    signal: AbortSignal.timeout(8000), redirect: "error"
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload.token || payload.isActive === false) {
+    const error = new Error("GROWW_AUTHENTICATION_FAILED");
+    error.status = response.status === 401 || response.status === 403 ? 503 : 502;
+    throw error;
+  }
+  cachedGrowwToken = payload.token;
+  const expiry = payload.expiry ? Date.parse(payload.expiry) : NaN;
+  cachedGrowwTokenExpiry = Number.isFinite(expiry) ? expiry : Date.now() + 5 * 60 * 60 * 1000;
+  return cachedGrowwToken;
+};
 const entitled = () => process.env.GROWW_LIVE_DATA_ENTITLED === "true";
 const strategyAuthorization = false;
 const json = (res, status, data) => {
@@ -37,7 +67,7 @@ const growwFetch = async (pathname, params = {}) => {
   const url = new URL(pathname, API);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
   const response = await fetch(url, {
-    headers: { Accept: "application/json", Authorization: `Bearer ${token()}`, "X-API-VERSION": "1.0" },
+    headers: { Accept: "application/json", Authorization: `Bearer ${await getGrowwToken()}`, "X-API-VERSION": "1.0" },
     signal: AbortSignal.timeout(8000), redirect: "error"
   });
   const payload = await response.json().catch(() => ({}));
@@ -48,8 +78,9 @@ const growwFetch = async (pathname, params = {}) => {
   }
   return payload.payload || {};
 };
-const requireLiveData = () => {
-  if (!token()) throw Object.assign(new Error("GROWW_ACCESS_TOKEN_NOT_CONFIGURED"), { status: 503 });
+const requireLiveData = async () => {
+  const accessToken = await getGrowwToken();
+  if (!accessToken) throw Object.assign(new Error("GROWW_AUTH_NOT_CONFIGURED"), { status: 503 });
   if (!entitled()) throw Object.assign(new Error("LIVE_DATA_SUBSCRIPTION_REQUIRED"), { status: 403 });
 };
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
@@ -59,15 +90,15 @@ const route = async (req, res, pathname) => {
   }
   if (req.method === "GET" && pathname === "/api/groww/status") {
     return json(res, 200, {
-      status: token() && entitled() ? "CONFIGURED_READ_ONLY" : "WAIT",
-      configured: Boolean(token()), liveDataEntitled: entitled(),
+      status: hasAuthConfig() && entitled() ? "CONFIGURED_READ_ONLY" : "WAIT",
+      configured: hasAuthConfig(), authMode: authMode(), liveDataEntitled: entitled(),
       strategyAuthorization, orderRouting: "DISABLED"
     });
   }
   if (req.method !== "POST") return false;
   if (!["/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain"].includes(pathname)) return false;
   const body = await readBody(req);
-  requireLiveData();
+  await requireLiveData();
 
   if (pathname === "/api/groww/ltp") {
     if (!validOptionSymbol(body.exchangeSymbol)) return json(res, 400, { accepted: false, reason: "INVALID_NIFTY_OPTION_SYMBOL" });
@@ -139,7 +170,7 @@ const server = http.createServer(async (req, res) => {
     res.end(body);
   } catch (error) {
     const status = Number.isInteger(error.status) ? error.status : 502;
-    const safeReason = ["GROWW_ACCESS_TOKEN_NOT_CONFIGURED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
+    const safeReason = ["GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
     if (!res.headersSent) json(res, status, { error: safeReason, accepted: false, orderRouting: "DISABLED" });
     else res.destroy();
   }
