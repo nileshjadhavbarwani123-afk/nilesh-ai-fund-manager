@@ -30,5 +30,6 @@ test('quote endpoint requires bid/ask/LTP and provider event-time freshness', ()
 test('cross-origin access is allowlisted and browser cannot submit credentials', () => {
   assert.match(source, /APP_ORIGIN/);
   assert.match(source, /ORIGIN_NOT_ALLOWED/);
-  assert.match(source, /credentials/);
+  assert.match(source, /access-control-allow-origin/);
+  assert.doesNotMatch(source, /access-control-allow-credentials/);
 });
