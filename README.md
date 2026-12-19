@@ -10,7 +10,8 @@ The backend now includes read-only endpoints for Groww status, LTP, quote and op
 
 Set these only in your trusted backend host's secret/environment settings. Never put credentials in the browser, ZIP, GitHub source, or chat.
 
-- `GROWW_ACCESS_TOKEN`: current Groww API access token (not the API key or API secret).
+- `GROWW_ACCESS_TOKEN`: optional direct access token (expires daily at 6:00 AM).
+- `GROWW_API_KEY` and `GROWW_API_SECRET`: alternatively, store the API key and secret here. The backend exchanges them for an access token using Groww's approval flow and caches it until shortly before expiry. Groww's daily approval requirement still applies; approve the key in Groww Cloud when prompted. Never paste these values into chat.
 - `GROWW_LIVE_DATA_ENTITLED`: set to `true` only after the Groww account actually has an active plan that includes Live Data.
 - `APP_ORIGIN`: exact HTTPS origin of the deployed dashboard, e.g. `https://your-dashboard.example`. Multiple origins may be comma-separated.
 - `PORT`: optional; defaults to 3000.
