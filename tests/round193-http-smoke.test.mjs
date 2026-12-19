@@ -57,7 +57,7 @@ test('HTTP smoke test: health is healthy and Groww/order access fails closed', a
     body: JSON.stringify({ exchangeSymbol: 'NSE_NIFTY2612525000CE' })
   });
   assert.equal(quoteResponse.status, 403);
-  assert.equal((await quoteResponse.json()).error, 'GROWW_AUTH_NOT_CONFIGURED');
+  assert.equal((await quoteResponse.json()).error, 'LIVE_DATA_SUBSCRIPTION_REQUIRED');
 
   const orderResponse = await fetch(`${base}/api/orders`, { method: 'POST' });
   assert.equal(orderResponse.status, 405);
