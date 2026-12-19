@@ -37,3 +37,10 @@ DO NOT CLAIM
 - Do not claim the app is complete, live, or automatically trading.
 - Do not claim Groww connectivity, live market data, 30-session completion, or passing new tests unless independently verified.
 - Do not overwrite or remove the Round 190 baseline artifacts.
+
+
+ROUND 191 IMPLEMENTATION UPDATE
+- Commit 71a258f3ac9d971242cc9d58cbe0f7d9467c5c25 updates the two confirmed stale visible labels in index.html: ROUND 189 -> ROUND 190 and ROUND 168 -> ROUND 190.
+- Verified by re-fetching index.html: neither stale label remains; both corrected labels are present.
+- This is a release-label consistency fix only. It does NOT wire target, stop-loss, P&L, or decision reason to validated paper-engine state.
+- No new automated tests have been added or run for browser behavior. Existing dashboard remains a static paper preview; Groww feed and live orders remain unavailable.
