@@ -15,6 +15,11 @@ test('Round 193 backend exposes read-only Groww data routes only', () => {
 
 test('Groww live data fails closed without token and explicit paid entitlement', () => {
   assert.match(source, /GROWW_ACCESS_TOKEN/);
+  assert.match(source, /GROWW_API_KEY/);
+  assert.match(source, /GROWW_API_SECRET/);
+  assert.match(source, /key_type: "approval"/);
+  assert.match(source, /createHash\("sha256"\)/);
+  assert.match(source, /GROWW_AUTH_NOT_CONFIGURED/);
   assert.match(source, /GROWW_LIVE_DATA_ENTITLED === "true"/);
   assert.match(source, /LIVE_DATA_SUBSCRIPTION_REQUIRED/);
   assert.ok(source.includes("Authorization:") && source.includes("Bearer"));
