@@ -77,15 +77,15 @@ body.simple-mode section.section.card:not(#simpleDecisionPanel){display:none!imp
 body:not(.simple-mode) #simpleDecisionPanel{display:block}
 </style>
 <section class="section card" id="simpleDecisionPanel">
- <div class="row" style="justify-content:space-between;align-items:center"><div><div class="small">AI FUND MANAGER · NIFTY OPTIONS</div><div class="decision-main" id="simpleDecision">WAIT</div></div><span class="pill" id="simpleModeBadge">PAPER ONLY</span></div>
- <p class="small" id="simpleDecisionReason" role="status">Groww live market feed abhi verify nahi hua. Isliye koi BUY/SELL signal nahi diya jayega.</p>
+ <div class="row" style="justify-content:space-between;align-items:center"><div><div class="small">AI फंड मैनेजर · निफ्टी ऑप्शंस</div><div class="decision-main" id="simpleDecision">WAIT</div></div><span class="pill" id="simpleModeBadge">केवल अभ्यास</span></div>
+ <p class="small" id="simpleDecisionReason" role="status">Groww का लाइव बाज़ार डेटा अभी सत्यापित नहीं है। इसलिए अभी BUY/SELL संकेत नहीं दिया जाएगा।</p>
  <div class="simple-metrics">
-  <div class="simple-metric"><span class="small">TARGET</span><b id="simpleTarget">—</b></div>
-  <div class="simple-metric"><span class="small">STOP-LOSS</span><b id="simpleStopLoss">—</b></div>
-  <div class="simple-metric"><span class="small">PAPER P&amp;L</span><b id="simplePnl">₹0.00</b></div>
+  <div class="simple-metric"><span class="small">लक्ष्य</span><b id="simpleTarget">—</b></div>
+  <div class="simple-metric"><span class="small">स्टॉप-लॉस</span><b id="simpleStopLoss">—</b></div>
+  <div class="simple-metric"><span class="small">अभ्यास का लाभ/हानि</span><b id="simplePnl">₹0.00</b></div>
  </div>
- <p class="small">30-session paper validation se pehle live order placement band rahega. Har future live trade ke liye aapse approval zaroori hoga.</p>
- <button type="button" id="simpleAdvancedToggle" class="primary">Connection &amp; Advanced Settings खोलें</button>
+ <p class="small">30 सत्रों का अभ्यास पूरा होने और सुरक्षा जाँच से पहले असली ऑर्डर बंद रहेंगे। भविष्य में हर असली ट्रेड से पहले आपकी मंज़ूरी ज़रूरी होगी।</p>
+ <button type="button" id="simpleAdvancedToggle" class="primary">कनेक्शन और एडवांस सेटिंग खोलें</button>
 </section>
 
 <header class="top"><div><div class="brand">◈ NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 190</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
@@ -111,7 +111,7 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="qt-box"><span class="qt-label">खुले अभ्यास ट्रेड का स्टॉप-लॉस</span><div class="qt-value" id="qtOpenStop">—</div></div>
   <div class="qt-box"><span class="qt-label">अभ्यास ट्रेड का अभी तक का लाभ/हानि</span><div class="qt-value" id="qtOpenPnl">—</div></div>
  </div>
- <div class="qt-actions"><button class="primary" id="qtStart" type="button">AI स्कैनर शुरू करें</button><button id="qtPause" type="button">AI रोकें</button><button id="qtMore" type="button">More</button></div>
+ <div class="qt-actions"><button class="primary" id="qtStart" type="button">AI स्कैनर शुरू करें</button><button id="qtPause" type="button">AI रोकें</button><button id="qtMore" type="button">और जानकारी</button></div>
  <div id="qtApprovalCard" class="notice" style="display:none;margin-top:12px;border:1px solid #e5b85c;background:rgba(122,82,18,.16)">
   <b>AI का अभ्यास ट्रेड प्रस्ताव · आपकी मंज़ूरी ज़रूरी है</b>
   <div id="qtProposalDetails" class="small" style="margin:8px 0;line-height:1.6">अभी कोई प्रस्ताव नहीं है।</div>
