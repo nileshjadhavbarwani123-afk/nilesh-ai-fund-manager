@@ -107,6 +107,9 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="qt-box"><span class="qt-label">Daily loss limit</span><div class="qt-value" style="color:#ff8795">₹100</div></div>
   <div class="qt-box"><span class="qt-label">Max risk / trade</span><div class="qt-value">₹50</div></div>
   <div class="qt-box"><span class="qt-label">Virtual capital</span><div class="qt-value">₹10,000</div></div>
+  <div class="qt-box"><span class="qt-label">Open paper target</span><div class="qt-value" id="qtOpenTarget">—</div></div>
+  <div class="qt-box"><span class="qt-label">Open paper stop-loss</span><div class="qt-value" id="qtOpenStop">—</div></div>
+  <div class="qt-box"><span class="qt-label">Unrealized paper P&L</span><div class="qt-value" id="qtOpenPnl">—</div></div>
  </div>
  <div class="qt-actions"><button class="primary" id="qtStart" type="button">Start AI Scanner</button><button id="qtPause" type="button">Pause AI</button><button id="qtMore" type="button">More</button></div>
  <div id="qtApprovalCard" class="notice" style="display:none;margin-top:12px;border:1px solid #e5b85c;background:rgba(122,82,18,.16)">
@@ -938,6 +941,24 @@ function autoStatus(){
  autoSet('autoLastDecision',lastAutoDecision);
  autoSet('autoEntries',currentDayTrades().length+' / '+MAX_TRADES_DAY);
  autoSet('autoPosition',open?open.side+' · '+open.instrument:'NONE');
+ // Round 191: publish a read-only, fail-closed view of the validated AI paper engine.
+ // Never display a stale mark as current P&L and never infer a signal without a fresh accepted snapshot.
+ const qSignal=$('qtSignal'),qTarget=$('qtOpenTarget'),qStop=$('qtOpenStop'),qPnl=$('qtOpenPnl'),qStatus=$('qtStatus');
+ if(qSignal)qSignal.textContent=fresh?lastAutoDecision:'WAIT';
+ if(qTarget)qTarget.textContent=open&&Number.isFinite(Number(open.target))?money(Number(open.target)):'—';
+ if(qStop)qStop.textContent=open&&Number.isFinite(Number(open.sl))?money(Number(open.sl)):'—';
+ if(qPnl){
+  let pnl='—';
+  if(open&&fresh&&Number.isFinite(Number(open.ltp))&&Number(open.ltp)>0){
+   const settlement=PaperRiskUI.settle(Number(open.entry),Number(open.ltp),Number(open.qty));
+   if(settlement&&Number.isFinite(settlement.net))pnl=(settlement.net>=0?'+':'')+money(settlement.net);
+  }else if(open&&!fresh)pnl='STALE · —';
+  qPnl.textContent=pnl;
+ }
+ if(qStatus){
+  const reason=$('autoReason')?.textContent?.trim()||'Waiting for accepted market snapshot.';
+  qStatus.textContent='AI: '+(!autoEnabled?'PAUSED':fresh?'ACTIVE · PAPER ONLY':'WAIT · FRESH FEED REQUIRED')+' · Decision: '+(fresh?lastAutoDecision:'WAIT')+' · Position: '+(open?open.side+' · '+open.instrument:'NONE')+' · '+reason+' Live orders disabled.';
+ }
 }
 function autoRiskLockState(x){
  // Fail closed: corrupted/missing risk counters must never be interpreted as a safe-to-trade state.
