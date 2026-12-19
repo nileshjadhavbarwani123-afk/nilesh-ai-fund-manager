@@ -8,6 +8,10 @@ services:
     envVars:
       - key: GROWW_ACCESS_TOKEN
         sync: false
+      - key: GROWW_API_KEY
+        sync: false
+      - key: GROWW_API_SECRET
+        sync: false
       - key: GROWW_LIVE_DATA_ENTITLED
         sync: false
       - key: APP_ORIGIN
