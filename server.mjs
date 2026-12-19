@@ -5,46 +5,146 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
+const API = "https://api.groww.in";
 const MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".webmanifest": "application/manifest+json",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon"
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml",
+  ".png": "image/png", ".ico": "image/x-icon"
+};
+const token = () => process.env.GROWW_ACCESS_TOKEN || "";
+const entitled = () => process.env.GROWW_LIVE_DATA_ENTITLED === "true";
+const strategyAuthorization = false;
+const json = (res, status, data) => {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
+  res.end(JSON.stringify(data));
+};
+const allowedOrigin = (origin) => {
+  if (!origin) return true;
+  const configured = (process.env.APP_ORIGIN || "").split(",").map(v => v.trim()).filter(Boolean);
+  return configured.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\\d+)?$/.test(origin);
+};
+const readBody = async (req) => {
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 4096) throw Object.assign(new Error("BODY_TOO_LARGE"), { status: 413 });
+  }
+  try { return raw ? JSON.parse(raw) : {}; }
+  catch { throw Object.assign(new Error("INVALID_JSON"), { status: 400 }); }
+};
+const growwFetch = async (pathname, params = {}) => {
+  const url = new URL(pathname, API);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
+  const response = await fetch(url, {
+    headers: { Accept: "application/json", Authorization: `Bearer ${token()}`, "X-API-VERSION": "1.0" },
+    signal: AbortSignal.timeout(8000), redirect: "error"
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.status === "FAILURE") {
+    const error = new Error("GROWW_PROVIDER_ERROR");
+    error.status = response.status === 401 || response.status === 403 ? 502 : 503;
+    throw error;
+  }
+  return payload.payload || {};
+};
+const requireLiveData = () => {
+  if (!token()) throw Object.assign(new Error("GROWW_ACCESS_TOKEN_NOT_CONFIGURED"), { status: 503 });
+  if (!entitled()) throw Object.assign(new Error("LIVE_DATA_SUBSCRIPTION_REQUIRED"), { status: 403 });
+};
+const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
+const route = async (req, res, pathname) => {
+  if (req.method === "GET" && pathname === "/health") {
+    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 193", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
+  }
+  if (req.method === "GET" && pathname === "/api/groww/status") {
+    return json(res, 200, {
+      status: token() && entitled() ? "CONFIGURED_READ_ONLY" : "WAIT",
+      configured: Boolean(token()), liveDataEntitled: entitled(),
+      strategyAuthorization, orderRouting: "DISABLED"
+    });
+  }
+  if (req.method !== "POST") return false;
+  if (!["/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain"].includes(pathname)) return false;
+  const body = await readBody(req);
+  requireLiveData();
+
+  if (pathname === "/api/groww/ltp") {
+    if (!validOptionSymbol(body.exchangeSymbol)) return json(res, 400, { accepted: false, reason: "INVALID_NIFTY_OPTION_SYMBOL" });
+    const data = await growwFetch("/v1/live-data/ltp", { segment: "FNO", exchange_symbols: body.exchangeSymbol });
+    const ltp = data[body.exchangeSymbol];
+    if (typeof ltp !== "number" || !Number.isFinite(ltp) || ltp <= 0) return json(res, 502, { accepted: false, reason: "INVALID_PROVIDER_LTP" });
+    return json(res, 200, { accepted: true, ltp, timestamp: Date.now(), timestampType: "server_received_at_not_exchange_event_time", strategyEligible: false });
+  }
+
+  if (pathname === "/api/groww/quote") {
+    if (!validOptionSymbol(body.exchangeSymbol)) return json(res, 400, { accepted: false, reason: "INVALID_NIFTY_OPTION_SYMBOL" });
+    const data = await growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "FNO", trading_symbol: body.exchangeSymbol.replace(/^NSE_/, "") });
+    const bid = Number(data.bid_price ?? data.depth?.buy?.[0]?.price);
+    const ask = Number(data.offer_price ?? data.depth?.sell?.[0]?.price);
+    const lastPrice = Number(data.last_price);
+    const eventTime = Number(data.last_trade_time);
+    const ageMs = Number.isFinite(eventTime) && eventTime > 0 ? Math.max(0, Date.now() - eventTime) : null;
+    const mid = (bid + ask) / 2;
+    const spreadPct = mid > 0 ? ((ask - bid) / mid) * 100 : null;
+    const valid = [bid, ask, lastPrice].every(v => Number.isFinite(v) && v > 0) &&
+      bid <= ask && ageMs !== null && ageMs <= 3000 &&
+      Number.isFinite(spreadPct) && spreadPct >= 0 && spreadPct <= 5;
+    return json(res, 200, {
+      accepted: valid, reason: valid ? null : "STALE_OR_INVALID_PROVIDER_QUOTE",
+      quote: { bid, ask, lastPrice }, ageMs, spreadPct,
+      providerEventTime: Number.isFinite(eventTime) ? eventTime : null,
+      timestampType: "groww_last_trade_time", strategyEligible: false
+    });
+  }
+
+  if (pathname === "/api/groww/option-chain") {
+    if (typeof body.expiry !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
+    const data = await growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: body.expiry });
+    const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
+    const strikeCount = Object.keys(strikes).length;
+    const underlyingPrice = Number(data.underlying_ltp);
+    return json(res, 200, {
+      accepted: strikeCount > 0 && Number.isFinite(underlyingPrice) && underlyingPrice > 0,
+      strikeCount, underlyingPrice, expiry: body.expiry,
+      reason: strikeCount > 0 ? null : "EMPTY_OR_INVALID_OPTION_CHAIN",
+      strategyEligible: false
+    });
+  }
+  return false;
 };
 
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (!allowedOrigin(origin)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  if (origin) {
+    res.setHeader("access-control-allow-origin", origin);
+    res.setHeader("vary", "Origin");
+    res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
+    res.setHeader("access-control-allow-headers", "Content-Type");
+  }
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   try {
     const pathname = new URL(req.url || "/", "http://localhost").pathname;
-    if (pathname === "/health" || pathname === "/api/health") {
-      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-      res.end(JSON.stringify({ ok: true, app: "NILESH AI Fund Manager", release: "Round 190", mode: "static-paper-preview", groww: "not-connected", liveOrders: "disabled" }));
-      return;
-    }
-
+    const handled = await route(req, res, pathname);
+    if (handled !== false) return;
+    if (req.method !== "GET") return json(res, 405, { error: "METHOD_NOT_ALLOWED" });
     const requested = pathname === "/" ? "/index.html" : decodeURIComponent(pathname);
     const resolved = path.resolve(ROOT, "." + requested);
-    if (!resolved.startsWith(ROOT + path.sep) && resolved !== ROOT) {
-      res.writeHead(403); res.end("Forbidden"); return;
-    }
+    if (!resolved.startsWith(ROOT + path.sep) && resolved !== ROOT) return json(res, 403, { error: "FORBIDDEN" });
     const info = await stat(resolved);
-    if (!info.isFile()) { res.writeHead(404); res.end("Not found"); return; }
+    if (!info.isFile()) return json(res, 404, { error: "NOT_FOUND" });
     const body = await readFile(resolved);
-    res.writeHead(200, {
-      "content-type": MIME[path.extname(resolved).toLowerCase()] || "application/octet-stream",
-      "x-content-type-options": "nosniff",
-      "cache-control": path.basename(resolved) === "index.html" ? "no-cache" : "public, max-age=3600"
-    });
+    res.writeHead(200, { "content-type": MIME[path.extname(resolved).toLowerCase()] || "application/octet-stream", "x-content-type-options": "nosniff", "cache-control": path.basename(resolved) === "index.html" ? "no-cache" : "public, max-age=3600" });
     res.end(body);
-  } catch {
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-    res.end("Not found");
+  } catch (error) {
+    const status = Number.isInteger(error.status) ? error.status : 502;
+    const safeReason = ["GROWW_ACCESS_TOKEN_NOT_CONFIGURED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
+    if (!res.headersSent) json(res, status, { error: safeReason, accepted: false, orderRouting: "DISABLED" });
+    else res.destroy();
   }
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 190 preview listening on ${PORT}`);
+  console.log(`NILESH AI Fund Manager Round 193 read-only backend listening on ${PORT}; live orders disabled`);
 });
