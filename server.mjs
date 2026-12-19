@@ -79,9 +79,9 @@ const growwFetch = async (pathname, params = {}) => {
   return payload.payload || {};
 };
 const requireLiveData = async () => {
+  if (!entitled()) throw Object.assign(new Error("LIVE_DATA_SUBSCRIPTION_REQUIRED"), { status: 403 });
   const accessToken = await getGrowwToken();
   if (!accessToken) throw Object.assign(new Error("GROWW_AUTH_NOT_CONFIGURED"), { status: 503 });
-  if (!entitled()) throw Object.assign(new Error("LIVE_DATA_SUBSCRIPTION_REQUIRED"), { status: 403 });
 };
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
 const route = async (req, res, pathname) => {
