@@ -15,7 +15,7 @@ jobs:
       - run: npm test --if-present
       - run: npm run check
       - name: Package Round 193 Chrome preview
-        run: zip -r NILESH_AI_Fund_Manager_Round_193.zip index.html manifest.webmanifest icon-192.svg package.json server.mjs README.md
+        run: zip -r NILESH_AI_Fund_Manager_Round_193.zip index.html manifest.webmanifest icon-192.svg package.json server.mjs README.md Dockerfile render.yaml tests
       - name: Upload Round 193 ZIP
         uses: actions/upload-artifact@v4
         with:
