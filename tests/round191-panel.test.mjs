@@ -35,7 +35,8 @@ test('compact panel is English-only and does not expose a broker order action', 
   const quickTrade = html.match(/<section id="quickTrade"[\s\S]*?<\/section>/)?.[0];
   assert.ok(panel, 'simple decision panel must exist');
   assert.ok(quickTrade, 'quickTrade section must exist');
-  assert.doesNotMatch(panel + quickTrade, /\\p{Script=Devanagari}/u, 'primary dashboard must be English-only');
+  assert.doesNotMatch(panel, /\\p{Script=Devanagari}/u, 'simple decision panel must be English-only');
+  assert.doesNotMatch(quickTrade, /\\p{Script=Devanagari}/u, 'quick trade panel must be English-only');
   assert.match(quickTrade, /LIVE ORDERS DISABLED/);
   assert.match(quickTrade, /APPROVE PAPER TRADE/);
   assert.match(quickTrade, /No live broker order will be sent/);
