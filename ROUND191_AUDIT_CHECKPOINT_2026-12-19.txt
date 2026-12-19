@@ -52,3 +52,13 @@ FOLLOW-UP VERIFICATION
 - The compact simple panel is not currently subscribed to that engine state. The underlying engine exposes separate status fields (autoLastDecision/autoPosition/autoFeedHealth) and keeps pending proposal state private inside its script closure. A safe panel integration must be implemented inside that same engine closure or through a narrow read-only public status function; do not guess at global variables.
 - package.json currently provides only start and syntax-check scripts; GitHub Actions returned no workflow runs for the label-fix commit. Browser interaction/regression tests have not been run in this environment.
 - Next safe task: add a read-only panel status publisher inside the auto-engine closure, defaulting to WAIT / em dashes unless a fresh accepted snapshot exists; derive open-position target, stop-loss and mark-to-market P&L from the validated AI_AUTO paper position only. Then add browser regression tests and verify on deployment. Keep the live-order route absent.
+
+
+ROUND 191 SIMPLE-PANEL INTEGRATION — COMMIT 4b77470d3f6b292638bb0de8b78e733c12218366
+- Updated index.html in main and re-fetched it from GitHub to verify the new elements and publisher exist.
+- Added compact dashboard fields for open AI paper target, stop-loss and unrealized paper P&L.
+- The existing autoStatus() publisher inside the paper-engine closure now supplies decision, position and reason from the same engine state; it shows WAIT unless the accepted snapshot is fresh (<= 5 seconds).
+- Target and stop-loss are shown only for an open AI_AUTO paper position. P&L is shown only when that position has a fresh valid mark and PaperRiskUI settlement calculation succeeds; otherwise it displays — or STALE · —.
+- No synthetic prices are used by this publisher. This does not turn demo chart values into market data.
+- Verification performed: GitHub re-fetch confirms index.html contains qtOpenTarget, qtOpenStop, qtOpenPnl and the read-only status publisher. No browser runtime test, deployed URL check, or Groww live-feed verification has been performed yet.
+- package.json still only defines start and server syntax-check scripts. Next work: add actual browser-level regression tests for stale-feed WAIT, no-position blank target/SL/P&L, fresh open-position values, and stale P&L suppression; then verify deployment. Live broker orders remain disabled.
