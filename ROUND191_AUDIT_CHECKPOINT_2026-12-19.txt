@@ -44,3 +44,11 @@ ROUND 191 IMPLEMENTATION UPDATE
 - Verified by re-fetching index.html: neither stale label remains; both corrected labels are present.
 - This is a release-label consistency fix only. It does NOT wire target, stop-loss, P&L, or decision reason to validated paper-engine state.
 - No new automated tests have been added or run for browser behavior. Existing dashboard remains a static paper preview; Groww feed and live orders remain unavailable.
+
+
+FOLLOW-UP VERIFICATION
+- Re-fetched the corrected index.html from main and confirmed both stale release labels are gone.
+- Inspected the AI paper engine source: it validates backend-asserted NIFTY snapshots, option-chain contracts, risk limits and approval freshness; AI entries require a separate user approval and are recorded only as paper trades.
+- The compact simple panel is not currently subscribed to that engine state. The underlying engine exposes separate status fields (autoLastDecision/autoPosition/autoFeedHealth) and keeps pending proposal state private inside its script closure. A safe panel integration must be implemented inside that same engine closure or through a narrow read-only public status function; do not guess at global variables.
+- package.json currently provides only start and syntax-check scripts; GitHub Actions returned no workflow runs for the label-fix commit. Browser interaction/regression tests have not been run in this environment.
+- Next safe task: add a read-only panel status publisher inside the auto-engine closure, defaulting to WAIT / em dashes unless a fresh accepted snapshot exists; derive open-position target, stop-loss and mark-to-market P&L from the validated AI_AUTO paper position only. Then add browser regression tests and verify on deployment. Keep the live-order route absent.
