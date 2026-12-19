@@ -29,7 +29,7 @@ test('compact panel is fed by the AI_AUTO paper engine and fails closed on stale
 
 test('compact panel is English-only and does not expose a broker order action', () => {
   assert.match(html, /<html lang="en">/);
-  const panel = html.match(/<section id="simpleDecisionPanel"[\s\S]*?<\/section>/)?.[0];
+  const panel = html.match(/<section\\b(?=[^>]*\\bid="simpleDecisionPanel")[^>]*>[\\s\\S]*?<\\/section>/)?.[0];
   const quickTrade = html.match(/<section id="quickTrade"[\s\S]*?<\/section>/)?.[0];
   assert.ok(panel, 'simple decision panel must exist');
   assert.ok(quickTrade, 'quickTrade section must exist');
