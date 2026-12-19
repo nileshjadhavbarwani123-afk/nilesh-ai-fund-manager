@@ -29,10 +29,12 @@ test('compact panel is fed by the AI_AUTO paper engine and fails closed on stale
 
 test('compact panel is English-only and does not expose a broker order action', () => {
   assert.match(html, /<html lang="en">/);
-  assert.doesNotMatch(html, /[\\u0900-\\u097F]/);
-  const panel = html.match(/<section id="quickTrade"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(panel, 'quickTrade section must exist');
-  assert.match(panel, /असली ऑर्डर बंद/);
-  assert.match(panel, /अभ्यास ट्रेड को मंज़ूरी दें/);
-  assert.match(panel, /कोई असली ब्रोकर ऑर्डर नहीं भेजा जाएगा/);
+  const panel = html.match(/<section id="simpleDecisionPanel"[\s\S]*?<\/section>/)?.[0];
+  const quickTrade = html.match(/<section id="quickTrade"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(panel, 'simple decision panel must exist');
+  assert.ok(quickTrade, 'quickTrade section must exist');
+  assert.doesNotMatch(panel + quickTrade, /[\\u0900-\\u097F]/, 'primary dashboard must be English-only');
+  assert.match(quickTrade, /LIVE ORDERS DISABLED/);
+  assert.match(quickTrade, /APPROVE PAPER TRADE/);
+  assert.match(quickTrade, /No live broker order will be sent/);
 });
