@@ -22,7 +22,7 @@ const json = (res, status, data) => {
 const allowedOrigin = (origin) => {
   if (!origin) return true;
   const configured = (process.env.APP_ORIGIN || "").split(",").map(v => v.trim()).filter(Boolean);
-  return configured.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\\d+)?$/.test(origin);
+  return configured.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 };
 const readBody = async (req) => {
   let raw = "";
@@ -99,7 +99,7 @@ const route = async (req, res, pathname) => {
   }
 
   if (pathname === "/api/groww/option-chain") {
-    if (typeof body.expiry !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
+    if (typeof body.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
     const data = await growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: body.expiry });
     const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
     const strikeCount = Object.keys(strikes).length;
