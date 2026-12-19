@@ -30,7 +30,7 @@ test('compact panel is fed by the AI_AUTO paper engine and fails closed on stale
 test('compact panel does not expose a broker order action', () => {
   const panel = html.match(/<section id="quickTrade"[\s\S]*?<\/section>/)?.[0];
   assert.ok(panel, 'quickTrade section must exist');
-  assert.match(panel, /REAL ORDERS OFF/);
-  assert.match(panel, /Approve paper entry/);
-  assert.match(panel, /No live broker order is sent/);
+  assert.match(panel, /असली ऑर्डर बंद/);
+  assert.match(panel, /अभ्यास ट्रेड को मंज़ूरी दें/);
+  assert.match(panel, /कोई असली ब्रोकर ऑर्डर नहीं भेजा जाएगा/);
 });
