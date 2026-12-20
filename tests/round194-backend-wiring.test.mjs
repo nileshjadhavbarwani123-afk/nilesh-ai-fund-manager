@@ -24,6 +24,8 @@ test('backend contract remains read-only and fails closed without entitlement', 
   assert.match(server, /pathname === "\/api\/groww\/quote"/);
   assert.match(server, /pathname === "\/api\/groww\/option-chain"/);
   assert.match(server, /LIVE_DATA_SUBSCRIPTION_REQUIRED/);
+  assert.match(server, /GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED/);
+  assert.match(server, /response\.status === 403/);
   assert.match(server, /strategyAuthorization = false/);
   assert.match(server, /liveOrders: "DISABLED"/);
 });
@@ -55,4 +57,12 @@ test("Round 196 expiry discovery uses documented historical NIFTY expiries and r
   assert.match(server, /strategyEligible: false/);
   assert.match(html, /id="growwExpiryBtn"/);
   assert.match(html, /api\('\/api\/groww\/expiries'/);
+});
+
+
+test("Round 197 exposes a safe subscription/permission error for Groww HTTP 403 without leaking provider details", () => {
+  assert.match(server, /GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED/);
+  assert.match(server, /error\.status = 403/);
+  assert.match(server, /safeReason = \[.*GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED/s);
+  assert.doesNotMatch(server, /JSON\.stringify\(payload\)/);
 });
