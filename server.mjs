@@ -130,7 +130,7 @@ const route = async (req, res, pathname) => {
   }
 
   if (pathname === "/api/groww/option-chain") {
-    if (typeof body.expiry !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
+    if (typeof body.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
     const side = body.side === "CE" || body.side === "PE" ? body.side : null;
     const data = await growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: body.expiry });
     const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
