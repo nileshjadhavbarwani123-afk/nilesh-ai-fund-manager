@@ -45,3 +45,14 @@ test('Round 195 expiry validation accepts ISO dates and rejects malformed format
   assert.ok(server.includes('!/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)'), 'expiry must validate YYYY-MM-DD format');
   assert.ok(server.includes('reason: "INVALID_EXPIRY"'), 'invalid expiry must be rejected');
 });
+
+ 
+test("Round 196 expiry discovery uses documented historical NIFTY expiries and remains read-only", () => {
+  assert.match(server, /pathname === "\/api\/groww\/expiries"/);
+  assert.match(server, /\/v1\/historical\/expiries/);
+  assert.match(server, /underlying_symbol: "NIFTY"/);
+  assert.match(server, /defaultExpiry: expiries\[0\] \|\| null/);
+  assert.match(server, /strategyEligible: false/);
+  assert.match(html, /id="growwExpiryBtn"/);
+  assert.match(html, /api\('\/api\/groww\/expiries'/);
+});
