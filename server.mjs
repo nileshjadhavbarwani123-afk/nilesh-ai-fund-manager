@@ -130,16 +130,37 @@ const route = async (req, res, pathname) => {
   }
 
   if (pathname === "/api/groww/option-chain") {
-    if (typeof body.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
+    if (typeof body.expiry !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)) return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY" });
+    const side = body.side === "CE" || body.side === "PE" ? body.side : null;
     const data = await growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: body.expiry });
     const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
-    const strikeCount = Object.keys(strikes).length;
+    const strikeEntries = Object.entries(strikes).map(([key, value]) => ({ strike: Number(key), legs: value }))
+      .filter(item => Number.isFinite(item.strike) && item.legs && typeof item.legs === "object");
+    const strikeCount = strikeEntries.length;
     const underlyingPrice = Number(data.underlying_ltp);
-    return json(res, 200, {
+    const base = {
       accepted: strikeCount > 0 && Number.isFinite(underlyingPrice) && underlyingPrice > 0,
       strikeCount, underlyingPrice, expiry: body.expiry,
       reason: strikeCount > 0 ? null : "EMPTY_OR_INVALID_OPTION_CHAIN",
       strategyEligible: false
+    };
+    if (!side || !base.accepted) return json(res, 200, base);
+    const available = strikeEntries.map(item => ({ strike: item.strike, leg: item.legs[side] }))
+      .filter(item => item.leg && typeof item.leg === "object" &&
+        typeof item.leg.trading_symbol === "string" && item.leg.trading_symbol.length > 0);
+    if (!available.length) return json(res, 200, { ...base, accepted: false, reason: "NO_VALID_OPTION_CONTRACT_FOR_SIDE" });
+    available.sort((a, b) => Math.abs(a.strike - underlyingPrice) - Math.abs(b.strike - underlyingPrice));
+    const selected = available[0];
+    const exchangeSymbol = selected.leg.trading_symbol.startsWith("NSE_")
+      ? selected.leg.trading_symbol : "NSE_" + selected.leg.trading_symbol;
+    if (!validOptionSymbol(exchangeSymbol)) return json(res, 200, { ...base, accepted: false, reason: "PROVIDER_RETURNED_INVALID_OPTION_SYMBOL" });
+    const ltp = Number(selected.leg.ltp);
+    return json(res, 200, {
+      ...base,
+      selectedOption: { side, strike: selected.strike, exchangeSymbol, ltp: Number.isFinite(ltp) && ltp > 0 ? ltp : null },
+      selection: "NEAREST_AVAILABLE_ATM_STRIKE",
+      strategyEligible: false,
+      reason: null
     });
   }
   return false;
