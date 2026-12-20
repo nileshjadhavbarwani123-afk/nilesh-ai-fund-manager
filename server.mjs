@@ -83,6 +83,10 @@ const requireLiveData = async () => {
   const accessToken = await getGrowwToken();
   if (!accessToken) throw Object.assign(new Error("GROWW_AUTH_NOT_CONFIGURED"), { status: 503 });
 };
+const requireAuth = async () => {
+  const accessToken = await getGrowwToken();
+  if (!accessToken) throw Object.assign(new Error("GROWW_AUTH_NOT_CONFIGURED"), { status: 503 });
+};
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
 const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
@@ -96,8 +100,22 @@ const route = async (req, res, pathname) => {
     });
   }
   if (req.method !== "POST") return false;
-  if (!["/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain"].includes(pathname)) return false;
+  if (!["/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries"].includes(pathname)) return false;
   const body = await readBody(req);
+  if (pathname === "/api/groww/expiries") {
+    await requireAuth();
+    const nowIndia = new Date(Date.now() + 330 * 60 * 1000);
+    const year = body.year === undefined ? nowIndia.getUTCFullYear() : Number(body.year);
+    const month = body.month === undefined ? nowIndia.getUTCMonth() + 1 : Number(body.month);
+    if (!Number.isInteger(year) || year < nowIndia.getUTCFullYear() || year > nowIndia.getUTCFullYear() + 1 ||
+        !Number.isInteger(month) || month < 1 || month > 12) {
+      return json(res, 400, { accepted: false, reason: "INVALID_EXPIRY_RANGE" });
+    }
+    const data = await growwFetch("/v1/historical/expiries", { exchange: "NSE", underlying_symbol: "NIFTY", year, month });
+    const today = nowIndia.toISOString().slice(0, 10);
+    const expiries = Array.isArray(data.expiries) ? [...new Set(data.expiries.filter(v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today))].sort() : [];
+    return json(res, 200, { accepted: expiries.length > 0, underlying: "NIFTY", year, month, expiries, defaultExpiry: expiries[0] || null, dataType: "HISTORICAL_EXPIRY_REFERENCE_NOT_LIVE_MARKET_DATA", strategyEligible: false, orderRouting: "DISABLED" });
+  }
   await requireLiveData();
 
   if (pathname === "/api/groww/ltp") {
