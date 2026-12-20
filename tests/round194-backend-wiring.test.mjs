@@ -42,6 +42,6 @@ test('Round 195 chooses the nearest available ATM contract only from provider op
 });
 
 test('Round 195 expiry validation accepts ISO dates and rejects malformed format', () => {
-  assert.ok(server.includes(String.raw`!/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)`), 'expiry must validate YYYY-MM-DD format');
+  assert.ok(server.includes('!/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)'), 'expiry must validate YYYY-MM-DD format');
   assert.ok(server.includes('reason: "INVALID_EXPIRY"'), 'invalid expiry must be rejected');
 });
