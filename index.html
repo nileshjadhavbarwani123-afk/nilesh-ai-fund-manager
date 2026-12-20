@@ -2085,7 +2085,7 @@ window.syncPaperJournalToBackend=state=>{chain=chain.then(async()=>{const base=e
  $('appLoginPassword')?.closest('.controls')?.remove();
  $('appLoginBtn')?.remove(); $('appLogoutBtn')?.remove();
  const refresh=$('growwRefreshBtn'), check=$('growwStatusBtn');
- const setReady=()=>{if(quote)quote.disabled=false;if(chain)chain.disabled=false;if(refresh)refresh.disabled=false;if(check)check.disabled=false;};
+ const setReady=()=>{if(quote)quote.disabled=false;if(chain)chain.disabled=false;if(refresh)refresh.disabled=false;if(check)check.disabled=false;if(expiryBtn)expiryBtn.disabled=false;};
  async function api(path,options={}){
   const r=await fetch(path,{...options,cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
   const d=await r.json().catch(()=>({}));
