@@ -2077,23 +2077,52 @@ window.syncPaperJournalToBackend=state=>{chain=chain.then(async()=>{const base=e
 
 
 <script>
-(()=>{
- const $=id=>document.getElementById(id); const state=$('secureGrowwState'), msg=$('secureGrowwMessage'), login=$('appLoginBtn'), logout=$('appLogoutBtn'), refresh=$('growwRefreshBtn'), check=$('growwStatusBtn');
- if(!state||!msg)return;
- const setSession=on=>{refresh.disabled=!on;check.disabled=!on;logout.disabled=!on;$('growwQuoteBtn').disabled=!on;$('growwChainBtn').disabled=!on;state.textContent=on?'APP SESSION ACTIVE':'NOT CONNECTED';};
- async function api(path,options={}){const r=await fetch(path,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP_'+r.status));return d;}
- login?.addEventListener('click',async()=>{msg.textContent='Logging in…';try{await api('/api/session/login',{method:'POST',body:JSON.stringify({password:$('appLoginPassword').value})});$('appLoginPassword').value='';setSession(true);msg.textContent='Secure app session active. Groww token abhi verify nahi hua.';}catch(e){setSession(false);msg.textContent='Login nahi hua: '+e.message;}});
- logout?.addEventListener('click',async()=>{try{await api('/api/session/logout',{method:'POST'});}catch{}setSession(false);msg.textContent='Session logged out.';});
- refresh?.addEventListener('click',async()=>{msg.textContent='Groww token refresh request…';try{const d=await api('/api/groww/auth/refresh',{method:'POST',body:'{}'});msg.textContent=d.message+' Live orders disabled.';}catch(e){msg.textContent='Token refresh nahi hua: '+e.message+'. Groww key/secret server par configure aur daily approval complete hona chahiye.';}});
- check?.addEventListener('click',async()=>{msg.textContent='Read-only account check…';try{const d=await api('/api/groww/status');msg.textContent='Groww authenticated read successful. Read-only mode; live orders disabled. Profile details browser mein expose nahi kiye gaye.';}catch(e){msg.textContent='Groww status verify nahi hua: '+e.message+'. Subscription/permissions ya token check karein.';}});
- const result=$('growwMarketResult');
- $('growwQuoteBtn')?.addEventListener('click',async()=>{const symbol=$('growwTradingSymbol').value.trim().toUpperCase(),segment=$('growwSegment').value;if(!/^[A-Z0-9_-]{2,40}$/.test(symbol)){result.textContent='WAIT · Invalid trading symbol.';return;}result.textContent='Requesting Groww read-only quote…';try{const q=new URLSearchParams({exchange:'NSE',segment,trading_symbol:symbol});const d=await api('/api/groww/quote?'+q.toString());result.textContent='SOURCE: '+d.source+'\nRECEIVED: '+d.receivedAt+'\nREAD-ONLY RESPONSE (not a signal):\n'+JSON.stringify(d.data,null,2);}catch(e){result.textContent='WAIT · Quote unavailable: '+e.message+'. No signal or order.';}});
- $('growwChainBtn')?.addEventListener('click',async()=>{const expiry=$('growwExpiry').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(expiry)){result.textContent='WAIT · Select valid NIFTY expiry date.';return;}result.textContent='Requesting Groww read-only option chain…';try{const d=await api('/api/groww/option-chain?'+new URLSearchParams({expiry_date:expiry}).toString());result.textContent='SOURCE: '+d.source+'\nRECEIVED: '+d.receivedAt+'\nREAD-ONLY OPTION CHAIN (not a signal):\n'+JSON.stringify(d.data,null,2);}catch(e){result.textContent='WAIT · Option chain unavailable: '+e.message+'. Check subscription/permission/expiry. No signal or order.';}});
- setSession(false);
- // Restore the visible session state after a page refresh; the HttpOnly cookie remains server-controlled.
- api('/api/session/status').then(d=>{setSession(d.authenticated===true);if(d.authenticated===true)msg.textContent='Existing secure app session restored. Groww authentication abhi alag se verify karna hoga.';}).catch(()=>setSession(false));
-})();
-</script>
+(()=>{'use strict';
+ const $=id=>document.getElementById(id), state=$('secureGrowwState'), msg=$('secureGrowwMessage');
+ const quote=$('growwQuoteBtn'), chain=$('growwChainBtn'), result=$('growwMarketResult');
+ if(!state||!msg||!result)return;
+ // This app serves its dashboard and API from the same Render service. No separate app-password session exists.
+ $('appLoginPassword')?.closest('.controls')?.remove();
+ $('appLoginBtn')?.remove(); $('appLogoutBtn')?.remove();
+ const refresh=$('growwRefreshBtn'), check=$('growwStatusBtn');
+ const setReady=()=>{if(quote)quote.disabled=false;if(chain)chain.disabled=false;if(refresh)refresh.disabled=false;if(check)check.disabled=false;};
+ async function api(path,options={}){
+  const r=await fetch(path,{...options,cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('HTTP_'+r.status));
+  return d;
+ }
+ async function status(){
+  msg.textContent='Checking Render backend and Groww configuration…';
+  try{
+   const d=await api('/api/groww/status'); setReady();
+   state.textContent=d.status==='CONFIGURED_READ_ONLY'?'READ-ONLY CONFIGURED':'WAIT · DATA NOT ENABLED';
+   msg.textContent='Backend connected. Auth configured: '+(d.configured?'YES':'NO')+
+    ' · Live-data entitlement: '+(d.liveDataEntitled?'YES':'NO')+
+    ' · Strategy: DISABLED · Broker orders: DISABLED.';
+   return d;
+  }catch(e){state.textContent='BACKEND ERROR';msg.textContent='Backend status failed: '+e.message;throw e;}
+ }
+ refresh?.addEventListener('click',()=>status().catch(()=>{}));
+ check?.addEventListener('click',()=>status().catch(()=>{}));
+ quote?.addEventListener('click',async()=>{
+  const symbol=$('growwTradingSymbol').value.trim().toUpperCase();
+  if(!/^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(symbol)){result.textContent='WAIT · Enter the exact NIFTY option symbol, for example NSE_NIFTY…CE or NSE_NIFTY…PE.';return;}
+  result.textContent='Requesting read-only Groww quote…';
+  try{const d=await api('/api/groww/quote',{method:'POST',body:JSON.stringify({exchangeSymbol:symbol})});
+   result.textContent=JSON.stringify(d,null,2)+'\n\nREAD-ONLY · No signal or order.';
+  }catch(e){result.textContent='WAIT · Quote unavailable: '+e.message+'. Check Groww Live Data entitlement and server-side API approval. No order sent.';}
+ });
+ chain?.addEventListener('click',async()=>{
+  const expiry=$('growwExpiry').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(expiry)){result.textContent='WAIT · Select a valid NIFTY expiry.';return;}
+  result.textContent='Requesting read-only NIFTY option chain…';
+  try{const d=await api('/api/groww/option-chain',{method:'POST',body:JSON.stringify({expiry})});
+   result.textContent=JSON.stringify(d,null,2)+'\n\nREAD-ONLY · No signal or order.';
+  }catch(e){result.textContent='WAIT · Option chain unavailable: '+e.message+'. Check Groww Live Data entitlement and server-side API approval. No order sent.';}
+ });
+ setReady(); status().catch(()=>{});
+})();</script>
 
 
 <script id="round174-simple-ui-script">
