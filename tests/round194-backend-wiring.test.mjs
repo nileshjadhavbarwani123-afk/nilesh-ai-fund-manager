@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
+const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+const marker = 'This app serves its dashboard and API from the same Render service.';
+const start = html.indexOf(marker);
+const end = html.indexOf('</script>', start);
+const growwUi = start >= 0 && end >= 0 ? html.slice(start, end) : '';
+
+test('Groww dashboard calls the deployed backend using its actual POST contract', () => {
+  assert.ok(growwUi, 'updated Groww dashboard handler must exist');
+  assert.match(growwUi, /api\('\/api\/groww\/status'\)/);
+  assert.match(growwUi, /api\('\/api\/groww\/quote',\{method:'POST',body:JSON\.stringify\(\{exchangeSymbol:symbol\}\)\}\)/);
+  assert.match(growwUi, /api\('\/api\/groww\/option-chain',\{method:'POST',body:JSON\.stringify\(\{expiry\}\)\}\)/);
+  assert.doesNotMatch(growwUi, /\/api\/session\//);
+  assert.doesNotMatch(growwUi, /\/api\/groww\/auth\/refresh/);
+});
+
+test('backend contract remains read-only and fails closed without entitlement', () => {
+  assert.match(server, /pathname === "\/api\/groww\/status"/);
+  assert.match(server, /pathname === "\/api\/groww\/quote"/);
+  assert.match(server, /pathname === "\/api\/groww\/option-chain"/);
+  assert.match(server, /LIVE_DATA_SUBSCRIPTION_REQUIRED/);
+  assert.match(server, /strategyAuthorization = false/);
+  assert.match(server, /liveOrders: "DISABLED"/);
+});
+
+test('npm test executes the regression suite', () => {
+  assert.equal(pkg.scripts.test, 'node --test tests/*.test.mjs');
+});
