@@ -31,3 +31,12 @@ test('backend contract remains read-only and fails closed without entitlement', 
 test('npm test executes the regression suite', () => {
   assert.equal(pkg.scripts.test, 'node --test tests/*.test.mjs');
 });
+
+test('Round 195 chooses the nearest available ATM contract only from provider option-chain symbols', () => {
+  assert.match(server, /body\.side === "CE" \|\| body\.side === "PE"/);
+  assert.match(server, /NEAREST_AVAILABLE_ATM_STRIKE/);
+  assert.match(server, /trading_symbol/);
+  assert.match(server, /PROVIDER_RETURNED_INVALID_OPTION_SYMBOL/);
+  assert.match(html, /id="growwOptionSide"/);
+  assert.match(html, /selectedOption\?\.exchangeSymbol/);
+});
