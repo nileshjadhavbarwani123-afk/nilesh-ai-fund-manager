@@ -56,6 +56,7 @@ test("Round 196 expiry discovery uses documented historical NIFTY expiries and r
   assert.match(server, /defaultExpiry: expiries\[0\] \|\| null/);
   assert.match(server, /strategyEligible: false/);
   assert.match(html, /id="growwExpiryBtn"/);
+  assert.match(growwUi, /if\(expiryBtn\)expiryBtn\.disabled=false/, 'expiry discovery button must be enabled with the other authenticated read-only controls');
   assert.match(html, /api\('\/api\/groww\/expiries'/);
 });
 
