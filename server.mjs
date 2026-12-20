@@ -72,8 +72,18 @@ const growwFetch = async (pathname, params = {}) => {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.status === "FAILURE") {
+    if (response.status === 403) {
+      const error = new Error("GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED");
+      error.status = 403;
+      throw error;
+    }
+    if (response.status === 401) {
+      const error = new Error("GROWW_AUTHENTICATION_FAILED");
+      error.status = 503;
+      throw error;
+    }
     const error = new Error("GROWW_PROVIDER_ERROR");
-    error.status = response.status === 401 || response.status === 403 ? 502 : 503;
+    error.status = 503;
     throw error;
   }
   return payload.payload || {};
@@ -209,7 +219,7 @@ const server = http.createServer(async (req, res) => {
     res.end(body);
   } catch (error) {
     const status = Number.isInteger(error.status) ? error.status : 502;
-    const safeReason = ["GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
+    const safeReason = ["GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED", "GROWW_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
     if (!res.headersSent) json(res, status, { error: safeReason, accepted: false, orderRouting: "DISABLED" });
     else res.destroy();
   }
