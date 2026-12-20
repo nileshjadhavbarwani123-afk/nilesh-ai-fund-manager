@@ -14,7 +14,7 @@ test('Groww dashboard calls the deployed backend using its actual POST contract'
   assert.ok(growwUi, 'updated Groww dashboard handler must exist');
   assert.match(growwUi, /api\('\/api\/groww\/status'\)/);
   assert.match(growwUi, /api\('\/api\/groww\/quote',\{method:'POST',body:JSON\.stringify\(\{exchangeSymbol:symbol\}\)\}\)/);
-  assert.match(growwUi, /api\('\/api\/groww\/option-chain',\{method:'POST',body:JSON\.stringify\(\{expiry\}\)\}\)/);
+  assert.match(growwUi, /api\\('\/api\\/groww\\/option-chain',\\{method:'POST',body:JSON\\.stringify\\(\\{expiry,side\\}\\)\\}\\)/);
   assert.doesNotMatch(growwUi, /\/api\/session\//);
   assert.doesNotMatch(growwUi, /\/api\/groww\/auth\/refresh/);
 });
