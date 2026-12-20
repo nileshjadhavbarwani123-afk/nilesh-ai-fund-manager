@@ -100,7 +100,7 @@ const requireAuth = async () => {
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
 const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
-    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 193", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
+    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 197", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
   if (req.method === "GET" && pathname === "/api/groww/status") {
     return json(res, 200, {
@@ -226,5 +226,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 193 read-only backend listening on ${PORT}; live orders disabled`);
+  console.log(`NILESH AI Fund Manager Round 197 read-only backend listening on ${PORT}; live orders disabled`);
 });
