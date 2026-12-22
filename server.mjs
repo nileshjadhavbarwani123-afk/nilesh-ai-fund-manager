@@ -45,6 +45,8 @@ const getGrowwToken = async () => {
 };
 const entitled = () => process.env.GROWW_LIVE_DATA_ENTITLED === "true";
 const strategyAuthorization = false;
+// Ephemeral server-side mirror only. The browser local journal remains the user-facing source of truth.
+let paperJournal = { schema: "nilesh-paper-journal/v1", days: [], trades: [] };
 const json = (res, status, data) => {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(data));
@@ -66,7 +68,7 @@ const readBody = async (req) => {
   let raw = "";
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 4096) throw Object.assign(new Error("BODY_TOO_LARGE"), { status: 413 });
+    if (raw.length > 1024 * 1024) throw Object.assign(new Error("BODY_TOO_LARGE"), { status: 413 });
   }
   try { return raw ? JSON.parse(raw) : {}; }
   catch { throw Object.assign(new Error("INVALID_JSON"), { status: 400 }); }
@@ -117,8 +119,53 @@ const route = async (req, res, pathname) => {
       strategyAuthorization, orderRouting: "DISABLED"
     });
   }
+  if (pathname === "/api/paper/journal" && req.method === "GET") {
+    return json(res, 200, {
+      status: "ok", mode: "paper", schema: paperJournal.schema,
+      days: paperJournal.days, trades: paperJournal.trades,
+      storage: "EPHEMERAL_SERVER_MIRROR",
+      persistenceWarning: "Server mirror resets on restart; keep the browser JSON backup.",
+      liveTradingAuthorized: false, orderRouting: "DISABLED"
+    });
+  }
+  if (pathname === "/api/paper/journal" && req.method === "POST") {
+    const body = await readBody(req);
+    if (body.schema !== "nilesh-paper-journal/v1" || !Array.isArray(body.days) ||
+        !Array.isArray(body.trades) || body.days.length > 400 || body.trades.length > 5000 ||
+        typeof body.checksum !== "string" || !/^[a-f0-9]{64}$/.test(body.checksum)) {
+      return json(res, 400, { status: "rejected", reason: "INVALID_JOURNAL_SCHEMA", orderRouting: "DISABLED" });
+    }
+    const days = [...new Set(body.days)];
+    if (days.some(day => typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
+      return json(res, 400, { status: "rejected", reason: "INVALID_JOURNAL_DAYS", orderRouting: "DISABLED" });
+    }
+    const ids = new Set();
+    for (const trade of body.trades) {
+      if (!trade || typeof trade !== "object" || Array.isArray(trade) ||
+          typeof trade.id !== "string" || !trade.id || trade.id.length > 160 ||
+          ids.has(trade.id) || trade.mode !== "paper" ||
+          typeof trade.timestamp !== "string" || !Number.isFinite(Date.parse(trade.timestamp)) ||
+          !["OPEN", "WIN", "LOSS", "BREAKEVEN"].includes(trade.outcome) ||
+          !Number.isFinite(Number(trade.pnl))) {
+        return json(res, 400, { status: "rejected", reason: "INVALID_OR_DUPLICATE_PAPER_TRADE", orderRouting: "DISABLED" });
+      }
+      ids.add(trade.id);
+    }
+    const canonical = { schema: body.schema, days, trades: body.trades };
+    const expected = createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
+    if (expected !== body.checksum) {
+      return json(res, 400, { status: "rejected", reason: "JOURNAL_CHECKSUM_MISMATCH", orderRouting: "DISABLED" });
+    }
+    paperJournal = canonical;
+    return json(res, 200, {
+      status: "saved", mode: "paper", tradeCount: paperJournal.trades.length,
+      storage: "EPHEMERAL_SERVER_MIRROR",
+      persistenceWarning: "Server mirror resets on restart; keep the browser JSON backup.",
+      liveTradingAuthorized: false, orderRouting: "DISABLED"
+    });
+  }
   if (req.method !== "POST") return false;
-  if (!["/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries"].includes(pathname)) return false;
+  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries"].includes(pathname)) return false;
   const body = await readBody(req);
   if (pathname === "/api/groww/expiries") {
     await requireAuth();
@@ -135,6 +182,22 @@ const route = async (req, res, pathname) => {
     return json(res, 200, { accepted: expiries.length > 0, underlying: "NIFTY", year, month, expiries, defaultExpiry: expiries[0] || null, dataType: "HISTORICAL_EXPIRY_REFERENCE_NOT_LIVE_MARKET_DATA", strategyEligible: false, orderRouting: "DISABLED" });
   }
   await requireLiveData();
+
+  if (pathname === "/api/groww/underlying-quote") {
+    const data = await growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY" });
+    const ltp = Number(data.last_price);
+    const eventTime = Number(data.last_trade_time);
+    const ageMs = Number.isFinite(eventTime) && eventTime > 0 ? Date.now() - eventTime : null;
+    const valid = Number.isFinite(ltp) && ltp > 0 && ageMs !== null && ageMs >= -1000 && ageMs <= 5000;
+    return json(res, 200, {
+      accepted: valid, underlying: "NIFTY",
+      reason: valid ? null : "STALE_OR_INVALID_UNDERLYING_QUOTE",
+      ltp: Number.isFinite(ltp) && ltp > 0 ? ltp : null,
+      providerEventTime: Number.isFinite(eventTime) && eventTime > 0 ? eventTime : null,
+      ageMs: Number.isFinite(ageMs) ? Math.max(0, ageMs) : null,
+      strategyEligible: false, orderRouting: "DISABLED"
+    });
+  }
 
   if (pathname === "/api/groww/ltp") {
     if (!validOptionSymbol(body.exchangeSymbol)) return json(res, 400, { accepted: false, reason: "INVALID_NIFTY_OPTION_SYMBOL" });
