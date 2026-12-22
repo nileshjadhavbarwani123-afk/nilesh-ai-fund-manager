@@ -66,6 +66,8 @@ test("Groww status fails closed when credentials and entitlement are absent", as
   assert.equal(response.status, 200);
   assert.equal(body.status, "WAIT");
   assert.equal(body.configured, false);
+  assert.equal(body.authCheck, "MISSING");
+  assert.equal(body.authError, null);
   assert.equal(body.liveDataEntitled, false);
   assert.equal(body.strategyAuthorization, false);
   assert.equal(body.orderRouting, "DISABLED");
