@@ -217,3 +217,17 @@ test("dashboard does not embed broker credentials or enable live order routes", 
   assert.match(html, /orderRouting\s*:\s*[\'"]DISABLED[\'"]/);
   assert.match(html, /No (?:broker )?order (?:was )?sent/i);
 });
+
+
+test("snapshot capability diagnostics list blockers without claiming a market snapshot", async () => {
+  const response = await fetch(baseUrl + "/api/groww/snapshot-capabilities");
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, "WAIT");
+  assert.equal(body.underlying, "NIFTY");
+  assert.equal(body.strategyEligible, false);
+  assert.equal(body.orderRouting, "DISABLED");
+  assert.ok(body.requiredSnapshotFields.includes("ema9"));
+  assert.ok(body.blockers.some(x => x.includes("snapshot assembler")));
+  assert.ok(body.blockers.some(x => x.includes("lot size")));
+});
