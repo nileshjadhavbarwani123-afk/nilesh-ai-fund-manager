@@ -165,7 +165,7 @@ const route = async (req, res, pathname) => {
     });
   }
   if (req.method !== "POST") return false;
-  if (!["/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries"].includes(pathname)) return false;
+  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries"].includes(pathname)) return false;
   const body = await readBody(req);
   if (pathname === "/api/groww/expiries") {
     await requireAuth();
@@ -182,6 +182,22 @@ const route = async (req, res, pathname) => {
     return json(res, 200, { accepted: expiries.length > 0, underlying: "NIFTY", year, month, expiries, defaultExpiry: expiries[0] || null, dataType: "HISTORICAL_EXPIRY_REFERENCE_NOT_LIVE_MARKET_DATA", strategyEligible: false, orderRouting: "DISABLED" });
   }
   await requireLiveData();
+
+  if (pathname === "/api/groww/underlying-quote") {
+    const data = await growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY" });
+    const ltp = Number(data.last_price);
+    const eventTime = Number(data.last_trade_time);
+    const ageMs = Number.isFinite(eventTime) && eventTime > 0 ? Date.now() - eventTime : null;
+    const valid = Number.isFinite(ltp) && ltp > 0 && ageMs !== null && ageMs >= -1000 && ageMs <= 5000;
+    return json(res, 200, {
+      accepted: valid, underlying: "NIFTY",
+      reason: valid ? null : "STALE_OR_INVALID_UNDERLYING_QUOTE",
+      ltp: Number.isFinite(ltp) && ltp > 0 ? ltp : null,
+      providerEventTime: Number.isFinite(eventTime) && eventTime > 0 ? eventTime : null,
+      ageMs: Number.isFinite(ageMs) ? Math.max(0, ageMs) : null,
+      strategyEligible: false, orderRouting: "DISABLED"
+    });
+  }
 
   if (pathname === "/api/groww/ltp") {
     if (!validOptionSymbol(body.exchangeSymbol)) return json(res, 400, { accepted: false, reason: "INVALID_NIFTY_OPTION_SYMBOL" });
