@@ -1172,6 +1172,7 @@ function validateProposalMetadata(x,now=Date.now()){
  return '';
 }
 function validateApprovalRequest(x){
+ if(!x||typeof x!=='object'||Array.isArray(x))return {ok:false,reason:'Approval request is missing or malformed.'};
  const vals=[x.entry,x.sl,x.target,x.qty,x.lotSize];
  if(!['BUY CE','BUY PE'].includes(x.side))return {ok:false,reason:'Only BUY CE / BUY PE are permitted.'};
  if(!vals.every(Number.isFinite)||x.entry<=0||x.sl<=0||x.target<=0||!Number.isInteger(x.qty)||x.qty<1||!Number.isInteger(x.lotSize)||x.lotSize<1)return {ok:false,reason:'Invalid price, quantity or lot size.'};
@@ -1187,15 +1188,18 @@ function validateApprovalRequest(x){
 }
 // Context gate is evaluated both when preparing and when approving a request.
 function validateApprovalContext(c={}){
- const now=Number(c.now??Date.now());
- const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));
- const hh=Number(parts.find(p=>p.type==='hour').value),mm=Number(parts.find(p=>p.type==='minute').value),mins=hh*60+mm;
+ if(!c||typeof c!=='object'||Array.isArray(c))return 'Approval context missing or malformed; WAIT.';
+ const now=Number(c.now??Date.now()),dayPnl=Number(c.dayPnl??state.dayPnl),tradeCount=Number(c.tradeCount??currentDayTrades().length),consecutiveLosses=Number(c.consecutiveLosses??state.consecutiveLosses),hasOpen=c.hasOpen??state.trades.some(t=>t.status==='OPEN');
+ if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(dayPnl)||!Number.isSafeInteger(tradeCount)||tradeCount<0||!Number.isSafeInteger(consecutiveLosses)||consecutiveLosses<0||typeof hasOpen!=='boolean')return 'Approval risk context invalid or incomplete; WAIT.';
+ let parts;try{parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));}catch{return 'Approval timestamp invalid; WAIT.';}
+ const hh=Number(parts.find(p=>p.type==='hour')?.value),mm=Number(parts.find(p=>p.type==='minute')?.value),mins=hh*60+mm;
+ if(!Number.isFinite(mins))return 'Approval timestamp invalid; WAIT.';
  if(mins<555||mins>=910)return 'Market entry window closed (09:15–15:10 IST).';
- if(Number(c.dayPnl??state.dayPnl)<=-DAILY_STOP)return 'Daily loss lock active; new approvals blocked.';
- if(Number(c.dayPnl??state.dayPnl)>=DAILY_TARGET)return 'Daily target lock active; new approvals blocked.';
- if(Number(c.tradeCount??currentDayTrades().length)>=MAX_TRADES_DAY)return 'Maximum 2 trades today reached.';
- if(Number(c.consecutiveLosses??state.consecutiveLosses)>=MAX_CONSECUTIVE_LOSSES)return 'Two consecutive losses; session locked.';
- if(Boolean(c.hasOpen??state.trades.some(t=>t.status==='OPEN')))return 'An open paper position already exists.';
+ if(dayPnl<=-DAILY_STOP)return 'Daily loss lock active; new approvals blocked.';
+ if(dayPnl>=DAILY_TARGET)return 'Daily target lock active; new approvals blocked.';
+ if(tradeCount>=MAX_TRADES_DAY)return 'Maximum 2 trades today reached.';
+ if(consecutiveLosses>=MAX_CONSECUTIVE_LOSSES)return 'Two consecutive losses; session locked.';
+ if(hasOpen)return 'An open paper position already exists.';
  return '';
 }
 let pendingDryApproval=null;
@@ -1369,6 +1373,13 @@ $('runDiagnostics').addEventListener('click',()=>{
  check('Approval context blocks after daily trade limit',()=>!!validateApprovalContext({...clearContext,tradeCount:2}));
  check('Approval context blocks consecutive loss lock',()=>!!validateApprovalContext({...clearContext,consecutiveLosses:2}));
  check('Approval context blocks existing open position',()=>!!validateApprovalContext({...clearContext,hasOpen:true}));
+ check('Approval context fails closed for NaN daily P&L',()=>!!validateApprovalContext({...clearContext,dayPnl:NaN}));
+ check('Approval context fails closed for infinite daily P&L',()=>!!validateApprovalContext({...clearContext,dayPnl:Infinity}));
+ check('Approval context fails closed for fractional trade count',()=>!!validateApprovalContext({...clearContext,tradeCount:1.5}));
+ check('Approval context fails closed for negative loss counter',()=>!!validateApprovalContext({...clearContext,consecutiveLosses:-1}));
+ check('Approval context fails closed for non-boolean open-position state',()=>!!validateApprovalContext({...clearContext,hasOpen:'false'}));
+ check('Approval context fails closed for invalid timestamp',()=>!!validateApprovalContext({...clearContext,now:NaN}));
+ check('Approval request rejects null or malformed object',()=>!validateApprovalRequest(null).ok&&!validateApprovalRequest([]).ok);
  check('Approval request rejects non-buy side',()=>!validateApprovalRequest({entry:4.5,sl:3.85,target:5.6,qty:65,symbol:'NIFTY-TEST',side:'SELL CE'}).ok);
  lastSnapshotTs=now;
  check('Duplicate timestamp is rejected' ,()=>autoValidate(valid)!=='');
