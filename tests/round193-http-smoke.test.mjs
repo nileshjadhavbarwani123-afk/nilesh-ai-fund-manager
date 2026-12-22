@@ -62,6 +62,11 @@ test('HTTP smoke test: health is healthy and Groww/order access fails closed', a
   const orderResponse = await fetch(`${base}/api/orders`, { method: 'POST' });
   assert.equal(orderResponse.status, 405);
 
+  const sameOrigin = await fetch(`${base}/api/groww/status`, {
+    headers: { origin: base, 'x-forwarded-proto': 'http' }
+  });
+  assert.equal(sameOrigin.status, 200, 'same-origin dashboard request should work when APP_ORIGIN is unset');
+
   const blockedOrigin = await fetch(`${base}/api/groww/status`, {
     headers: { origin: 'https://untrusted.example' }
   });
