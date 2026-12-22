@@ -110,7 +110,7 @@ const requireAuth = async () => {
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
 const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
-    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 197", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
+    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 198", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
   if (req.method === "GET" && pathname === "/api/groww/status") {
     let authCheck = "MISSING";

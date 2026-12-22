@@ -46,6 +46,26 @@ test("invalid quotes and excessive lot risk fail closed", () => {
   assert.equal(assessPaperEntry(freshSnapshot({ option: { ...freshSnapshot().option, ask: 10, bid: 9.99 } })).reason, "LOT_EXCEEDS_RISK_BUDGET");
 });
 
+test("invalid risk configuration can never disable a risk lock", () => {
+  for (const limits of [
+    { maxRiskPerTrade: NaN },
+    { maxDailyLoss: Infinity },
+    { maxConsecutiveLosses: 0 },
+    { maxTradesPerDay: -1 },
+    { maxQuoteAgeMs: NaN },
+    { stopLossPct: 1 },
+    { estimatedCharges: -1 },
+    { adverseSlippagePct: -0.1 }
+  ]) {
+    assert.equal(assessPaperEntry(freshSnapshot(), limits).reason, "RISK_CONFIGURATION_INVALID");
+  }
+});
+
+test("fractional or non-finite daily risk counters fail closed", () => {
+  assert.equal(assessPaperEntry(freshSnapshot({ consecutiveLosses: 1.5 })).reason, "DAILY_RISK_STATE_INVALID");
+  assert.equal(assessPaperEntry(freshSnapshot({ tradesToday: Infinity })).reason, "DAILY_RISK_STATE_INVALID");
+});
+
 test("eligible entry remains paper-only and returns locked target and stop", () => {
   const result = assessPaperEntry(freshSnapshot());
   assert.equal(result.allowed, true);

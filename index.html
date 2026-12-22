@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="NILESH AI Fund Manager Round 193 mobile NIFTY paper dashboard with a read-only Groww backend. Live broker orders disabled."><meta name="nilesh-release" content="Round 193"><title>NILESH AI Fund Manager – Round 193</title>
+<meta name="description" content="NILESH AI Fund Manager Round 198 mobile NIFTY paper dashboard with a read-only Groww backend. Live broker orders disabled."><meta name="nilesh-release" content="Round 198"><title>NILESH AI Fund Manager – Round 198</title>
 <style>
 :root{--bg:#07111f;--panel:#101d30;--panel2:#17283e;--line:#263b56;--txt:#eef5ff;--muted:#9aacc4;--green:#31d6a0;--red:#ff7185;--yellow:#ffd166;--blue:#77aaff;--cyan:#54d9e8;--shadow:0 18px 45px rgba(0,0,0,.22)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden}body{overflow-x:hidden;max-width:100%;margin:0;background:radial-gradient(ellipse at 10% -10%,rgba(44,107,174,.22),transparent 34%),radial-gradient(ellipse at 95% 0%,rgba(28,157,133,.12),transparent 28%),var(--bg);color:var(--txt);font:15px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.48}
@@ -36,7 +36,7 @@ body.simple-view .quicknav a:not([href="#overview"]):not([href="#autoPaperEngine
 @media(max-width:600px){#quickTrade{padding:13px}#quickTrade .qt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#quickTrade .qt-value{font-size:17px}}
 
 </style></head>
-<body data-release="Round 193" data-mode="PAPER_ONLY" class="simple-mode">
+<body data-release="Round 198" data-mode="PAPER_ONLY" class="simple-mode">
 <noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
 <script>
 /* Round 110 startup failsafe: surface runtime errors instead of a silent blank screen. */
@@ -88,12 +88,12 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
  <button type="button" id="simpleAdvancedToggle" class="primary">CONNECTION & ADVANCED SETTINGS</button>
 </section>
 
-<header class="top"><div><div class="brand">◈ NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 193</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
-<section id="round190LaunchStatus" aria-label="Round 193 app status" style="margin:0 0 12px;padding:13px 15px;border:1px solid rgba(84,217,232,.35);border-radius:14px;background:rgba(18,48,66,.72)">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="color:#b9f3f7">ROUND 193 · MOBILE PAPER BUILD</strong><span style="font-size:12px;color:#ffd166;font-weight:800">PAPER ONLY · LIVE ORDERS OFF</span></div>
+<header class="top"><div><div class="brand">◈ NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 198</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
+<section id="round190LaunchStatus" aria-label="Round 198 app status" style="margin:0 0 12px;padding:13px 15px;border:1px solid rgba(84,217,232,.35);border-radius:14px;background:rgba(18,48,66,.72)">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="color:#b9f3f7">ROUND 198 · MOBILE PAPER BUILD</strong><span style="font-size:12px;color:#ffd166;font-weight:800">PAPER ONLY · LIVE ORDERS OFF</span></div>
  <div style="font-size:13px;color:#d8e7f6;margin-top:5px">Dashboard preview local browser par chalta hai. Groww live connection ya real order execution abhi verified/active nahi hai. BUY/SELL labels ko real trading instruction na samjhein.</div>
 </section>
-<div class="notice" style="margin:0 0 12px"><b>COMBINED SECURE BUILD · ROUND 193:</b> Is single HTML file ko Chrome mein kholkar dashboard dekhein. Data isi browser ke local storage mein save hota hai; browser data clear karne se pehle JSON backup export karein. Demo prices synthetic hain; verified Groww/NSE live feed aur real orders connected nahi hain. Annual ₹2 lakh target aspiration hai, quota nahi.</div>
+<div class="notice" style="margin:0 0 12px"><b>COMBINED SECURE BUILD · ROUND 198:</b> Is single HTML file ko Chrome mein kholkar dashboard dekhein. Data isi browser ke local storage mein save hota hai; browser data clear karne se pehle JSON backup export karein. Demo prices synthetic hain; verified Groww/NSE live feed aur real orders connected nahi hain. Annual ₹2 lakh target aspiration hai, quota nahi.</div>
 <section class="section card" id="secureGrowwConnect" style="margin:12px 0"><div class="row"><div><h2 class="section-title">Secure Groww Connect</h2><div class="small">Backend session · Read-only · Live orders disabled</div></div><span class="pill" id="secureGrowwState">NOT CONNECTED</span></div><p class="small">Secure setup: Groww credentials sirf Render ke private Environment settings mein rakhein. Dashboard mein API token paste na karein. App khulte hi backend connection status automatically check hota hai.</p><div class="controls"><input id="appLoginPassword" type="password" autocomplete="current-password" placeholder="App login password"><button class="primary" id="appLoginBtn" type="button">Secure Login</button><button id="appLogoutBtn" type="button">Logout</button></div><div class="actions section"><button id="growwRefreshBtn" type="button" disabled>Refresh Groww Token</button><button id="growwStatusBtn" type="button" disabled>Check Read-only Status</button></div><div class="small" id="secureGrowwMessage" role="status" aria-live="polite">Auto-checking backend. Set GROWW_ACCESS_TOKEN, or GROWW_API_KEY + GROWW_API_SECRET, in Render Environment. Live data also requires confirmed Groww Live Data entitlement.</div><div class="section" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#344054)"><b>Read-only NIFTY Market Data</b><p class="small">Sirf Groww backend se aaya asli response dikhaya jayega. Is data se abhi BUY/SELL signal generate nahi hota.</p><div class="controls"><input id="growwTradingSymbol" value="NIFTY" maxlength="40" aria-label="Groww trading symbol" placeholder="Groww trading symbol"><select id="growwSegment" aria-label="Market segment"><option value="CASH">CASH</option><option value="FNO" selected>FNO</option></select><button id="growwUnderlyingBtn" type="button" disabled>Read NIFTY Index</button><button id="growwSnapshotReadinessBtn" type="button">Check AI Snapshot Readiness</button><button id="growwQuoteBtn" type="button" disabled>Read Option Quote</button></div><div class="controls" style="margin-top:8px"><input id="growwExpiry" type="date" aria-label="NIFTY option expiry"><select id="growwOptionSide" aria-label="Option type"><option value="CE">Find ATM CE</option><option value="PE">Find ATM PE</option></select><button id="growwExpiryBtn" type="button" disabled>Load Expiries</button><button id="growwChainBtn" type="button" disabled>Find ATM Contract</button></div><pre id="growwMarketResult" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto" aria-live="polite">WAIT · Waiting for server-side Groww credentials and approved data entitlement. No market data verified.</pre></div></section>
 <nav class="quicknav" aria-label="Dashboard navigation">
 <a href="#overview">Overview</a><a href="#institutionalFramework">Institutional Playbook</a><a href="#smartMoneyLab">Smart Money Evidence</a><a href="#decisionEngine">AI Decision</a><a href="#autoPaperEngine">Auto Paper</a><a href="#knowledgeEngine">Finance Learning</a><a href="#universalResearchEngine">Data Research</a><a href="#marketAnalysisLab">Market Analysis</a><a href="#userLearning">My Instructions & Learning</a><a class="advanced-nav" href="#optionEngine">Option Chain</a><a class="advanced-nav" href="#feedGateway">Market Feed</a><a class="advanced-nav" href="#optionIntel">Option Intel</a><a class="advanced-nav" href="#paperLab">Backtest</a>
@@ -1172,6 +1172,7 @@ function validateProposalMetadata(x,now=Date.now()){
  return '';
 }
 function validateApprovalRequest(x){
+ if(!x||typeof x!=='object'||Array.isArray(x))return {ok:false,reason:'Approval request is missing or malformed.'};
  const vals=[x.entry,x.sl,x.target,x.qty,x.lotSize];
  if(!['BUY CE','BUY PE'].includes(x.side))return {ok:false,reason:'Only BUY CE / BUY PE are permitted.'};
  if(!vals.every(Number.isFinite)||x.entry<=0||x.sl<=0||x.target<=0||!Number.isInteger(x.qty)||x.qty<1||!Number.isInteger(x.lotSize)||x.lotSize<1)return {ok:false,reason:'Invalid price, quantity or lot size.'};
@@ -1187,15 +1188,18 @@ function validateApprovalRequest(x){
 }
 // Context gate is evaluated both when preparing and when approving a request.
 function validateApprovalContext(c={}){
- const now=Number(c.now??Date.now());
- const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));
- const hh=Number(parts.find(p=>p.type==='hour').value),mm=Number(parts.find(p=>p.type==='minute').value),mins=hh*60+mm;
+ if(!c||typeof c!=='object'||Array.isArray(c))return 'Approval context missing or malformed; WAIT.';
+ const now=Number(c.now??Date.now()),dayPnl=Number(c.dayPnl??state.dayPnl),tradeCount=Number(c.tradeCount??currentDayTrades().length),consecutiveLosses=Number(c.consecutiveLosses??state.consecutiveLosses),hasOpen=c.hasOpen??state.trades.some(t=>t.status==='OPEN');
+ if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(dayPnl)||!Number.isSafeInteger(tradeCount)||tradeCount<0||!Number.isSafeInteger(consecutiveLosses)||consecutiveLosses<0||typeof hasOpen!=='boolean')return 'Approval risk context invalid or incomplete; WAIT.';
+ let parts;try{parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));}catch{return 'Approval timestamp invalid; WAIT.';}
+ const hh=Number(parts.find(p=>p.type==='hour')?.value),mm=Number(parts.find(p=>p.type==='minute')?.value),mins=hh*60+mm;
+ if(!Number.isFinite(mins))return 'Approval timestamp invalid; WAIT.';
  if(mins<555||mins>=910)return 'Market entry window closed (09:15–15:10 IST).';
- if(Number(c.dayPnl??state.dayPnl)<=-DAILY_STOP)return 'Daily loss lock active; new approvals blocked.';
- if(Number(c.dayPnl??state.dayPnl)>=DAILY_TARGET)return 'Daily target lock active; new approvals blocked.';
- if(Number(c.tradeCount??currentDayTrades().length)>=MAX_TRADES_DAY)return 'Maximum 2 trades today reached.';
- if(Number(c.consecutiveLosses??state.consecutiveLosses)>=MAX_CONSECUTIVE_LOSSES)return 'Two consecutive losses; session locked.';
- if(Boolean(c.hasOpen??state.trades.some(t=>t.status==='OPEN')))return 'An open paper position already exists.';
+ if(dayPnl<=-DAILY_STOP)return 'Daily loss lock active; new approvals blocked.';
+ if(dayPnl>=DAILY_TARGET)return 'Daily target lock active; new approvals blocked.';
+ if(tradeCount>=MAX_TRADES_DAY)return 'Maximum 2 trades today reached.';
+ if(consecutiveLosses>=MAX_CONSECUTIVE_LOSSES)return 'Two consecutive losses; session locked.';
+ if(hasOpen)return 'An open paper position already exists.';
  return '';
 }
 let pendingDryApproval=null;
@@ -1369,6 +1373,13 @@ $('runDiagnostics').addEventListener('click',()=>{
  check('Approval context blocks after daily trade limit',()=>!!validateApprovalContext({...clearContext,tradeCount:2}));
  check('Approval context blocks consecutive loss lock',()=>!!validateApprovalContext({...clearContext,consecutiveLosses:2}));
  check('Approval context blocks existing open position',()=>!!validateApprovalContext({...clearContext,hasOpen:true}));
+ check('Approval context fails closed for NaN daily P&L',()=>!!validateApprovalContext({...clearContext,dayPnl:NaN}));
+ check('Approval context fails closed for infinite daily P&L',()=>!!validateApprovalContext({...clearContext,dayPnl:Infinity}));
+ check('Approval context fails closed for fractional trade count',()=>!!validateApprovalContext({...clearContext,tradeCount:1.5}));
+ check('Approval context fails closed for negative loss counter',()=>!!validateApprovalContext({...clearContext,consecutiveLosses:-1}));
+ check('Approval context fails closed for non-boolean open-position state',()=>!!validateApprovalContext({...clearContext,hasOpen:'false'}));
+ check('Approval context fails closed for invalid timestamp',()=>!!validateApprovalContext({...clearContext,now:NaN}));
+ check('Approval request rejects null or malformed object',()=>!validateApprovalRequest(null).ok&&!validateApprovalRequest([]).ok);
  check('Approval request rejects non-buy side',()=>!validateApprovalRequest({entry:4.5,sl:3.85,target:5.6,qty:65,symbol:'NIFTY-TEST',side:'SELL CE'}).ok);
  lastSnapshotTs=now;
  check('Duplicate timestamp is rejected' ,()=>autoValidate(valid)!=='');
