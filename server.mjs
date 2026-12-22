@@ -113,10 +113,30 @@ const route = async (req, res, pathname) => {
     return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 197", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
   if (req.method === "GET" && pathname === "/api/groww/status") {
+    let authCheck = "MISSING";
+    let authError = null;
+    if (hasAuthConfig()) {
+      if (directToken()) {
+        // A supplied access token is only syntactically present here; provider acceptance
+        // is confirmed by the first authorized market-data request, never by env presence.
+        authCheck = "TOKEN_PRESENT_UNVERIFIED";
+      } else {
+        try {
+          await getGrowwToken();
+          authCheck = "TOKEN_READY";
+        } catch (error) {
+          authCheck = "AUTH_FAILED";
+          authError = ["GROWW_AUTHENTICATION_FAILED", "GROWW_PROVIDER_ERROR"].includes(error.message)
+            ? error.message : "GROWW_AUTHENTICATION_FAILED";
+        }
+      }
+    }
+    const ready = authCheck === "TOKEN_READY" || authCheck === "TOKEN_PRESENT_UNVERIFIED";
     return json(res, 200, {
-      status: hasAuthConfig() && entitled() ? "CONFIGURED_READ_ONLY" : "WAIT",
-      configured: hasAuthConfig(), authMode: authMode(), liveDataEntitled: entitled(),
-      strategyAuthorization, orderRouting: "DISABLED"
+      status: ready && entitled() ? "CONFIGURED_READ_ONLY" : "WAIT",
+      configured: hasAuthConfig(), authMode: authMode(), authCheck, authError,
+      liveDataEntitled: entitled(), strategyAuthorization,
+      orderRouting: "DISABLED"
     });
   }
   if (pathname === "/api/paper/journal" && req.method === "GET") {
