@@ -2,6 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import net from "node:net";
+import { createHash } from "node:crypto";
 
 const root = new URL("../", import.meta.url);
 let child;
@@ -127,7 +128,53 @@ test("unknown POST routes cannot be mistaken for successful actions", async () =
   assert.equal(response.status, 405);
 });
 
-test("paper journal endpoint is not silently assumed to exist", async () => {
+test("paper journal GET returns an empty paper-only journal", async () => {
   const response = await fetch(baseUrl + "/api/paper/journal");
-  assert.equal(response.status, 404);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, "ok");
+  assert.equal(body.mode, "paper");
+  assert.deepEqual(body.trades, []);
+  assert.equal(body.liveTradingAuthorized, false);
+  assert.equal(body.orderRouting, "DISABLED");
+  assert.equal(body.storage, "EPHEMERAL_SERVER_MIRROR");
+});
+
+test("paper journal rejects a tampered checksum", async () => {
+  const payload = { schema: "nilesh-paper-journal/v1", days: [], trades: [] };
+  const response = await fetch(baseUrl + "/api/paper/journal", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...payload, checksum: "0".repeat(64) })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.reason, "JOURNAL_CHECKSUM_MISMATCH");
+});
+
+test("paper journal accepts a valid checksum and returns the paper-only record", async () => {
+  const payload = {
+    schema: "nilesh-paper-journal/v1",
+    days: ["2026-12-22"],
+    trades: [{
+      id: "paper-test-1", mode: "paper",
+      timestamp: "2026-12-22T09:30:00.000Z",
+      outcome: "OPEN", pnl: 0
+    }]
+  };
+  const checksum = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+  const response = await fetch(baseUrl + "/api/paper/journal", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...payload, checksum })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, "saved");
+  assert.equal(body.tradeCount, 1);
+  assert.equal(body.liveTradingAuthorized, false);
+  assert.equal(body.orderRouting, "DISABLED");
+  const read = await fetch(baseUrl + "/api/paper/journal");
+  const journal = await read.json();
+  assert.equal(journal.trades[0].id, "paper-test-1");
 });
