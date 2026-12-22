@@ -2097,7 +2097,7 @@ window.syncPaperJournalToBackend=state=>{chain=chain.then(async()=>{const base=e
   result.textContent='Checking the exact data requirements for a trusted AI paper snapshot…';
   try{
    const d=await api('/api/groww/snapshot-capabilities');
-   result.textContent=JSON.stringify(d,null,2)+'\\n\\nAI STATUS: WAIT · This is a requirements check, not a live snapshot. No signal or order.';
+   result.textContent=JSON.stringify(d,null,2)+'\n\nAI STATUS: WAIT · This is a requirements check, not a live snapshot. No signal or order.';
   }catch(e){result.textContent='Snapshot readiness check failed: '+e.message+'. No signal or order.';}
  });
  async function status(){
