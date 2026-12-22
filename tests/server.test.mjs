@@ -178,3 +178,28 @@ test("paper journal accepts a valid checksum and returns the paper-only record",
   const journal = await read.json();
   assert.equal(journal.trades[0].id, "paper-test-1");
 });
+
+test("dashboard exposes the paper controls and explicit safety locks", async () => {
+  const response = await fetch(baseUrl + "/");
+  const html = await response.text();
+  for (const id of [
+    "simpleDecision", "simpleTarget", "simpleStopLoss", "simplePnl",
+    "autoEnable", "autoPause", "autoLastDecision", "autoPosition",
+    "growwStatusBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
+    "r155RunTests", "journal", "export", "exportEvents"
+  ]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "missing dashboard control: " + id);
+  }
+  assert.match(html, /live orders remain disabled/i);
+  assert.match(html, /Live broker orders:\s*\*\*DISABLED\*\*/);
+  assert.match(html, /trustedFeed\s*=\s*false/);
+});
+
+test("dashboard does not embed broker credentials or enable live order routes", async () => {
+  const response = await fetch(baseUrl + "/");
+  const html = await response.text();
+  assert.doesNotMatch(html, /GROWW_ACCESS_TOKEN\s*[:=]\s*["'][^"']+["']/);
+  assert.doesNotMatch(html, /GROWW_API_SECRET\s*[:=]\s*["'][^"']+["']/);
+  assert.match(html, /orderRouting:\s*"DISABLED"/);
+  assert.match(html, /No broker order was sent/i);
+});
