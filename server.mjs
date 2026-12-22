@@ -52,18 +52,15 @@ const json = (res, status, data) => {
 const allowedOrigin = (origin, req) => {
   if (!origin) return true;
   const configured = (process.env.APP_ORIGIN || "").split(",").map(v => v.trim()).filter(Boolean);
-  // An explicit allowlist always takes precedence.
-  if (configured.length) {
-    return configured.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  }
-  // Render terminates TLS before forwarding to Node. When APP_ORIGIN is unset,
-  // permit only the exact same-origin dashboard request, never an arbitrary site.
+  // Render terminates TLS before forwarding to Node. Always allow the exact
+  // same-origin dashboard request; APP_ORIGIN adds explicitly trusted origins.
   const host = String(req.headers.host || "").trim().toLowerCase();
   const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
   const protocol = forwardedProto || (local ? "http" : "");
-  if (host && (protocol === "https" || protocol === "http") && origin === protocol + "://" + host) return true;
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const sameOrigin = host && (protocol === "https" || protocol === "http") && origin === protocol + "://" + host;
+  return Boolean(sameOrigin) || configured.includes(origin) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 };
 const readBody = async (req) => {
   let raw = "";
