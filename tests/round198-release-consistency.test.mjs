@@ -13,6 +13,7 @@ test("Round 198 release metadata agrees across dashboard, health API, package an
   assert.match(html, /<title>NILESH AI Fund Manager – Round 198<\/title>/);
   assert.match(html, /data-release="Round 198"/);
   assert.match(html, /NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 198/);
+  assert.doesNotMatch(html, /ROUND 19[0-7] · MOBILE PAPER BUILD|COMBINED SECURE BUILD · ROUND 19[0-7]/);
   assert.match(server, /release: "Round 198"/);
   assert.match(manifest, /Round 198 NIFTY paper dashboard/);
   assert.match(manifest, /"lang": "en-IN"/);
