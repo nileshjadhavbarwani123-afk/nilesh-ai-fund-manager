@@ -1,0 +1,133 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import net from "node:net";
+
+const root = new URL("../", import.meta.url);
+let child;
+let baseUrl;
+
+async function freePort() {
+  return await new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const port = server.address().port;
+      server.close(error => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
+async function waitForHealth(url) {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(url + "/health");
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error("Server did not become healthy within 10 seconds");
+}
+
+before(async () => {
+  const port = await freePort();
+  baseUrl = `http://127.0.0.1:${port}`;
+  const env = { ...process.env, PORT: String(port) };
+  delete env.GROWW_ACCESS_TOKEN;
+  delete env.GROWW_API_KEY;
+  delete env.GROWW_API_SECRET;
+  delete env.GROWW_LIVE_DATA_ENTITLED;
+  delete env.APP_ORIGIN;
+  child = spawn(process.execPath, ["server.mjs"], {
+    cwd: new URL(".", root),
+    env,
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  await waitForHealth(baseUrl);
+});
+
+after(() => {
+  if (child && !child.killed) child.kill("SIGTERM");
+});
+
+test("health endpoint reports service healthy and live orders disabled", async () => {
+  const response = await fetch(baseUrl + "/health");
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, "ok");
+  assert.equal(body.liveOrders, "DISABLED");
+});
+
+test("Groww status fails closed when credentials and entitlement are absent", async () => {
+  const response = await fetch(baseUrl + "/api/groww/status");
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, "WAIT");
+  assert.equal(body.configured, false);
+  assert.equal(body.liveDataEntitled, false);
+  assert.equal(body.strategyAuthorization, false);
+  assert.equal(body.orderRouting, "DISABLED");
+});
+
+test("expiry lookup requires server-side authentication", async () => {
+  const response = await fetch(baseUrl + "/api/groww/expiries", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}"
+  });
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.error, "GROWW_AUTH_NOT_CONFIGURED");
+  assert.equal(body.orderRouting, "DISABLED");
+});
+
+test("live quote is blocked without confirmed live-data entitlement", async () => {
+  const response = await fetch(baseUrl + "/api/groww/quote", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ exchangeSymbol: "NSE_NIFTY2600025000CE" })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "LIVE_DATA_SUBSCRIPTION_REQUIRED");
+  assert.equal(body.orderRouting, "DISABLED");
+});
+
+test("invalid JSON is rejected safely", async () => {
+  const response = await fetch(baseUrl + "/api/groww/expiries", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{"
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.error, "INVALID_JSON");
+});
+
+test("untrusted browser origin is rejected", async () => {
+  const response = await fetch(baseUrl + "/api/groww/status", {
+    headers: { origin: "https://attacker.invalid" }
+  });
+  const body = await response.json();
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "ORIGIN_NOT_ALLOWED");
+});
+
+test("dashboard is served over the backend", async () => {
+  const response = await fetch(baseUrl + "/");
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /NILESH AI Fund Manager/);
+  assert.match(html, /PAPER ONLY/);
+});
+
+test("unknown POST routes cannot be mistaken for successful actions", async () => {
+  const response = await fetch(baseUrl + "/api/orders", { method: "POST" });
+  assert.equal(response.status, 405);
+});
+
+test("paper journal endpoint is not silently assumed to exist", async () => {
+  const response = await fetch(baseUrl + "/api/paper/journal");
+  assert.equal(response.status, 404);
+});
