@@ -44,3 +44,8 @@ A local ZIP opened directly as a static HTML file cannot host this backend. The 
 - Missing credentials, missing paid entitlement, stale quote, invalid spread or provider error: **fail closed / WAIT**
 
 See Groww's official API documentation for current plan, authentication and live-data requirements: https://groww.in/trade-api/docs/curl
+
+
+### Groww readiness diagnostics
+
+The dashboard status check distinguishes missing credentials, an API-key approval/token-exchange failure, and a directly supplied access token that is present but not yet provider-verified. A direct access token is not labelled authenticated merely because an environment variable exists; the first authorized read-only quote request must succeed. API-key/secret mode performs the approval token exchange during the status check and reports only a safe status code, never credentials or provider response secrets. Live-data entitlement remains a separate prerequisite. Strategy authorization and broker order routing remain disabled.
