@@ -27,6 +27,13 @@ The free API trial does not include live quotes, LTP, OHLC or option-chain live 
 
 A local ZIP opened directly as a static HTML file cannot host this backend. The server must be running on a server/hosting platform for the browser dashboard to reach it.
 
+### Paper journal sync
+
+- `GET /api/paper/journal` returns the server's paper-only journal mirror.
+- `POST /api/paper/journal` accepts only the `nilesh-paper-journal/v1` schema, unique paper-trade IDs, valid ISO dates, and a SHA-256 checksum.
+- The server mirror is **in-memory and ephemeral**: it resets when the service restarts or redeploys. The browser's local journal remains the primary record; export JSON backups regularly. This endpoint is not a durable database.
+- Both responses explicitly report `liveTradingAuthorized: false` and `orderRouting: DISABLED`.
+
 ## Safety status
 
 - Live broker orders: **DISABLED**
