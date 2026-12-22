@@ -2,6 +2,13 @@
 
 Mobile-first NIFTY options paper-trading dashboard.
 
+## Round 198 release notes
+
+- Dashboard, health endpoint, PWA manifest, package metadata and CI artifact are aligned to Round 198.
+- The paper-risk utility rejects malformed risk limits and invalid daily counters; regression tests cover those fail-closed cases.
+- The risk utility is a tested calculation/gating module, not yet wired to a verified live-feed snapshot. The backend snapshot assembler and real-data paper-signal validation remain outstanding.
+- Live broker orders and strategy authorization remain disabled. Do not treat this build as ready for live trading.
+
 ## Backend readiness and secure Groww setup
 
 The backend includes read-only endpoints for Groww status, NIFTY underlying quote preflight, option LTP/quote and option-chain snapshots. **Order routing is hard-disabled.** These endpoints do not generate BUY/SELL signals and are not an automated trading system.
