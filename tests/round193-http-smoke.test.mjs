@@ -20,7 +20,7 @@ test('HTTP smoke test: health is healthy and Groww/order access fails closed', a
   const port = await freePort();
   const child = spawn(process.execPath, ['server.mjs'], {
     cwd: root,
-    env: { ...process.env, PORT: String(port), GROWW_ACCESS_TOKEN: '', GROWW_LIVE_DATA_ENTITLED: 'false' },
+    env: { ...process.env, PORT: String(port), APP_ORIGIN: 'https://configured-but-different.example', GROWW_ACCESS_TOKEN: '', GROWW_LIVE_DATA_ENTITLED: 'false' },
     stdio: ['ignore', 'ignore', 'pipe']
   });
   let stderr = '';
@@ -65,7 +65,7 @@ test('HTTP smoke test: health is healthy and Groww/order access fails closed', a
   const sameOrigin = await fetch(`${base}/api/groww/status`, {
     headers: { origin: base, 'x-forwarded-proto': 'http' }
   });
-  assert.equal(sameOrigin.status, 200, 'same-origin dashboard request should work when APP_ORIGIN is unset');
+  assert.equal(sameOrigin.status, 200, 'same-origin dashboard request should work even when APP_ORIGIN contains a different additional origin');
 
   const blockedOrigin = await fetch(`${base}/api/groww/status`, {
     headers: { origin: 'https://untrusted.example' }
