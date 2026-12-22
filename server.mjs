@@ -49,10 +49,21 @@ const json = (res, status, data) => {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(data));
 };
-const allowedOrigin = (origin) => {
+const allowedOrigin = (origin, req) => {
   if (!origin) return true;
   const configured = (process.env.APP_ORIGIN || "").split(",").map(v => v.trim()).filter(Boolean);
-  return configured.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  // An explicit allowlist always takes precedence.
+  if (configured.length) {
+    return configured.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  }
+  // Render terminates TLS before forwarding to Node. When APP_ORIGIN is unset,
+  // permit only the exact same-origin dashboard request, never an arbitrary site.
+  const host = String(req.headers.host || "").trim().toLowerCase();
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  const protocol = forwardedProto || (local ? "http" : "");
+  if (host && (protocol === "https" || protocol === "http") && origin === protocol + "://" + host) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 };
 const readBody = async (req) => {
   let raw = "";
@@ -196,7 +207,7 @@ const route = async (req, res, pathname) => {
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
-  if (!allowedOrigin(origin)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  if (!allowedOrigin(origin, req)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
   if (origin) {
     res.setHeader("access-control-allow-origin", origin);
     res.setHeader("vary", "Origin");
