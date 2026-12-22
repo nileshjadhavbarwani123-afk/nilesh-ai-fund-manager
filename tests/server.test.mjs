@@ -95,6 +95,18 @@ test("live quote is blocked without confirmed live-data entitlement", async () =
   assert.equal(body.orderRouting, "DISABLED");
 });
 
+test("NIFTY underlying quote is blocked without confirmed live-data entitlement", async () => {
+  const response = await fetch(baseUrl + "/api/groww/underlying-quote", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}"
+  });
+  const body = await response.json();
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "LIVE_DATA_SUBSCRIPTION_REQUIRED");
+  assert.equal(body.orderRouting, "DISABLED");
+});
+
 test("invalid JSON is rejected safely", async () => {
   const response = await fetch(baseUrl + "/api/groww/expiries", {
     method: "POST",
@@ -185,7 +197,7 @@ test("dashboard exposes the paper controls and explicit safety locks", async () 
   for (const id of [
     "simpleDecision", "simpleTarget", "simpleStopLoss", "simplePnl",
     "autoEnable", "autoPause", "autoLastDecision", "autoPosition",
-    "growwStatusBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
+    "growwStatusBtn", "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
     "r155RunTests", "journal", "export", "exportEvents"
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing dashboard control: " + id);
