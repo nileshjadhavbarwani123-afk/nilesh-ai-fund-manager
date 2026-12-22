@@ -2105,7 +2105,13 @@ window.syncPaperJournalToBackend=state=>{chain=chain.then(async()=>{const base=e
  }
  refresh?.addEventListener('click',()=>status().catch(()=>{}));
  check?.addEventListener('click',()=>status().catch(()=>{}));
- underlying?.addEventListener('click',async()=>{\n  result.textContent='Requesting read-only NIFTY index quote…';\n  try{const d=await api('/api/groww/underlying-quote',{method:'POST',body:JSON.stringify({})});\n   result.textContent=JSON.stringify(d,null,2)+'\\n\\nUNDERLYING REFERENCE ONLY · '+(d.accepted?'Fresh NIFTY quote received.':'Quote rejected as stale or invalid.')+' No signal or order.';\n  }catch(e){result.textContent='WAIT · NIFTY index quote unavailable: '+e.message+'. Check Groww Live Data entitlement and server-side API approval. No order sent.';}\n });\n quote?.addEventListener('click',async()=>{
+ underlying?.addEventListener('click',async()=>{
+  result.textContent='Requesting read-only NIFTY index quote…';
+  try{const d=await api('/api/groww/underlying-quote',{method:'POST',body:JSON.stringify({})});
+   result.textContent=JSON.stringify(d,null,2)+'\n\nUNDERLYING REFERENCE ONLY · '+(d.accepted?'Fresh NIFTY quote received.':'Quote rejected as stale or invalid.')+' No signal or order.';
+  }catch(e){result.textContent='WAIT · NIFTY index quote unavailable: '+e.message+'. Check Groww Live Data entitlement and server-side API approval. No order sent.';}
+ });
+ quote?.addEventListener('click',async()=>{
   const symbol=$('growwTradingSymbol').value.trim().toUpperCase();
   if(!/^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(symbol)){result.textContent='WAIT · Enter the exact NIFTY option symbol, for example NSE_NIFTY…CE or NSE_NIFTY…PE.';return;}
   result.textContent='Requesting read-only Groww quote…';
