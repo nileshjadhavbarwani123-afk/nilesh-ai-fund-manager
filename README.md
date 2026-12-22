@@ -4,7 +4,7 @@ Mobile-first NIFTY options paper-trading dashboard.
 
 ## Backend readiness and secure Groww setup
 
-The backend now includes read-only endpoints for Groww status, LTP, quote and option-chain snapshots. **Order routing is hard-disabled.** These endpoints do not generate BUY/SELL signals and are not an automated trading system.
+The backend includes read-only endpoints for Groww status, NIFTY underlying quote preflight, option LTP/quote and option-chain snapshots. **Order routing is hard-disabled.** These endpoints do not generate BUY/SELL signals and are not an automated trading system.
 
 ### Required server environment
 
@@ -22,7 +22,7 @@ The free API trial does not include live quotes, LTP, OHLC or option-chain live 
 
 1. Deploy this Node.js server on the trusted HTTPS host (the current Render service).
 2. In Render, open the service's Environment settings and set the exact variable names listed above. If using an Environment Group, confirm that the group is linked to this service and that the service has redeployed after changes.
-3. Do not add API credentials to the dashboard, browser storage, GitHub, ZIP files, or chat. The dashboard automatically calls `/api/groww/status` on page load and displays whether server credentials are detected and whether Live Data entitlement is enabled.
+3. Do not add API credentials to the dashboard, browser storage, GitHub, ZIP files, or chat. The dashboard automatically calls `/api/groww/status` on page load and displays whether server credentials are detected and whether Live Data entitlement is enabled. The **Read NIFTY Index** button checks a read-only NIFTY CASH quote before option-specific tests.
 4. After a successful status check, load NIFTY expiries, choose CE or PE, find the ATM contract, and request a read-only quote. A token alone does not activate market data if Groww has not approved API access or the account lacks Live Data entitlement.
 5. If the dashboard says `ORIGIN_NOT_ALLOWED`, check that the Render dashboard and API are served from this same origin; do not put a secret or token into `APP_ORIGIN`.
 6. Treat every response as review-only. Strategy authorization and broker order routing remain disabled.
