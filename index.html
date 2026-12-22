@@ -2097,7 +2097,9 @@ window.syncPaperJournalToBackend=state=>{chain=chain.then(async()=>{const base=e
   try{
    const d=await api('/api/groww/status'); setReady();
    state.textContent=d.status==='CONFIGURED_READ_ONLY'?'READ-ONLY CONFIGURED':'WAIT · DATA NOT ENABLED';
-   msg.textContent='Backend connected. Server credentials: '+(d.configured?'DETECTED':'MISSING')+' · Auth mode: '+(d.authMode||'unknown')+
+   const authLabel=d.authCheck==='TOKEN_READY'?'API KEY APPROVAL OK':d.authCheck==='TOKEN_PRESENT_UNVERIFIED'?'TOKEN PRESENT · PROVIDER CHECK PENDING':d.authCheck==='AUTH_FAILED'?'AUTH FAILED · '+(d.authError||'CHECK APPROVAL'):'MISSING';
+   state.textContent=d.status==='CONFIGURED_READ_ONLY'?'READ-ONLY CONFIGURED':d.authCheck==='AUTH_FAILED'?'WAIT · GROWW AUTH FAILED':'WAIT · DATA NOT ENABLED';
+   msg.textContent='Backend connected. Server credentials: '+(d.configured?'DETECTED':'MISSING')+' · Auth: '+authLabel+' · Auth mode: '+(d.authMode||'unknown')+
     ' · Live-data entitlement: '+(d.liveDataEntitled?'YES':'NO')+
     ' · Strategy: DISABLED · Broker orders: DISABLED.';
    return d;
