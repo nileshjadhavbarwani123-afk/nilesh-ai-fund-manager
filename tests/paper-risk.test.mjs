@@ -13,7 +13,7 @@ const freshSnapshot = overrides => ({
   option: {
     symbol: "NSE_NIFTY2610024000CE",
     type: "CE",
-    bid: 0.7,
+    bid: 0.705,
     ask: 0.71,
     lotSize: 65
   },
