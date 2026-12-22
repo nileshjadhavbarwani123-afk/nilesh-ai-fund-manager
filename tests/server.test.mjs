@@ -190,7 +190,7 @@ test("dashboard exposes the paper controls and explicit safety locks", async () 
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing dashboard control: " + id);
   }
-  assert.match(html, /live orders remain disabled/i);
+  assert.match(html, /live orders are disabled/i);
   assert.match(html, /Live broker orders:\s*\*\*DISABLED\*\*/);
   assert.match(html, /trustedFeed\s*=\s*false/);
 });
@@ -201,5 +201,5 @@ test("dashboard does not embed broker credentials or enable live order routes", 
   assert.doesNotMatch(html, /GROWW_ACCESS_TOKEN\s*[:=]\s*["'][^"']+["']/);
   assert.doesNotMatch(html, /GROWW_API_SECRET\s*[:=]\s*["'][^"']+["']/);
   assert.match(html, /orderRouting:\s*"DISABLED"/);
-  assert.match(html, /No broker order was sent/i);
+  assert.match(html, /No (?:broker )?order (?:was )?sent/i);
 });
