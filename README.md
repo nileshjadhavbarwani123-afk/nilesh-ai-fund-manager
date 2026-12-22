@@ -2,7 +2,7 @@
 
 Mobile-first NIFTY options paper-trading dashboard.
 
-## Round 193: read-only Groww live-data adapter
+## Backend readiness and secure Groww setup
 
 The backend now includes read-only endpoints for Groww status, LTP, quote and option-chain snapshots. **Order routing is hard-disabled.** These endpoints do not generate BUY/SELL signals and are not an automated trading system.
 
@@ -20,10 +20,12 @@ The free API trial does not include live quotes, LTP, OHLC or option-chain live 
 
 ### Dashboard connection
 
-1. Deploy this Node.js server on a trusted HTTPS host.
-2. Configure the environment variables above in the host's secret settings.
-3. Open the dashboard, enter the backend HTTPS URL in **Round 92 · Groww Quote Monitor**, save it, and check connection.
-4. Test a valid NIFTY option symbol and expiry. Treat all responses as review-only; no trade signal or order is produced.
+1. Deploy this Node.js server on the trusted HTTPS host (the current Render service).
+2. In Render, open the service's Environment settings and set the exact variable names listed above. If using an Environment Group, confirm that the group is linked to this service and that the service has redeployed after changes.
+3. Do not add API credentials to the dashboard, browser storage, GitHub, ZIP files, or chat. The dashboard automatically calls `/api/groww/status` on page load and displays whether server credentials are detected and whether Live Data entitlement is enabled.
+4. After a successful status check, load NIFTY expiries, choose CE or PE, find the ATM contract, and request a read-only quote. A token alone does not activate market data if Groww has not approved API access or the account lacks Live Data entitlement.
+5. If the dashboard says `ORIGIN_NOT_ALLOWED`, check that the Render dashboard and API are served from this same origin; do not put a secret or token into `APP_ORIGIN`.
+6. Treat every response as review-only. Strategy authorization and broker order routing remain disabled.
 
 A local ZIP opened directly as a static HTML file cannot host this backend. The server must be running on a server/hosting platform for the browser dashboard to reach it.
 
