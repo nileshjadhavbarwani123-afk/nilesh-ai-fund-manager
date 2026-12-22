@@ -139,6 +139,28 @@ const route = async (req, res, pathname) => {
       orderRouting: "DISABLED"
     });
   }
+  if (req.method === "GET" && pathname === "/api/groww/snapshot-capabilities") {
+    return json(res, 200, {
+      status: "WAIT",
+      underlying: "NIFTY",
+      requiredSnapshotFields: ["tsInMillis", "ltp", "ema9", "ema21", "vwap", "rsi", "momentum", "options"],
+      providerSources: {
+        underlyingQuote: { endpoint: "/v1/live-data/quote", provides: ["last_price", "last_trade_time"], freshnessLimitMs: 5000 },
+        optionChain: { endpoint: "/v1/option-chain/exchange/NSE/underlying/NIFTY", provides: ["ltp", "open_interest", "volume", "greeks"], requiresPerContractQuoteFor: ["bid", "ask", "last_trade_time"] },
+        historicalCandles: { endpoint: "/v1/historical/candles", requiredFor: ["ema9", "ema21", "vwap", "rsi", "momentum"] },
+        contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
+      },
+      blockers: [
+        "No backend snapshot assembler currently joins all provider responses.",
+        "Every selected option needs a fresh quote with bid, ask and provider last_trade_time.",
+        "Underlying indicators must be computed from validated historical candles.",
+        "NIFTY contract lot size must come from the current instrument reference, not a hard-coded value.",
+        "The complete snapshot must pass the dashboard's strict 5-second timestamp, liquidity and contract checks."
+      ],
+      strategyEligible: false,
+      orderRouting: "DISABLED"
+    });
+  }
   if (pathname === "/api/paper/journal" && req.method === "GET") {
     return json(res, 200, {
       status: "ok", mode: "paper", schema: paperJournal.schema,

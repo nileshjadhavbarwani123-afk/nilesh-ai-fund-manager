@@ -49,3 +49,8 @@ See Groww's official API documentation for current plan, authentication and live
 ### Groww readiness diagnostics
 
 The dashboard status check distinguishes missing credentials, an API-key approval/token-exchange failure, and a directly supplied access token that is present but not yet provider-verified. A direct access token is not labelled authenticated merely because an environment variable exists; the first authorized read-only quote request must succeed. API-key/secret mode performs the approval token exchange during the status check and reports only a safe status code, never credentials or provider response secrets. Live-data entitlement remains a separate prerequisite. Strategy authorization and broker order routing remain disabled.
+
+
+### AI snapshot readiness
+
+The dashboard's **Check AI Snapshot Readiness** control reports the exact fields required by the strict paper engine and the provider endpoints that can supply them. It deliberately reports WAIT: the current backend does not yet assemble the complete normalized snapshot. Groww's option-chain response supplies LTP, OI, volume and Greeks, while per-contract quotes are needed for bid/ask and provider trade timestamps; historical candles are needed to calculate underlying indicators; current instrument reference data is needed for lot size. The capability report is diagnostic only and never sets strategy eligibility or enables broker orders.
