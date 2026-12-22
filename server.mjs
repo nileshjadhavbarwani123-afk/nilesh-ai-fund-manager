@@ -131,7 +131,7 @@ const route = async (req, res, pathname) => {
         }
       }
     }
-    const ready = authCheck === "TOKEN_READY" || authCheck === "TOKEN_PRESENT_UNVERIFIED";
+    const ready = authCheck === "TOKEN_READY";
     return json(res, 200, {
       status: ready && entitled() ? "CONFIGURED_READ_ONLY" : "WAIT",
       configured: hasAuthConfig(), authMode: authMode(), authCheck, authError,
