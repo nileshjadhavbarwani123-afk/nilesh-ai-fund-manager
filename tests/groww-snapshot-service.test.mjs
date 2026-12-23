@@ -6,6 +6,7 @@ const now = Date.UTC(2026, 11, 23, 5, 0, 0);
 const eventSeconds = Math.floor(now / 1000);
 const csv = [
   "exchange,trading_symbol,groww_symbol,instrument_type,segment,underlying_symbol,expiry_date,strike_price,lot_size,tick_size,exchange_token",
+  "NSE,NIFTY,NSE-NIFTY,INDEX,CASH,, ,0,1,0.05,100",
   "NSE,NIFTY26DEC25000CE,NSE-NIFTY-24Dec26-25000-CE,CE,FNO,NIFTY,2026-12-24,25000,65,0.05,12345"
 ].join("\n");
 const candles = { candles: Array.from({ length: 25 }, (_, i) => {
@@ -14,7 +15,7 @@ const candles = { candles: Array.from({ length: 25 }, (_, i) => {
 }) };
 const adapters = {
   getUnderlyingQuote: async () => ({ last_price: 25000, last_trade_time: eventSeconds }),
-  getOptionChain: async () => ({ options: [{ strike_price: 25000, ce: { volume: 10000, open_interest: 50000 } }] }),
+  getOptionChain: async () => ({ accepted: true, selectedOption: { side: "CE", strike: 25000, exchangeSymbol: "NSE_NIFTY26DEC25000CE" } }),
   getHistoricalCandles: async () => candles,
   getOptionQuote: async () => ({ bid_price: 100, offer_price: 101, last_price: 100.5, last_trade_time: eventSeconds, volume: 10000, open_interest: 50000 }),
   getInstrumentCsv: async () => csv
