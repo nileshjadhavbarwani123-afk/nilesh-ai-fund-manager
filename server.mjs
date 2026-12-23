@@ -228,7 +228,7 @@ const route = async (req, res, pathname) => {
   await requireLiveData();
 
   if (pathname === "/api/groww/nifty-snapshot") {
-    if (!["CE", "PE"].includes(body.side) || typeof body.expiry !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.expiry)) {
+    if (!["CE", "PE"].includes(body.side) || typeof body.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.expiry)) {
       return json(res, 400, { accepted: false, reason: "INVALID_SNAPSHOT_REQUEST", strategyEligible: false, orderRouting: "DISABLED" });
     }
     const result = await buildGrowwNiftySnapshot({
