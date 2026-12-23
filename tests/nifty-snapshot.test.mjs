@@ -30,7 +30,7 @@ test("assembles a fresh NIFTY snapshot and calculates indicators from candles", 
 test("rejects stale underlying and option provider timestamps", () => {
   const staleUnderlying = assembleNiftySnapshot({
     now, underlyingQuote: { ltp: 125, providerEventTime: now - 6000 }, candles,
-    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", lotSize: 65, tickSize: .05 },
+    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", strike: 25000, lotSize: 65, tickSize: .05 },
     optionQuote: { bid: 100, ask: 101, lastPrice: 100.5, providerEventTime: now - 500 }
   });
   assert.equal(staleUnderlying.reason, "STALE_OR_INVALID_UNDERLYING_QUOTE");
@@ -38,7 +38,7 @@ test("rejects stale underlying and option provider timestamps", () => {
   assert.equal(staleOption.accepted, true);
   const bad = assembleNiftySnapshot({
     now, underlyingQuote: { ltp: 125, providerEventTime: now - 1000 }, candles,
-    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", lotSize: 65, tickSize: .05 },
+    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", strike: 25000, lotSize: 65, tickSize: .05 },
     optionQuote: { bid: 100, ask: 101, lastPrice: 100.5, providerEventTime: now - 4000 }
   });
   assert.equal(bad.reason, "STALE_OR_INVALID_OPTION_QUOTE");
@@ -47,7 +47,7 @@ test("rejects stale underlying and option provider timestamps", () => {
 test("rejects missing candle history, invalid contract reference and wide spreads", () => {
   const base = {
     now, underlyingQuote: { ltp: 125, providerEventTime: now - 1000 }, candles,
-    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", lotSize: 65, tickSize: .05 },
+    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", strike: 25000, lotSize: 65, tickSize: .05 },
     optionQuote: { bid: 90, ask: 110, lastPrice: 100, providerEventTime: now - 500 }
   };
   assert.equal(assembleNiftySnapshot({ ...base, candles: [] }).reason, "INSUFFICIENT_HISTORICAL_CANDLES");
