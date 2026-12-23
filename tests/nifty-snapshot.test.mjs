@@ -19,7 +19,7 @@ test("assembles a fresh NIFTY snapshot and calculates indicators from candles", 
   const result = valid();
   assert.equal(result.accepted, true);
   assert.equal(result.snapshot.type, "market_snapshot");
-  assert.equal(result.snapshot.sourceVerified, true);
+  assert.equal(result.snapshot.sourceVerified, false);\n  assert.equal(result.strategyEligible, false);\n  assert.equal(result.snapshot.source, "unverified_normalized_input");
   assert.equal(result.snapshot.underlying, "NIFTY");
   assert.ok(result.snapshot.ema9 > result.snapshot.ema21);
   assert.ok(result.snapshot.vwap > 0);
@@ -81,4 +81,22 @@ test("rejects negative or non-finite option volume and open interest", () => {
   };
   assert.equal(assembleNiftySnapshot({ ...base, optionQuote: { ...base.optionQuote, volume: -1 } }).reason, "STALE_OR_INVALID_OPTION_QUOTE");
   assert.equal(assembleNiftySnapshot({ ...base, optionQuote: { ...base.optionQuote, openInterest: Infinity } }).reason, "STALE_OR_INVALID_OPTION_QUOTE");
+});
+
+
+test("only authenticated Groww data with confirmed live entitlement becomes strategy eligible", () => {
+  const base = {
+    now, underlyingQuote: { ltp: 125, providerEventTime: now - 1000 }, candles,
+    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", strike: 25000, lotSize: 65, tickSize: .05 },
+    optionQuote: { bid: 100, ask: 101, lastPrice: 100.5, providerEventTime: now - 500 }
+  };
+  const noEntitlement = assembleNiftySnapshot({ ...base, providerVerification: { provider: "groww", authenticated: true, liveDataEntitled: false } });
+  assert.equal(noEntitlement.accepted, true);
+  assert.equal(noEntitlement.strategyEligible, false);
+  assert.equal(noEntitlement.snapshot.sourceVerified, false);
+  const verified = assembleNiftySnapshot({ ...base, providerVerification: { provider: "groww", authenticated: true, liveDataEntitled: true } });
+  assert.equal(verified.accepted, true);
+  assert.equal(verified.strategyEligible, true);
+  assert.equal(verified.snapshot.sourceVerified, true);
+  assert.equal(verified.snapshot.source, "groww_provider_adapter");
 });
