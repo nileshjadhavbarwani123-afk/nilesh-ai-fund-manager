@@ -111,7 +111,7 @@ const requireAuth = async () => {
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
 const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
-    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 198", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
+    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 199", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
   if (req.method === "GET" && pathname === "/api/groww/status") {
     let authCheck = "MISSING";
@@ -142,8 +142,9 @@ const route = async (req, res, pathname) => {
   }
   if (req.method === "GET" && pathname === "/api/groww/snapshot-capabilities") {
     return json(res, 200, {
-      status: "WAIT",
+      status: "READY_FOR_PROVIDER_VALIDATION",
       underlying: "NIFTY",
+      snapshotEndpoint: "POST /api/groww/nifty-snapshot",
       requiredSnapshotFields: ["tsInMillis", "ltp", "ema9", "ema21", "vwap", "rsi", "momentum", "options"],
       providerSources: {
         underlyingQuote: { endpoint: "/v1/live-data/quote", provides: ["last_price", "last_trade_time"], freshnessLimitMs: 5000 },
@@ -152,11 +153,11 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       blockers: [
-        "No backend snapshot assembler currently joins all provider responses.",
-        "Every selected option needs a fresh quote with bid, ask and provider last_trade_time.",
-        "Underlying indicators must be computed from validated historical candles.",
-        "NIFTY contract lot size must come from the current instrument reference, not a hard-coded value.",
-        "The complete snapshot must pass the dashboard's strict 5-second timestamp, liquidity and contract checks."
+        "Provider authentication and live-data entitlement must be confirmed by a successful authorized request.",
+        "The provider must return a fresh underlying quote and option quote with exchange event timestamps.",
+        "Historical NIFTY index candles and the current instrument CSV must contain a valid matching instrument.",
+        "The selected ATM option must match the instrument master, expiry, side, lot size and tick size.",
+        "The complete snapshot must pass freshness, liquidity and contract checks before any strategy can use it."
       ],
       strategyEligible: false,
       orderRouting: "DISABLED"
@@ -394,5 +395,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 197 read-only backend listening on ${PORT}; live orders disabled`);
+  console.log(`NILESH AI Fund Manager Round 199 read-only backend listening on ${PORT}; live orders disabled`);
 });
