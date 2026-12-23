@@ -111,7 +111,7 @@ const requireAuth = async () => {
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
 const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
-    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 199", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
+    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 198", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
   if (req.method === "GET" && pathname === "/api/groww/status") {
     let authCheck = "MISSING";
@@ -142,7 +142,7 @@ const route = async (req, res, pathname) => {
   }
   if (req.method === "GET" && pathname === "/api/groww/snapshot-capabilities") {
     return json(res, 200, {
-      status: "READY_FOR_PROVIDER_VALIDATION",
+      status: "WAIT",
       underlying: "NIFTY",
       snapshotEndpoint: "POST /api/groww/nifty-snapshot",
       requiredSnapshotFields: ["tsInMillis", "ltp", "ema9", "ema21", "vwap", "rsi", "momentum", "options"],
@@ -395,5 +395,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 199 read-only backend listening on ${PORT}; live orders disabled`);
+  console.log(`NILESH AI Fund Manager Round 198 read-only backend listening on ${PORT}; live orders disabled`);
 });
