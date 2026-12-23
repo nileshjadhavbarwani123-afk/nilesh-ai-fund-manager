@@ -19,7 +19,9 @@ test("assembles a fresh NIFTY snapshot and calculates indicators from candles", 
   const result = valid();
   assert.equal(result.accepted, true);
   assert.equal(result.snapshot.type, "market_snapshot");
-  assert.equal(result.snapshot.sourceVerified, false);\n  assert.equal(result.strategyEligible, false);\n  assert.equal(result.snapshot.source, "unverified_normalized_input");
+  assert.equal(result.snapshot.sourceVerified, false);
+  assert.equal(result.strategyEligible, false);
+  assert.equal(result.snapshot.source, "unverified_normalized_input");
   assert.equal(result.snapshot.underlying, "NIFTY");
   assert.ok(result.snapshot.ema9 > result.snapshot.ema21);
   assert.ok(result.snapshot.vwap > 0);
