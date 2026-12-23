@@ -211,7 +211,7 @@ test("dashboard exposes the paper controls and explicit safety locks", async () 
   for (const id of [
     "simpleDecision", "simpleTarget", "simpleStopLoss", "simplePnl",
     "autoEnable", "autoPause", "autoLastDecision", "autoPosition",
-    "growwStatusBtn", "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
+    "growwStatusBtn", "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn", "growwSnapshotBtn",
     "r155RunTests", "journal", "export", "exportEvents"
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing dashboard control: " + id);
