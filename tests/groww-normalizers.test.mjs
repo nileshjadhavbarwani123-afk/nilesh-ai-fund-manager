@@ -56,12 +56,14 @@ test("parses quoted Groww instrument CSV fields and filters to NIFTY FNO options
   assert.deepEqual(parseCsvRecord('NSE,OPT,"NIFTY, DEC",CE'), ["NSE", "OPT", "NIFTY, DEC", "CE"]);
   const csv = [
     "exchange,trading_symbol,groww_symbol,instrument_type,segment,underlying_symbol,expiry_date,strike_price,lot_size,tick_size,exchange_token",
+    'NSE,NIFTY,NSE-NIFTY,INDEX,CASH,, ,0,1,0.05,100',
     'NSE,NIFTY26DEC25000CE,NSE-NIFTY-24Dec26-25000-CE,CE,FNO,NIFTY,2026-12-24,25000,65,0.05,12345',
     'NSE,RELIANCE,NSE-RELIANCE,EQ,CASH,, ,0,1,0.05,999'
   ].join("\n");
   const result = parseGrowwInstrumentCsv(csv);
   assert.equal(result.accepted, true);
   assert.equal(result.contracts.length, 1);
+  assert.equal(result.underlying.growwSymbol, "NSE-NIFTY");
   assert.equal(result.contracts[0].growwSymbol, "NSE-NIFTY-24Dec26-25000-CE");
   assert.equal(parseGrowwInstrumentCsv("wrong,headers\n").reason, "GROWW_INSTRUMENT_CSV_SCHEMA_INVALID");
 });
