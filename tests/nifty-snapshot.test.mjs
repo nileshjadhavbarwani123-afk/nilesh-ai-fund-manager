@@ -60,3 +60,25 @@ test("never enables live broker routing", () => {
   assert.equal(result.orderRouting, "DISABLED");
   assert.equal(result.snapshot.orderRouting, "DISABLED");
 });
+
+
+test("rejects contract side mismatches and missing or invalid strike references", () => {
+  const base = {
+    now, underlyingQuote: { ltp: 125, providerEventTime: now - 1000 }, candles,
+    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", strike: 25000, lotSize: 65, tickSize: .05 },
+    optionQuote: { bid: 100, ask: 101, lastPrice: 100.5, providerEventTime: now - 500 }
+  };
+  assert.equal(assembleNiftySnapshot({ ...base, optionContract: { ...base.optionContract, side: "PE" } }).reason, "INVALID_NIFTY_CONTRACT_REFERENCE");
+  assert.equal(assembleNiftySnapshot({ ...base, optionContract: { ...base.optionContract, strike: NaN } }).reason, "INVALID_NIFTY_CONTRACT_REFERENCE");
+  assert.equal(assembleNiftySnapshot({ ...base, optionContract: { ...base.optionContract, strike: 0 } }).reason, "INVALID_NIFTY_CONTRACT_REFERENCE");
+});
+
+test("rejects negative or non-finite option volume and open interest", () => {
+  const base = {
+    now, underlyingQuote: { ltp: 125, providerEventTime: now - 1000 }, candles,
+    optionContract: { exchangeSymbol: "NSE_NIFTY2612425000CE", side: "CE", strike: 25000, lotSize: 65, tickSize: .05 },
+    optionQuote: { bid: 100, ask: 101, lastPrice: 100.5, providerEventTime: now - 500, volume: 10, openInterest: 20 }
+  };
+  assert.equal(assembleNiftySnapshot({ ...base, optionQuote: { ...base.optionQuote, volume: -1 } }).reason, "STALE_OR_INVALID_OPTION_QUOTE");
+  assert.equal(assembleNiftySnapshot({ ...base, optionQuote: { ...base.optionQuote, openInterest: Infinity } }).reason, "STALE_OR_INVALID_OPTION_QUOTE");
+});
