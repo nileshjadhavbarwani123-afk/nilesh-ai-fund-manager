@@ -118,6 +118,7 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="qt-box"><span class="qt-label">CURRENT PAPER TRADE P&L</span><div class="qt-value" id="qtOpenPnl">—</div></div>
  </div>
  <div class="qt-actions"><button class="primary" id="qtStart" type="button">START AI SCANNER</button><button id="qtPause" type="button">PAUSE AI</button><button id="qtMore" type="button">MORE DETAILS</button></div>
+ <div class="qt-actions"><button id="qtDemoCheck" type="button">RUN DEMO DATA CHECK</button></div><p class="small" id="qtDemoStatus" role="status" aria-live="polite">Demo check: not run. Synthetic data will never create a trade signal.</p>
  <div id="qtApprovalCard" class="notice" style="display:none;margin-top:12px;border:1px solid #e5b85c;background:rgba(122,82,18,.16)">
   <b>AI PAPER TRADE PROPOSAL · YOUR APPROVAL REQUIRED</b>
   <div id="qtProposalDetails" class="small" style="margin:8px 0;line-height:1.6">No proposal is available.</div>
@@ -2187,5 +2188,23 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 <script id="round174-simple-ui-script">
 (()=>{const b=document.getElementById('simpleAdvancedToggle');if(!b)return;b.addEventListener('click',()=>{const simple=document.body.classList.toggle('simple-mode');b.textContent=simple?'Connection & Advanced Settings खोलें':'मुख्य सरल स्क्रीन पर लौटें';if(!simple)document.getElementById('secureGrowwConnect')?.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});});})();
+</script>
+<script id="demo-data-check-ui">
+(()=> {
+ const button=document.getElementById('qtDemoCheck');
+ const output=document.getElementById('qtDemoStatus');
+ if(!button||!output)return;
+ button.addEventListener('click',async()=>{
+  button.disabled=true;output.textContent='Checking synthetic demo snapshot…';
+  try{
+   const response=await fetch('/api/demo/snapshot?direction=BULLISH',{headers:{Accept:'application/json'},cache:'no-store'});
+   const data=await response.json();
+   const safe=response.ok&&data.status==='DEMO_ONLY'&&data.decision==='WAIT'&&data.sourceVerified===false&&data.strategyEligible===false&&data.orderRouting==='DISABLED'&&data.snapshot?.sourceVerified===false;
+   output.textContent=safe?'PASS · Demo snapshot received. AI decision remains WAIT. Synthetic data is unverified; no paper trade or broker order was created.':'FAIL-SAFE · Demo response did not meet safety checks. Decision remains WAIT. '+JSON.stringify(data);
+  }catch(error){
+   output.textContent='WAIT · Demo endpoint unavailable: '+String(error.message||error)+'. No trade or order was created.';
+  }finally{button.disabled=false;}
+ });
+})();
 </script>
 </body></html>
