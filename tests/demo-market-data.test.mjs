@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildDemoMarketInput, DEMO_DATA_SOURCE } from "../lib/demo-market-data.mjs";
 import { buildNiftySnapshot } from "../lib/market-snapshot.mjs";
+import { evaluateNiftyDecision } from "../lib/decision-engine.mjs";
 
 const nowMs = 1_800_000_000_000;
 
@@ -16,6 +17,9 @@ test("demo adapter produces a valid but explicitly unverified snapshot", () => {
   assert.equal(snapshot.option.type, "CE");
   assert.equal(snapshot.sourceVerified, false);
   assert.equal(snapshot.strategyEligible, false);
+  const decision = evaluateNiftyDecision(snapshot, { nowMs });
+  assert.equal(decision.decision, "WAIT");
+  assert.equal(decision.reason, "MARKET_SOURCE_NOT_VERIFIED");
 });
 
 test("bearish and sideways scenarios are deterministic", () => {
