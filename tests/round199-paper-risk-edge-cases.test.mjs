@@ -20,8 +20,8 @@ const snapshot = overrides => ({
   ...overrides
 });
 
-test("missing or malformed snapshots always return WAIT with routing disabled", () => {
-  for (const input of [null, undefined, {}, "NIFTY", 42]) {
+test("missing and malformed snapshots fail closed", () => {
+  for (const input of [null, undefined, {}, "NIFTY", 42, []]) {
     const result = assessPaperEntry(input);
     assert.equal(result.allowed, false);
     assert.equal(result.signal, "WAIT");
@@ -31,11 +31,8 @@ test("missing or malformed snapshots always return WAIT with routing disabled", 
 });
 
 test("invalid exchange timestamps fail closed", () => {
-  for (const tsInMillis of [0, -1, NaN, Infinity, "not-a-time"]) {
-    assert.equal(
-      assessPaperEntry(snapshot({ tsInMillis })).reason,
-      "EXCHANGE_TIMESTAMP_INVALID"
-    );
+  for (const tsInMillis of [0, -1, NaN, Infinity, "not-a-time", null, true, ""]) {
+    assert.equal(assessPaperEntry(snapshot({ tsInMillis })).reason, "EXCHANGE_TIMESTAMP_INVALID");
   }
 });
 
@@ -55,28 +52,28 @@ test("CE and PE decisions are paper-only and never authorize broker routing", ()
   assert.equal(pe.signal, "BUY PE");
 });
 
-test("risk gate rejects malformed daily P/L and negative counters", () => {
-  assert.equal(assessPaperEntry(snapshot({ dailyNetPnl: "bad" })).reason, "DAILY_RISK_STATE_INVALID");
-  assert.equal(assessPaperEntry(snapshot({ consecutiveLosses: -1 })).reason, "DAILY_RISK_STATE_INVALID");
-  assert.equal(assessPaperEntry(snapshot({ tradesToday: -1 })).reason, "DAILY_RISK_STATE_INVALID");
+test("risk gate rejects malformed daily P/L and counters including null and booleans", () => {
+  for (const [field, value] of [
+    ["dailyNetPnl", "bad"], ["dailyNetPnl", null], ["dailyNetPnl", true],
+    ["consecutiveLosses", -1], ["consecutiveLosses", null], ["consecutiveLosses", false],
+    ["tradesToday", -1], ["tradesToday", null], ["tradesToday", ""]
+  ]) {
+    assert.equal(assessPaperEntry(snapshot({ [field]: value })).reason, "DAILY_RISK_STATE_INVALID");
+  }
 });
 
 test("paper P/L correctly handles a losing trade and zero-premium exit", () => {
-  assert.equal(
-    calculatePaperNetPnl({ entryPremium: 100, exitPremium: 90, quantity: 2, charges: 4, slippage: 2 }),
-    -26
-  );
-  assert.equal(
-    calculatePaperNetPnl({ entryPremium: 100, exitPremium: 0, quantity: 1 }),
-    -100
-  );
+  assert.equal(calculatePaperNetPnl({ entryPremium: 100, exitPremium: 90, quantity: 2, charges: 4, slippage: 2 }), -26);
+  assert.equal(calculatePaperNetPnl({ entryPremium: 100, exitPremium: 0, quantity: 1 }), -100);
 });
 
-test("paper P/L rejects non-finite and negative cost inputs", () => {
-  assert.throws(
-    () => calculatePaperNetPnl({ entryPremium: 100, exitPremium: 110, quantity: 1, charges: Infinity }),
-    /PAPER_PNL_INPUT_INVALID/
-  );
+test("paper P/L rejects non-finite, coercive and negative cost inputs", () => {
+  for (const value of [Infinity, null, true, ""]) {
+    assert.throws(
+      () => calculatePaperNetPnl({ entryPremium: 100, exitPremium: 110, quantity: 1, charges: value }),
+      /PAPER_PNL_INPUT_INVALID/
+    );
+  }
   assert.throws(
     () => calculatePaperNetPnl({ entryPremium: 100, exitPremium: 110, quantity: 1, slippage: -1 }),
     /PAPER_PNL_INPUT_OUT_OF_RANGE/
