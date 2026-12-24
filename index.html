@@ -1440,7 +1440,7 @@ $('runDiagnostics').addEventListener('click',()=>{
  const say=m=>{if(status)status.textContent=m;};
  const download=(name,content,type)=>{const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);};
  $('backupJson').addEventListener('click',()=>{
-  try{const payload=PaperBackup.create(state,{appVersion:'Round 157'});const serialized=JSON.stringify(payload,null,2);const verified=PaperBackup.parse(serialized);if(verified.counts.trades!==state.trades.length||verified.counts.events!==state.events.length||verified.meta.appVersion!=='Round 157')throw new Error('Backup round-trip verification mismatch');download('NILESH_AI_Backup_'+indiaDay()+'_R157.json',serialized,'application/json');say('Round 157 backup verify hua: checksum, trades aur events match. Download initiate hua; Downloads/Drive mein file khud check karein.');}
+  try{const payload=PaperBackup.create(state,{appVersion:'Round 210'});const serialized=JSON.stringify(payload,null,2);const verified=PaperBackup.parse(serialized);if(verified.counts.trades!==state.trades.length||verified.counts.events!==state.events.length||verified.meta.appVersion!=='Round 210')throw new Error('Backup round-trip verification mismatch');download('NILESH_AI_Backup_'+indiaDay()+'_R210.json',serialized,'application/json');say('Round 210 backup verify hua: checksum, trades aur events match. Download initiate hua; Downloads/Drive mein file khud check karein.');}
   catch(e){say('Backup nahi ban saka: '+e.message);}
  });
  $('restoreJson').addEventListener('click',()=>fileInput.click());
