@@ -83,10 +83,31 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="simple-metric"><span class="small">TARGET</span><b id="simpleTarget">—</b></div>
   <div class="simple-metric"><span class="small">STOP-LOSS</span><b id="simpleStopLoss">—</b></div>
   <div class="simple-metric"><span class="small">PAPER P&L</span><b id="simplePnl">₹0.00</b></div>
+  <div class="simple-metric"><span class="small">VIRTUAL BALANCE</span><b id="simpleBalance">₹10,000.00</b></div>
  </div>
  <p class="small">Live orders remain disabled until 30 paper-trading sessions and a safety review are completed. Your approval will be required before every future live trade.</p>
  <button type="button" id="simpleAdvancedToggle" class="primary">CONNECTION & ADVANCED SETTINGS</button>
 </section>
+
+<script>
+/* Round 209: read-only backend paper account summary. */
+(()=>{
+ 'use strict';
+ const el=document.getElementById('simpleBalance');if(!el)return;
+ const KEY='nilesh_round90_backend_url_v1';
+ const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+ const refresh=async()=>{try{
+ const raw=String(localStorage.getItem(KEY)||'').trim().replace(/\/$/,'');
+ if(!raw){el.textContent='LOCAL · ₹10,000.00';el.title='Backend not configured; showing starting paper capital.';return;}
+ const u=new URL(raw);if(u.protocol!=="https:"&&u.hostname!=="localhost"&&u.hostname!=="127.0.0.1")throw new Error("HTTPS_REQUIRED");
+ const response=await fetch(u.href+'/api/paper/journal',{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+ const data=await response.json();
+ if(!response.ok||data.status!=='ok'||data.mode!=='paper'||data.orderRouting!=='DISABLED'||data.liveTradingAuthorized!==false||!data.paperAccount||!Number.isFinite(data.paperAccount.virtualBalance))throw new Error('PAPER_ACCOUNT_NOT_VERIFIED');
+ el.textContent=money(data.paperAccount.virtualBalance);el.title='Backend paper account · '+data.paperAccount.totalTrades+' trades · realized P/L '+money(data.paperAccount.realizedPnl);
+}catch(error){el.textContent='NOT SYNCED';el.title='Backend paper balance unavailable. Local journal remains unchanged.';}};
+ refresh();window.addEventListener("focus",refresh);
+})();
+</script>
 
 <header class="top"><div><div class="brand">◈ NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 198</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
 <section id="round190LaunchStatus" aria-label="Round 198 app status" style="margin:0 0 12px;padding:13px 15px;border:1px solid rgba(84,217,232,.35);border-radius:14px;background:rgba(18,48,66,.72)">
