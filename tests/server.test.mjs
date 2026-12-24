@@ -142,75 +142,22 @@ test("unknown POST routes cannot be mistaken for successful actions", async () =
   assert.equal(response.status, 405);
 });
 
-test("paper journal GET returns an empty paper-only journal", async () => {
-  const response = await fetch(baseUrl + "/api/paper/journal");
-  const body = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(body.status, "ok");
-  assert.equal(body.mode, "paper");
-  assert.deepEqual(body.trades, []);
-  assert.equal(body.liveTradingAuthorized, false);
-  assert.equal(body.orderRouting, "DISABLED");
-  assert.equal(body.storage, "EPHEMERAL_SERVER_MIRROR");
-  assert.equal(body.paperAccount.startingCapital, 10000);
-  assert.equal(body.paperAccount.virtualBalance, 10000);
-  assert.equal(body.paperAccount.realizedPnl, 0);
-});
-
-test("paper journal rejects a tampered checksum", async () => {
-  const payload = { schema: "nilesh-paper-journal/v1", days: [], trades: [] };
-  const response = await fetch(baseUrl + "/api/paper/journal", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...payload, checksum: "0".repeat(64) })
-  });
-  const body = await response.json();
-  assert.equal(response.status, 400);
-  assert.equal(body.reason, "JOURNAL_CHECKSUM_MISMATCH");
-});
-
-test("paper journal accepts a valid checksum and returns the paper-only record", async () => {
-  const payload = {
-    schema: "nilesh-paper-journal/v1",
-    days: ["2026-12-22"],
-    trades: [{
-      id: "paper-test-1", mode: "paper",
-      timestamp: "2026-12-22T09:30:00.000Z",
-      outcome: "OPEN", pnl: 0
-    }, {
-      id: "paper-test-2", mode: "paper",
-      timestamp: "2026-12-22T09:35:00.000Z",
-      outcome: "WIN", pnl: 125.75
-    }, {
-      id: "paper-test-3", mode: "paper",
-      timestamp: "2026-12-22T09:40:00.000Z",
-      outcome: "LOSS", pnl: -25.75
-    }]
-  };
-  const checksum = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
-  const response = await fetch(baseUrl + "/api/paper/journal", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...payload, checksum })
-  });
-  const body = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(body.status, "saved");
-  assert.equal(body.tradeCount, 3);
-  assert.equal(body.paperAccount.startingCapital, 10000);
-  assert.equal(body.paperAccount.realizedPnl, 100);
-  assert.equal(body.paperAccount.virtualBalance, 10100);
-  assert.equal(body.paperAccount.totalTrades, 3);
-  assert.equal(body.paperAccount.openTrades, 1);
-  assert.equal(body.paperAccount.wins, 1);
-  assert.equal(body.paperAccount.losses, 1);
-  assert.equal(body.liveTradingAuthorized, false);
-  assert.equal(body.orderRouting, "DISABLED");
-  const read = await fetch(baseUrl + "/api/paper/journal");
-  const journal = await read.json();
-  assert.equal(journal.trades[0].id, "paper-test-1");
-  assert.equal(journal.paperAccount.virtualBalance, 10100);
-  assert.equal(journal.paperAccount.closedTrades, 2);
+test("public paper journal sync is disabled until authenticated per-user storage exists", async () => {
+  for (const method of ["GET", "POST"]) {
+    const response = await fetch(baseUrl + "/api/paper/journal", {
+      method,
+      headers: method === "POST" ? { "content-type": "application/json" } : {},
+      body: method === "POST" ? JSON.stringify({}) : undefined
+    });
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.status, "WAIT");
+    assert.equal(body.reason, "PAPER_SYNC_DISABLED_AUTH_REQUIRED");
+    assert.equal(body.storage, "BROWSER_LOCAL_ONLY");
+    assert.equal(body.liveTradingAuthorized, false);
+    assert.equal(body.orderRouting, "DISABLED");
+    assert.doesNotMatch(JSON.stringify(body), /trades|days|virtualBalance/);
+  }
 });
 
 test("dashboard exposes the paper controls and explicit safety locks", async () => {
