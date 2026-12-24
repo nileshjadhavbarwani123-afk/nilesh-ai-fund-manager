@@ -152,6 +152,9 @@ test("paper journal GET returns an empty paper-only journal", async () => {
   assert.equal(body.liveTradingAuthorized, false);
   assert.equal(body.orderRouting, "DISABLED");
   assert.equal(body.storage, "EPHEMERAL_SERVER_MIRROR");
+  assert.equal(body.paperAccount.startingCapital, 10000);
+  assert.equal(body.paperAccount.virtualBalance, 10000);
+  assert.equal(body.paperAccount.realizedPnl, 0);
 });
 
 test("paper journal rejects a tampered checksum", async () => {
@@ -174,6 +177,14 @@ test("paper journal accepts a valid checksum and returns the paper-only record",
       id: "paper-test-1", mode: "paper",
       timestamp: "2026-12-22T09:30:00.000Z",
       outcome: "OPEN", pnl: 0
+    }, {
+      id: "paper-test-2", mode: "paper",
+      timestamp: "2026-12-22T09:35:00.000Z",
+      outcome: "WIN", pnl: 125.75
+    }, {
+      id: "paper-test-3", mode: "paper",
+      timestamp: "2026-12-22T09:40:00.000Z",
+      outcome: "LOSS", pnl: -25.75
     }]
   };
   const checksum = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
@@ -185,12 +196,21 @@ test("paper journal accepts a valid checksum and returns the paper-only record",
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.status, "saved");
-  assert.equal(body.tradeCount, 1);
+  assert.equal(body.tradeCount, 3);
+  assert.equal(body.paperAccount.startingCapital, 10000);
+  assert.equal(body.paperAccount.realizedPnl, 100);
+  assert.equal(body.paperAccount.virtualBalance, 10100);
+  assert.equal(body.paperAccount.totalTrades, 3);
+  assert.equal(body.paperAccount.openTrades, 1);
+  assert.equal(body.paperAccount.wins, 1);
+  assert.equal(body.paperAccount.losses, 1);
   assert.equal(body.liveTradingAuthorized, false);
   assert.equal(body.orderRouting, "DISABLED");
   const read = await fetch(baseUrl + "/api/paper/journal");
   const journal = await read.json();
   assert.equal(journal.trades[0].id, "paper-test-1");
+  assert.equal(journal.paperAccount.virtualBalance, 10100);
+  assert.equal(journal.paperAccount.closedTrades, 2);
 });
 
 test("dashboard exposes the paper controls and explicit safety locks", async () => {
