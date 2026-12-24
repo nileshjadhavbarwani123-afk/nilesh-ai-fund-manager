@@ -48,6 +48,22 @@ const entitled = () => process.env.GROWW_LIVE_DATA_ENTITLED === "true";
 const strategyAuthorization = false;
 // Ephemeral server-side mirror only. The browser local journal remains the user-facing source of truth.
 let paperJournal = { schema: "nilesh-paper-journal/v1", days: [], trades: [] };
+const PAPER_STARTING_CAPITAL = 10000;
+const paperAccountSummary = journal => {
+  const closed = journal.trades.filter(trade => trade.outcome !== "OPEN");
+  const realizedPnl = Math.round(closed.reduce((sum, trade) => sum + Number(trade.pnl), 0) * 100) / 100;
+  return {
+    startingCapital: PAPER_STARTING_CAPITAL,
+    realizedPnl,
+    virtualBalance: Math.round((PAPER_STARTING_CAPITAL + realizedPnl) * 100) / 100,
+    totalTrades: journal.trades.length,
+    openTrades: journal.trades.filter(trade => trade.outcome === "OPEN").length,
+    closedTrades: closed.length,
+    wins: closed.filter(trade => trade.outcome === "WIN").length,
+    losses: closed.filter(trade => trade.outcome === "LOSS").length,
+    breakeven: closed.filter(trade => trade.outcome === "BREAKEVEN").length
+  };
+};
 const json = (res, status, data) => {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(data));
@@ -187,6 +203,7 @@ const route = async (req, res, pathname) => {
     return json(res, 200, {
       status: "ok", mode: "paper", schema: paperJournal.schema,
       days: paperJournal.days, trades: paperJournal.trades,
+      paperAccount: paperAccountSummary(paperJournal),
       storage: "EPHEMERAL_SERVER_MIRROR",
       persistenceWarning: "Server mirror resets on restart; keep the browser JSON backup.",
       liveTradingAuthorized: false, orderRouting: "DISABLED"
@@ -223,6 +240,7 @@ const route = async (req, res, pathname) => {
     paperJournal = canonical;
     return json(res, 200, {
       status: "saved", mode: "paper", tradeCount: paperJournal.trades.length,
+      paperAccount: paperAccountSummary(paperJournal),
       storage: "EPHEMERAL_SERVER_MIRROR",
       persistenceWarning: "Server mirror resets on restart; keep the browser JSON backup.",
       liveTradingAuthorized: false, orderRouting: "DISABLED"
