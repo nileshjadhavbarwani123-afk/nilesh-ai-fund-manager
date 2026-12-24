@@ -41,22 +41,35 @@ test('stale snapshots, wide spreads and mixed indicators WAIT', () => {
   assert.equal(evaluateNiftyDecision({ ...base, indicators: { ...base.indicators, rsi: 50 } }, { nowMs }).decision, 'WAIT');
 });
 
-test('daily loss limit blocks new entries', () => {
+test('daily loss limit blocks new entries and exits an open position', () => {
   assert.equal(evaluateNiftyDecision(base, { nowMs, dailyPnl: -500, dailyLossLimit: 500 }).reason, 'DAILY_LOSS_LIMIT_REACHED');
+  const position = { symbol: base.option.symbol, entryPremium: 100, targetPremium: 120, stopLossPremium: 90 };
+  assert.equal(evaluateNiftyDecision(base, { nowMs, dailyPnl: -500, dailyLossLimit: 500, position }).reason, 'DAILY_LOSS_LIMIT_REACHED');
 });
 
-test('open position exits at target or stop loss, never routes an order', () => {
+test('open position exits at target or stop using the current verified quote only', () => {
   const position = { symbol: base.option.symbol, entryPremium: 100, targetPremium: 120, stopLossPremium: 90, lastPrice: 120 };
-  const result = evaluateNiftyDecision(base, { nowMs, position });
+  const target = { ...base, option: { ...base.option, lastPrice: 120 } };
+  const result = evaluateNiftyDecision(target, { nowMs, position });
   assert.equal(result.decision, 'EXIT');
   assert.equal(result.reason, 'TARGET_REACHED');
   assert.equal(result.orderRouting, 'DISABLED');
-  const stopped = evaluateNiftyDecision(base, { nowMs, position: { ...position, lastPrice: 90 } });
-  assert.equal(stopped.reason, 'STOP_LOSS_REACHED');
+  const stopped = { ...base, option: { ...base.option, lastPrice: 90 } };
+  assert.equal(evaluateNiftyDecision(stopped, { nowMs, position }).reason, 'STOP_LOSS_REACHED');
+});
+
+test('stale or unverified market data cannot trigger a price-based exit', () => {
+  const position = { symbol: base.option.symbol, entryPremium: 100, targetPremium: 120, stopLossPremium: 90, lastPrice: 120 };
+  assert.equal(evaluateNiftyDecision({ ...base, tsInMillis: nowMs - 6000, option: { ...base.option, lastPrice: 120 } }, { nowMs, position }).reason, 'SNAPSHOT_STALE_OR_FUTURE');
+  assert.equal(evaluateNiftyDecision({ ...base, sourceVerified: false, option: { ...base.option, lastPrice: 120 } }, { nowMs, position }).reason, 'MARKET_SOURCE_NOT_VERIFIED');
 });
 
 test('open position with mismatched contract or invalid risk fields fails closed', () => {
-  const position = { symbol: 'OTHER', entryPremium: 100, targetPremium: 120, stopLossPremium: 90, lastPrice: 105 };
+  const position = { symbol: 'OTHER', entryPremium: 100, targetPremium: 120, stopLossPremium: 90 };
   assert.equal(evaluateNiftyDecision(base, { nowMs, position }).reason, 'POSITION_CONTRACT_MISMATCH');
   assert.equal(evaluateNiftyDecision(base, { nowMs, position: { ...position, symbol: base.option.symbol, stopLossPremium: 110 } }).reason, 'POSITION_RISK_FIELDS_INVALID');
+});
+
+test('invalid option symbols fail closed', () => {
+  assert.equal(evaluateNiftyDecision({ ...base, option: { ...base.option, symbol: 'BANKNIFTYCE' } }, { nowMs }).reason, 'SNAPSHOT_FIELDS_INVALID');
 });
