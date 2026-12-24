@@ -109,6 +109,14 @@ const requireAuth = async () => {
   if (!accessToken) throw Object.assign(new Error("GROWW_AUTH_NOT_CONFIGURED"), { status: 503 });
 };
 const validOptionSymbol = value => typeof value === "string" && /^NSE_NIFTY[A-Z0-9]{5,20}(CE|PE)$/.test(value);
+const validIsoDay = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+const validNumericInput = value =>
+  (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) &&
+  Number.isFinite(Number(value));
 const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
     return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 198", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
@@ -202,7 +210,7 @@ const route = async (req, res, pathname) => {
           ids.has(trade.id) || trade.mode !== "paper" ||
           typeof trade.timestamp !== "string" || !Number.isFinite(Date.parse(trade.timestamp)) ||
           !["OPEN", "WIN", "LOSS", "BREAKEVEN"].includes(trade.outcome) ||
-          !Number.isFinite(Number(trade.pnl))) {
+          !validNumericInput(trade.pnl)) {
         return json(res, 400, { status: "rejected", reason: "INVALID_OR_DUPLICATE_PAPER_TRADE", orderRouting: "DISABLED" });
       }
       ids.add(trade.id);
