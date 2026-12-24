@@ -2,6 +2,7 @@ import http from "node:http";
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { buildNiftySnapshot } from "./lib/market-snapshot.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +113,19 @@ const route = async (req, res, pathname) => {
   if (req.method === "GET" && pathname === "/health") {
     return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 198", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
+  if (req.method === "POST" && pathname === "/api/snapshot/validate") {
+    const body = await readBody(req);
+    const snapshot = buildNiftySnapshot(body, { nowMs: Date.now(), maxAgeMs: 5000 });
+    // This endpoint validates structure only. Client-supplied payloads are never
+    // represented as provider-authenticated or strategy-authorized market data.
+    return json(res, snapshot.accepted ? 200 : 422, {
+      ...snapshot,
+      status: snapshot.accepted ? "READY_UNVERIFIED_SOURCE" : "WAIT",
+      sourceVerified: false,
+      strategyEligible: false,
+      orderRouting: "DISABLED"
+    });
+  }
   if (req.method === "GET" && pathname === "/api/groww/status") {
     let authCheck = "MISSING";
     let authError = null;
@@ -151,7 +165,7 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       blockers: [
-        "No backend snapshot assembler currently joins all provider responses.",
+        "Provider endpoints are not yet wired into a trusted server-side snapshot assembler.",
         "Every selected option needs a fresh quote with bid, ask and provider last_trade_time.",
         "Underlying indicators must be computed from validated historical candles.",
         "NIFTY contract lot size must come from the current instrument reference, not a hard-coded value.",
