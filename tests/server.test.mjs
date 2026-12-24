@@ -109,6 +109,18 @@ test("NIFTY underlying quote is blocked without confirmed live-data entitlement"
   assert.equal(body.orderRouting, "DISABLED");
 });
 
+test("NIFTY snapshot endpoint fails closed without confirmed live-data entitlement", async () => {
+  const response = await fetch(baseUrl + "/api/groww/nifty-snapshot", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ side: "CE", expiry: "2026-12-24" })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "LIVE_DATA_SUBSCRIPTION_REQUIRED");
+  assert.equal(body.orderRouting, "DISABLED");
+});
+
 test("invalid JSON is rejected safely", async () => {
   const response = await fetch(baseUrl + "/api/groww/expiries", {
     method: "POST",
@@ -199,7 +211,7 @@ test("dashboard exposes the paper controls and explicit safety locks", async () 
   for (const id of [
     "simpleDecision", "simpleTarget", "simpleStopLoss", "simplePnl",
     "autoEnable", "autoPause", "autoLastDecision", "autoPosition",
-    "growwStatusBtn", "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
+    "growwStatusBtn", "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn", "growwSnapshotBtn",
     "r155RunTests", "journal", "export", "exportEvents"
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing dashboard control: " + id);
@@ -228,6 +240,7 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.equal(body.strategyEligible, false);
   assert.equal(body.orderRouting, "DISABLED");
   assert.ok(body.requiredSnapshotFields.includes("ema9"));
-  assert.ok(body.blockers.some(x => x.includes("snapshot assembler")));
+  assert.equal(body.snapshotEndpoint, "POST /api/groww/nifty-snapshot");
+  assert.ok(body.blockers.some(x => x.includes("authentication")));
   assert.ok(body.blockers.some(x => x.includes("lot size")));
 });

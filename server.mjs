@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildGrowwNiftySnapshot } from "./lib/groww-snapshot-service.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
@@ -143,6 +144,7 @@ const route = async (req, res, pathname) => {
     return json(res, 200, {
       status: "WAIT",
       underlying: "NIFTY",
+      snapshotEndpoint: "POST /api/groww/nifty-snapshot",
       requiredSnapshotFields: ["tsInMillis", "ltp", "ema9", "ema21", "vwap", "rsi", "momentum", "options"],
       providerSources: {
         underlyingQuote: { endpoint: "/v1/live-data/quote", provides: ["last_price", "last_trade_time"], freshnessLimitMs: 5000 },
@@ -151,11 +153,11 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       blockers: [
-        "No backend snapshot assembler currently joins all provider responses.",
-        "Every selected option needs a fresh quote with bid, ask and provider last_trade_time.",
-        "Underlying indicators must be computed from validated historical candles.",
-        "NIFTY contract lot size must come from the current instrument reference, not a hard-coded value.",
-        "The complete snapshot must pass the dashboard's strict 5-second timestamp, liquidity and contract checks."
+        "Provider authentication and live-data entitlement must be confirmed by a successful authorized request.",
+        "The provider must return a fresh underlying quote and option quote with exchange event timestamps.",
+        "Historical NIFTY index candles and the current instrument CSV must contain a valid matching instrument.",
+        "The selected ATM option must match the instrument master, expiry, side, lot size and tick size.",
+        "The complete snapshot must pass freshness, liquidity and contract checks before any strategy can use it."
       ],
       strategyEligible: false,
       orderRouting: "DISABLED"
@@ -207,7 +209,7 @@ const route = async (req, res, pathname) => {
     });
   }
   if (req.method !== "POST") return false;
-  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries"].includes(pathname)) return false;
+  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries", "/api/groww/nifty-snapshot"].includes(pathname)) return false;
   const body = await readBody(req);
   if (pathname === "/api/groww/expiries") {
     await requireAuth();
@@ -224,6 +226,60 @@ const route = async (req, res, pathname) => {
     return json(res, 200, { accepted: expiries.length > 0, underlying: "NIFTY", year, month, expiries, defaultExpiry: expiries[0] || null, dataType: "HISTORICAL_EXPIRY_REFERENCE_NOT_LIVE_MARKET_DATA", strategyEligible: false, orderRouting: "DISABLED" });
   }
   await requireLiveData();
+
+  if (pathname === "/api/groww/nifty-snapshot") {
+    if (!["CE", "PE"].includes(body.side) || typeof body.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.expiry)) {
+      return json(res, 400, { accepted: false, reason: "INVALID_SNAPSHOT_REQUEST", strategyEligible: false, orderRouting: "DISABLED" });
+    }
+    const result = await buildGrowwNiftySnapshot({
+      side: body.side,
+      expiry: body.expiry,
+      providerVerification: { provider: "groww", authenticated: true, liveDataEntitled: true },
+      getUnderlyingQuote: () => growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY" }),
+      getOptionChain: async ({ expiry, side }) => {
+        const data = await growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: expiry });
+        const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
+        const underlyingPrice = Number(data.underlying_ltp);
+        const available = Object.entries(strikes).map(([key, value]) => ({
+          strike: Number(key), leg: value?.[side]
+        })).filter(item => Number.isFinite(item.strike) && item.leg &&
+          typeof item.leg.trading_symbol === "string" && item.leg.trading_symbol.length > 0);
+        if (!Number.isFinite(underlyingPrice) || underlyingPrice <= 0 || !available.length) {
+          return { accepted: false, reason: "EMPTY_OR_INVALID_OPTION_CHAIN" };
+        }
+        available.sort((a, b) => Math.abs(a.strike - underlyingPrice) - Math.abs(b.strike - underlyingPrice));
+        const selected = available[0];
+        const exchangeSymbol = selected.leg.trading_symbol.startsWith("NSE_")
+          ? selected.leg.trading_symbol : "NSE_" + selected.leg.trading_symbol;
+        return validOptionSymbol(exchangeSymbol)
+          ? { accepted: true, selectedOption: { side, strike: selected.strike, exchangeSymbol } }
+          : { accepted: false, reason: "PROVIDER_RETURNED_INVALID_OPTION_SYMBOL" };
+      },
+      getHistoricalCandles: async ({ growwSymbol, exchange, segment, interval }) => {
+        const end = Math.floor(Date.now() / 1000);
+        return growwFetch("/v1/historical/candles", {
+          exchange, segment, groww_symbol: growwSymbol,
+          start_time: end - 3 * 60 * 60, end_time: end, candle_interval: interval
+        });
+      },
+      getOptionQuote: ({ tradingSymbol }) => growwFetch("/v1/live-data/quote", {
+        exchange: "NSE", segment: "FNO", trading_symbol: tradingSymbol
+      }),
+      getInstrumentCsv: async () => {
+        const response = await fetch("https://growwapi-assets.groww.in/instruments/instrument.csv", {
+          headers: { Accept: "text/csv" }, signal: AbortSignal.timeout(10000), redirect: "error"
+        });
+        if (!response.ok) throw new Error("GROWW_INSTRUMENT_CSV_UNAVAILABLE");
+        const csv = await response.text();
+        if (csv.length > 25 * 1024 * 1024) throw new Error("GROWW_INSTRUMENT_CSV_TOO_LARGE");
+        return csv;
+      }
+    });
+    return json(res, result.accepted ? 200 : 502, {
+      ...result, strategyEligible: result.strategyEligible === true,
+      signal: "WAIT", liveOrders: "DISABLED", orderRouting: "DISABLED"
+    });
+  }
 
   if (pathname === "/api/groww/underlying-quote") {
     const data = await growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY" });
@@ -339,5 +395,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 197 read-only backend listening on ${PORT}; live orders disabled`);
+  console.log(`NILESH AI Fund Manager Round 198 read-only backend listening on ${PORT}; live orders disabled`);
 });
