@@ -199,51 +199,15 @@ const route = async (req, res, pathname) => {
       orderRouting: "DISABLED"
     });
   }
-  if (pathname === "/api/paper/journal" && req.method === "GET") {
-    return json(res, 200, {
-      status: "ok", mode: "paper", schema: paperJournal.schema,
-      days: paperJournal.days, trades: paperJournal.trades,
-      paperAccount: paperAccountSummary(paperJournal),
-      storage: "EPHEMERAL_SERVER_MIRROR",
-      persistenceWarning: "Server mirror resets on restart; keep the browser JSON backup.",
-      liveTradingAuthorized: false, orderRouting: "DISABLED"
-    });
-  }
-  if (pathname === "/api/paper/journal" && req.method === "POST") {
-    const body = await readBody(req);
-    if (body.schema !== "nilesh-paper-journal/v1" || !Array.isArray(body.days) ||
-        !Array.isArray(body.trades) || body.days.length > 400 || body.trades.length > 5000 ||
-        typeof body.checksum !== "string" || !/^[a-f0-9]{64}$/.test(body.checksum)) {
-      return json(res, 400, { status: "rejected", reason: "INVALID_JOURNAL_SCHEMA", orderRouting: "DISABLED" });
-    }
-    const days = [...new Set(body.days)];
-    if (days.some(day => !validIsoDay(day))) {
-      return json(res, 400, { status: "rejected", reason: "INVALID_JOURNAL_DAYS", orderRouting: "DISABLED" });
-    }
-    const ids = new Set();
-    for (const trade of body.trades) {
-      if (!trade || typeof trade !== "object" || Array.isArray(trade) ||
-          typeof trade.id !== "string" || !trade.id || trade.id.length > 160 ||
-          ids.has(trade.id) || trade.mode !== "paper" ||
-          typeof trade.timestamp !== "string" || !Number.isFinite(Date.parse(trade.timestamp)) ||
-          !["OPEN", "WIN", "LOSS", "BREAKEVEN"].includes(trade.outcome) ||
-          !validNumericInput(trade.pnl)) {
-        return json(res, 400, { status: "rejected", reason: "INVALID_OR_DUPLICATE_PAPER_TRADE", orderRouting: "DISABLED" });
-      }
-      ids.add(trade.id);
-    }
-    const canonical = { schema: body.schema, days, trades: body.trades };
-    const expected = createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
-    if (expected !== body.checksum) {
-      return json(res, 400, { status: "rejected", reason: "JOURNAL_CHECKSUM_MISMATCH", orderRouting: "DISABLED" });
-    }
-    paperJournal = canonical;
-    return json(res, 200, {
-      status: "saved", mode: "paper", tradeCount: paperJournal.trades.length,
-      paperAccount: paperAccountSummary(paperJournal),
-      storage: "EPHEMERAL_SERVER_MIRROR",
-      persistenceWarning: "Server mirror resets on restart; keep the browser JSON backup.",
-      liveTradingAuthorized: false, orderRouting: "DISABLED"
+  if (pathname === "/api/paper/journal" && (req.method === "GET" || req.method === "POST")) {
+    // Public shared journal storage is disabled until authenticated per-user isolation exists.
+    return json(res, 503, {
+      status: "WAIT",
+      reason: "PAPER_SYNC_DISABLED_AUTH_REQUIRED",
+      storage: "BROWSER_LOCAL_ONLY",
+      persistenceWarning: "Keep a verified JSON backup outside this browser. Cloud sync requires authenticated per-user storage.",
+      liveTradingAuthorized: false,
+      orderRouting: "DISABLED"
     });
   }
   if (req.method !== "POST") return false;
