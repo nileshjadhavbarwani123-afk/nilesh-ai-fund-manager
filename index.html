@@ -959,6 +959,28 @@ function autoStatus(){
   const reason=$('autoReason')?.textContent?.trim()||'Waiting for accepted market snapshot.';
   qStatus.textContent='AI स्थिति: '+(!autoEnabled?'रुका हुआ':fresh?'सक्रिय · PAPER ONLY':'WAIT · ताज़ा डेटा ज़रूरी')+' · फैसला: '+(fresh?lastAutoDecision:'WAIT')+' · पोज़िशन: '+(open?open.side+' · '+open.instrument:'कोई नहीं')+' · '+reason+' · LIVE ORDERS DISABLED हैं।';
  }
+ // Keep the requested simple dashboard synchronized with the paper engine.
+ // A pending proposal is not an executed trade; stale feeds always display WAIT.
+ const simpleSignal=$('simpleDecision');
+ if(simpleSignal){
+  const candidate=fresh?String(lastAutoDecision):'WAIT';
+  simpleSignal.textContent=['BUY CE','BUY PE'].includes(candidate)?candidate:(/\bEXIT\b/.test(candidate)?'EXIT':'WAIT');
+ }
+ const simpleReason=$('simpleDecisionReason');
+ if(simpleReason){
+  const detail=$('autoReason')?.textContent?.trim();
+  simpleReason.textContent=!fresh?(age===null?'WAIT · No accepted market snapshot.':'WAIT · Market snapshot is stale; new entries and live P&L are blocked.'):(detail||'Fresh backend snapshot accepted. Paper mode only.');
+ }
+ const simpleTarget=$('simpleTarget'),simpleStop=$('simpleStopLoss'),simplePnl=$('simplePnl');
+ if(simpleTarget)simpleTarget.textContent=open&&Number.isFinite(Number(open.target))?money(Number(open.target)):'—';
+ if(simpleStop)simpleStop.textContent=open&&Number.isFinite(Number(open.sl))?money(Number(open.sl)):'—';
+ if(simplePnl){
+  if(open&&!fresh)simplePnl.textContent='STALE · —';
+  else if(open&&fresh&&Number.isFinite(Number(open.ltp))&&Number(open.ltp)>0){
+   const settlement=PaperRiskUI.settle(Number(open.entry),Number(open.ltp),Number(open.qty));
+   simplePnl.textContent=settlement&&Number.isFinite(settlement.net)?(settlement.net>=0?'+':'')+money(settlement.net):'—';
+  }else simplePnl.textContent=Number.isFinite(Number(state.dayPnl))?money(Number(state.dayPnl)):'—';
+ }
 }
 function autoRiskLockState(x){
  // Fail closed: corrupted/missing risk counters must never be interpreted as a safe-to-trade state.
