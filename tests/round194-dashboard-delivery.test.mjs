@@ -55,11 +55,10 @@ test('dashboard root serves the actual Round 198 HTML and required static assets
   assert.match(html, /ageDays>=7/);
   assert.match(html, /newTrades>=5/);
   assert.match(html, /backupConfirmedTradeCount/);
-  assert.match(html, /id="simpleBalance" title="Device journal is the primary record; server balance is temporary only\."\>LOCAL · ₹10,000\.00/);
-  assert.match(html, /Round 209: read-only backend paper account summary/);
-  assert.match(html, /PAPER_ACCOUNT_NOT_VERIFIED/);
-  assert.match(html, /storage!=='EPHEMERAL_SERVER_MIRROR'/);
-  assert.match(html, /TEMP · /);
+  assert.match(html, /LOCAL ONLY · ₹10,000\.00/);
+  assert.match(html, /No shared server mirror or cloud backup is active/);
+  assert.match(html, /Round 214: paper balance is browser-local/);
+  assert.doesNotMatch(html, /syncPaperJournalToBackend/);
   assert.match(html, /VIRTUAL BALANCE · TEMP SYNC/);
   assert.match(html, /Keep the requested simple dashboard synchronized with the paper engine/);
   assert.match(html, /NILESH AI · APP DIAGNOSTIC/);
