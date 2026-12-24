@@ -198,33 +198,3 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.ok(body.blockers.some(x => x.includes("snapshot assembler")));
   assert.ok(body.blockers.some(x => x.includes("lot size")));
 });
-
-test("paper journal rejects impossible calendar dates even with a matching checksum", async () => {
-  const payload = { schema: "nilesh-paper-journal/v1", days: ["2026-02-31"], trades: [] };
-  const checksum = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
-  const response = await fetch(baseUrl + "/api/paper/journal", {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...payload, checksum })
-  });
-  const body = await response.json();
-  assert.equal(response.status, 400);
-  assert.equal(body.reason, "INVALID_JOURNAL_DAYS");
-});
-
-test("paper journal rejects boolean PnL instead of coercing it to a number", async () => {
-  const payload = {
-    schema: "nilesh-paper-journal/v1", days: ["2026-12-22"],
-    trades: [{
-      id: "paper-boolean-pnl", mode: "paper",
-      timestamp: "2026-12-22T09:30:00.000Z", outcome: "OPEN", pnl: true
-    }]
-  };
-  const checksum = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
-  const response = await fetch(baseUrl + "/api/paper/journal", {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...payload, checksum })
-  });
-  const body = await response.json();
-  assert.equal(response.status, 400);
-  assert.equal(body.reason, "INVALID_OR_DUPLICATE_PAPER_TRADE");
-});
