@@ -14,6 +14,8 @@ test("demo adapter produces a valid but explicitly unverified snapshot", () => {
   assert.equal(input.candles.length, 30);
   assert.equal(snapshot.accepted, true);
   assert.equal(snapshot.option.type, "CE");
+  assert.equal(snapshot.sourceVerified, false);
+  assert.equal(snapshot.strategyEligible, false);
 });
 
 test("bearish and sideways scenarios are deterministic", () => {
