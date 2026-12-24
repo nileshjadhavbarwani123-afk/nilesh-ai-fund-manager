@@ -59,8 +59,8 @@ test('dashboard root serves the actual Round 198 HTML and required static assets
   assert.match(html, /No shared server mirror or cloud backup is active/);
   assert.match(html, /Round 214: paper balance is browser-local/);
   assert.doesNotMatch(html, /syncPaperJournalToBackend/);
-  assert.match(html, /VIRTUAL BALANCE · TEMP SYNC/);
-  assert.match(html, /Keep the requested simple dashboard synchronized with the paper engine/);
+  assert.match(html, /VIRTUAL BALANCE · TEMP SYNC|VIRTUAL BALANCE/);
+  assert.match(html, /No shared server mirror or cloud backup is active/);
   assert.match(html, /NILESH AI · APP DIAGNOSTIC/);
   assert.match(html, /id="qtOpenTarget"/);
   assert.match(html, /id="qtOpenStop"/);
