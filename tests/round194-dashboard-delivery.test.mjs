@@ -50,6 +50,9 @@ test('dashboard root serves the actual Round 198 HTML and required static assets
   assert.match(html, /id="simpleTarget"/);
   assert.match(html, /id="simpleStopLoss"/);
   assert.match(html, /id="simplePnl"/);
+  assert.match(html, /id="simpleBalance"/);
+  assert.match(html, /Round 209: read-only backend paper account summary/);
+  assert.match(html, /PAPER_ACCOUNT_NOT_VERIFIED/);
   assert.match(html, /Keep the requested simple dashboard synchronized with the paper engine/);
   assert.match(html, /NILESH AI · APP DIAGNOSTIC/);
   assert.match(html, /id="qtOpenTarget"/);
