@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { buildNiftySnapshot } from "./lib/market-snapshot.mjs";
+import { buildDemoMarketInput } from "./lib/demo-market-data.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -117,6 +118,26 @@ const validNumericInput = value =>
   (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) &&
   Number.isFinite(Number(value));
 const route = async (req, res, pathname) => {
+  if (req.method === "GET" && pathname === "/api/demo/snapshot") {
+    const url = new URL(req.url || "/", "http://localhost");
+    const direction = url.searchParams.get("direction") || "BULLISH";
+    try {
+      const input = buildDemoMarketInput({ nowMs: Date.now(), direction });
+      const snapshot = buildNiftySnapshot(input, { nowMs: Date.now(), maxAgeMs: 5000 });
+      return json(res, 200, {
+        status: "DEMO_ONLY",
+        decision: "WAIT",
+        reason: "SYNTHETIC_DATA_CANNOT_AUTHORIZE_STRATEGY",
+        dataSource: input.dataSource,
+        sourceVerified: false,
+        strategyEligible: false,
+        orderRouting: "DISABLED",
+        snapshot: { ...snapshot, sourceVerified: false, strategyEligible: false, orderRouting: "DISABLED" }
+      });
+    } catch (error) {
+      return json(res, 400, { status: "WAIT", reason: error.message === "DEMO_INPUT_INVALID" ? error.message : "DEMO_REQUEST_INVALID", sourceVerified: false, strategyEligible: false, orderRouting: "DISABLED" });
+    }
+  }
   if (req.method === "GET" && pathname === "/health") {
     return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 198", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
