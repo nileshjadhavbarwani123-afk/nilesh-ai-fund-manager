@@ -65,3 +65,16 @@ test('invalid contract reference is rejected', () => {
   const bad = input(); bad.contract.lotSize = null;
   assert.equal(buildNiftySnapshot(bad, {nowMs: now}).reason, 'CONTRACT_REFERENCE_INVALID');
 });
+
+test('timestamp coercion and invalid validator clocks fail closed', () => {
+  for (const invalidTime of [true, false, null, '', '   ', {}, []]) {
+    const badUnderlying = input();
+    badUnderlying.underlyingQuote.last_trade_time = invalidTime;
+    assert.equal(buildNiftySnapshot(badUnderlying, {nowMs: now}).reason, 'QUOTE_FIELDS_INVALID');
+    const badOption = input();
+    badOption.optionQuote.last_trade_time = invalidTime;
+    assert.equal(buildNiftySnapshot(badOption, {nowMs: now}).reason, 'QUOTE_FIELDS_INVALID');
+  }
+  assert.equal(buildNiftySnapshot(input(), {nowMs: true}).reason, 'SNAPSHOT_VALIDATION_CONFIG_INVALID');
+  assert.equal(buildNiftySnapshot(input(), {nowMs: now, maxAgeMs: 0}).reason, 'SNAPSHOT_VALIDATION_CONFIG_INVALID');
+});
