@@ -192,7 +192,7 @@ const route = async (req, res, pathname) => {
       return json(res, 400, { status: "rejected", reason: "INVALID_JOURNAL_SCHEMA", orderRouting: "DISABLED" });
     }
     const days = [...new Set(body.days)];
-    if (days.some(day => typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
+    if (days.some(day => !validIsoDay(day))) {
       return json(res, 400, { status: "rejected", reason: "INVALID_JOURNAL_DAYS", orderRouting: "DISABLED" });
     }
     const ids = new Set();
