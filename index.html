@@ -1563,7 +1563,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 (()=>{
  const body=document.body,button=document.getElementById('viewModeToggle'),note=document.getElementById('viewModeNote');
  if(!button)return;
- const advancedIds=['optionEngine','deviceReadiness','dataBackup','feedGateway','approvalGate','engineDiagnostics','growwApiOnboarding','growwExecutionMap','optionIntel','paperLab'];
+ const advancedIds=['optionEngine','deviceReadiness','dataBackup','feedGateway','approvalGate','engineDiagnostics','growwApiOnboarding','growwExecutionMap','optionIntel','paperLab','institutionalFramework','smartMoneyLab','knowledgeEngine','universalResearchEngine','marketAnalysisLab','userLearning','researchEvidenceJournal','round80LearningDashboard','round82GrowwReadOnlyStatus','round90GrowwPanel','round81PaperAnalytics','round100PaperContractSelector'];
  advancedIds.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('advanced-section')});
  const advancedHeadings=['Paper trade journal','Millisecond Event Collector'];
  document.querySelectorAll('section').forEach(section=>{const h=section.querySelector('h2');if(h&&advancedHeadings.some(x=>h.textContent.trim().startsWith(x)))section.classList.add('advanced-section')});
