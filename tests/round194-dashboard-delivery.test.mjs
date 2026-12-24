@@ -51,6 +51,10 @@ test('dashboard root serves the actual Round 198 HTML and required static assets
   assert.match(html, /id="simpleStopLoss"/);
   assert.match(html, /id="simplePnl"/);
   assert.match(html, /id="simpleBalance"/);
+  assert.match(html, /BACKUP DUE · Not confirmed/);
+  assert.match(html, /ageDays>=7/);
+  assert.match(html, /newTrades>=5/);
+  assert.match(html, /backupConfirmedTradeCount/);
   assert.match(html, /id="simpleBalance" title="Device journal is the primary record; server balance is temporary only\."\>LOCAL · ₹10,000\.00/);
   assert.match(html, /Round 209: read-only backend paper account summary/);
   assert.match(html, /PAPER_ACCOUNT_NOT_VERIFIED/);
