@@ -42,6 +42,7 @@ test("builds six timestamped contracts from documented Groww chain and quote fie
   assert.deepEqual(result.counts, { CE: 3, PE: 3 });
   assert.equal(result.contracts.length, 6);
   assert.equal(result.contracts[0].oiChange, 25);
+  assert.equal(result.contracts[0].thetaPerDay, 8);
   assert.equal(result.contracts[0].quoteTsMs, nowMs);
   assert.equal(result.strategyEligible, false);
   assert.equal(result.orderRouting, "DISABLED");
