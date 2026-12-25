@@ -209,7 +209,7 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.ok(body.blockers.some(x => x.includes("instrument-reference validation")));
   assert.equal(body.paperEngineIntegration, "CONNECTED_REVIEW_ONLY");
   assert.equal(body.paperSnapshotEndpoint, "/api/groww/nifty-paper-snapshot");
-  assert.equal(body.paperOptionCoverage.currentGrowwSnapshot, "ONE_SELECTED_CE_OR_PE_CONTRACT");
+  assert.equal(body.paperOptionCoverage.currentGrowwSnapshot, "COMBINED_VERIFIED_3_CE_3_PE");
   assert.equal(body.paperOptionCoverage.requiredByBrowserPaperEngine.totalMinimum, 6);
   assert.ok(body.blockers.some(x => x.includes("Strategy authorization remains disabled")));
 });
@@ -274,10 +274,10 @@ test("dashboard connects the Groww NIFTY snapshot to the AI decision endpoint wi
   const response = await fetch(baseUrl + "/");
   const html = await response.text();
   assert.ok(html.includes('id="growwDecisionBtn"'));
-  assert.ok(html.includes("api('/api/groww/nifty-snapshot'"));
-  assert.ok(html.includes("d.accepted===true&&d.sourceVerified===true?d.decision"));
-  assert.ok(html.includes("broker orders are disabled"));
-  assert.ok(html.includes("PAPER ONLY · NO BROKER ORDER"));
+  assert.ok(html.includes("api('/api/groww/nifty-paper-snapshot'"));
+  assert.ok(html.includes("window.ingestNileshSnapshot(d.snapshot)"));
+  assert.ok(html.includes("approvalRequired:true"));
+  assert.ok(html.includes("orderRouting:'DISABLED'"));
 });
 
 test("combined NIFTY paper snapshot endpoint remains blocked without live-data entitlement", async () => {
