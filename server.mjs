@@ -1,6 +1,7 @@
 import http from "node:http";
 import { buildGrowwNiftySnapshot } from "./lib/groww-snapshot-service.mjs";
 import { buildGrowwNiftyOptionCoverage } from "./lib/groww-option-coverage-service.mjs";
+import { toNiftyPaperEngineSnapshot } from "./lib/nifty-paper-snapshot-adapter.mjs";
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -197,21 +198,22 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       snapshotAssembler: "IMPLEMENTED_READ_ONLY",
-      optionCoverageService: "IMPLEMENTED_READ_ONLY_NOT_CONNECTED_TO_PAPER_ENGINE",
+      optionCoverageService: "IMPLEMENTED_READ_ONLY",
       optionCoverageEndpoint: "/api/groww/nifty-option-coverage",
-      paperEngineIntegration: "NOT_CONNECTED",
+      paperEngineIntegration: "CONNECTED_REVIEW_ONLY",
+      paperSnapshotEndpoint: "/api/groww/nifty-paper-snapshot",
+      paperEngineHandoff: "EXPLICIT_DASHBOARD_CLICK_ONLY",
       paperOptionCoverage: {
-        currentGrowwSnapshot: "ONE_SELECTED_CE_OR_PE_CONTRACT",
+        currentGrowwSnapshot: "COMBINED_VERIFIED_3_CE_3_PE",
+        legacySingleContractEndpoint: "/api/groww/nifty-snapshot",
         requiredByBrowserPaperEngine: { minimumCE: 3, minimumPE: 3, totalMinimum: 6 },
         requiredOptionFields: ["symbol", "type", "strike", "expiry", "bid", "ask", "ltp", "volume", "oi", "oiChange", "iv", "delta", "thetaPerDay", "lotSize"]
       },
       blockers: [
         "Live snapshots require successful Groww authentication and an active live-data entitlement.",
         "The provider snapshot must pass fresh quote, option-chain, historical-candle and instrument-reference validation.",
-        "A separate read-only option-coverage endpoint now assembles 3 CE and 3 PE contracts from the documented chain and per-contract quote APIs; it is not yet connected to the browser paper-entry or position-monitoring lifecycle.",
-        "The browser paper engine still requires at least 3 CE and 3 PE contracts in an accepted market snapshot; the new coverage response is not yet adapted into that snapshot contract.",
-        "The existing single-contract Groww snapshot endpoint still selects only one CE or PE contract and is not a substitute for the six-contract coverage endpoint.",
-        "The server decision adapter is read-only and is not connected to the browser paper-entry or position-monitoring lifecycle.",
+        "The combined paper snapshot endpoint maps a verified NIFTY indicator snapshot and exactly 3 CE + 3 PE timestamped quotes into the browser paper-engine contract; the dashboard calls the paper engine only after an explicit user click.",
+        "Strategy authorization remains disabled; provider verification and paper snapshot acceptance do not authorize live orders or automatic entries.",
         "Strategy authorization is deliberately disabled; provider verification alone cannot authorize a BUY or EXIT decision.",
         "Authenticated per-user cloud journal storage is not enabled; paper records remain browser-local and require user-managed backup."
       ],
@@ -232,7 +234,7 @@ const route = async (req, res, pathname) => {
     });
   }
   if (req.method !== "POST") return false;
-  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries", "/api/groww/nifty-option-coverage", "/api/groww/nifty-snapshot"].includes(pathname)) return false;
+  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries", "/api/groww/nifty-option-coverage", "/api/groww/nifty-snapshot", "/api/groww/nifty-paper-snapshot"].includes(pathname)) return false;
   const body = await readBody(req);
   if (pathname === "/api/groww/expiries") {
     await requireAuth();
@@ -344,6 +346,76 @@ const route = async (req, res, pathname) => {
     });
   }
 
+
+  if (pathname === "/api/groww/nifty-paper-snapshot") {
+    if (![ "CE", "PE" ].includes(body.side) || typeof body.expiry !== "string" || !validIsoDay(body.expiry)) {
+      return json(res, 400, { accepted: false, reason: "INVALID_PAPER_SNAPSHOT_REQUEST", strategyEligible: false, orderRouting: "DISABLED" });
+    }
+    const providerVerification = { provider: "groww", authenticated: true, liveDataEntitled: true };
+    const getInstrumentCsv = async () => {
+      const response = await fetch("https://growwapi-assets.groww.in/instruments/instrument.csv", {
+        headers: { Accept: "text/csv" }, signal: AbortSignal.timeout(10000), redirect: "error"
+      });
+      if (!response.ok) throw new Error("GROWW_INSTRUMENT_CSV_UNAVAILABLE");
+      const csv = await response.text();
+      if (csv.length > 25 * 1024 * 1024) throw new Error("GROWW_INSTRUMENT_CSV_TOO_LARGE");
+      return csv;
+    };
+    const getRawChain = expiry => growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: expiry });
+    const getOptionQuote = ({ tradingSymbol }) => growwFetch("/v1/live-data/quote", {
+      exchange: "NSE", segment: "FNO", trading_symbol: tradingSymbol
+    });
+    const getHistoricalCandles = async ({ growwSymbol, exchange, segment, interval }) => {
+      const end = Math.floor(Date.now() / 1000);
+      return growwFetch("/v1/historical/candles", {
+        exchange, segment, groww_symbol: growwSymbol,
+        start_time: end - 3 * 60 * 60, end_time: end, candle_interval: interval
+      });
+    };
+    const [underlyingAssembly, optionCoverage] = await Promise.all([
+      buildGrowwNiftySnapshot({
+        side: body.side, expiry: body.expiry, providerVerification,
+        getUnderlyingQuote: () => growwFetch("/v1/live-data/quote", {
+          exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY"
+        }),
+        getOptionChain: async ({ expiry, side }) => {
+          const data = await getRawChain(expiry);
+          const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
+          const underlyingPrice = Number(data.underlying_ltp);
+          const available = Object.entries(strikes).map(([key, value]) => ({
+            strike: Number(key), leg: value?.[side]
+          })).filter(item => Number.isFinite(item.strike) && item.leg &&
+            typeof item.leg.trading_symbol === "string" && item.leg.trading_symbol.length > 0);
+          if (!Number.isFinite(underlyingPrice) || underlyingPrice <= 0 || !available.length) {
+            return { accepted: false, reason: "EMPTY_OR_INVALID_OPTION_CHAIN" };
+          }
+          available.sort((a, b) => Math.abs(a.strike - underlyingPrice) - Math.abs(b.strike - underlyingPrice));
+          const selected = available[0];
+          const exchangeSymbol = selected.leg.trading_symbol.startsWith("NSE_")
+            ? selected.leg.trading_symbol : "NSE_" + selected.leg.trading_symbol;
+          return validOptionSymbol(exchangeSymbol)
+            ? { accepted: true, selectedOption: { side, strike: selected.strike, exchangeSymbol } }
+            : { accepted: false, reason: "PROVIDER_RETURNED_INVALID_OPTION_SYMBOL" };
+        },
+        getHistoricalCandles, getOptionQuote, getInstrumentCsv
+      }),
+      buildGrowwNiftyOptionCoverage({
+        expiry: body.expiry, providerVerification,
+        getOptionChain: ({ expiry }) => getRawChain(expiry),
+        getOptionQuote, getInstrumentCsv
+      })
+    ]);
+    const combined = toNiftyPaperEngineSnapshot(underlyingAssembly, optionCoverage, { nowMs: Date.now() });
+    return json(res, combined.accepted ? 200 : 502, {
+      ...combined,
+      status: combined.accepted ? "PAPER_SNAPSHOT_READY_REQUIRES_USER_REVIEW" : "WAIT",
+      source: "GROWW_VERIFIED_UNDERLYING_AND_3_CE_3_PE_QUOTES",
+      strategyEligible: false,
+      strategyAuthorization: false,
+      liveOrders: "DISABLED",
+      orderRouting: "DISABLED"
+    });
+  }
 
   if (pathname === "/api/groww/underlying-quote") {
     const data = await growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY" });

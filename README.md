@@ -73,3 +73,13 @@ The dashboard status check distinguishes missing credentials, an API-key approva
 ### AI snapshot readiness
 
 The dashboard's **Check AI Snapshot Readiness** control reports the exact fields required by the strict paper engine and the provider endpoints that can supply them. It deliberately reports WAIT: the current backend does not yet assemble the complete normalized snapshot. Groww's option-chain response supplies LTP, OI, volume and Greeks, while per-contract quotes are needed for bid/ask and provider trade timestamps; historical candles are needed to calculate underlying indicators; current instrument reference data is needed for lot size. The capability report is diagnostic only and never sets strategy eligibility or enables broker orders.
+
+
+## Round 202 paper-engine snapshot integration
+
+- Added a combined read-only endpoint: `POST /api/groww/nifty-paper-snapshot`.
+- It assembles the verified NIFTY underlying indicators and historical-candle indicators, then combines them with exactly 3 CE + 3 PE timestamped option quotes.
+- The adapter validates contract identity, expiry, lot size, bid/ask, Greeks, quote freshness and unique symbols. The combined snapshot timestamp is the oldest exchange/provider timestamp among all seven inputs.
+- The dashboard's **Run AI Snapshot + Decision** control passes an accepted snapshot to the existing browser paper engine only after the user clicks it. New paper entries still require the separate on-screen approval action; no broker order is sent.
+- Missing Groww authentication, missing Live Data entitlement, stale or incomplete data, and invalid contracts fail closed to WAIT.
+- Strategy authorization remains disabled, live order routing remains disabled, and the 30-session paper validation is not complete.
