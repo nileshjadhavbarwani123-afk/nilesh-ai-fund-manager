@@ -34,7 +34,8 @@ test("assembles a verified NIFTY CE snapshot from normalized provider adapters",
     ...adapters, side: "CE", expiry: "2026-12-24", now, providerVerification: verified
   });
   assert.equal(result.accepted, true);
-  assert.equal(result.strategyEligible, true);
+  assert.equal(result.strategyEligible, false);
+  assert.equal(result.snapshot.sourceVerified, true);
   assert.equal(result.snapshot.underlying, "NIFTY");
   assert.equal(result.snapshot.options[0].symbol, "NSE_NIFTY26DEC25000CE");
   assert.equal(result.snapshot.options[0].lotSize, 65);
