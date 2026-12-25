@@ -66,7 +66,7 @@ test("holds an open position when no target or stop is reached", () => {
   const position = opened();
   const result = monitorPaperPosition({
     position,
-    snapshot: baseSnapshot({ strategyEligible: false, option: { ...baseSnapshot().option, bid: 0.75, ask: 0.76 } })
+    snapshot: baseSnapshot({ strategyEligible: false, option: { ...baseSnapshot().option, bid: 0.75, ask: 0.75375 } })
   });
   assert.equal(result.status, "OPEN");
   assert.equal(result.reason, "NO_EXIT_TRIGGER");
@@ -76,7 +76,7 @@ test("exits at target using executable bid and calculates net P/L after costs", 
   const position = opened();
   const result = monitorPaperPosition({
     position,
-    snapshot: baseSnapshot({ strategyEligible: false, option: { ...baseSnapshot().option, bid: position.targetPremium, ask: position.targetPremium + 0.01 } })
+    snapshot: baseSnapshot({ strategyEligible: false, option: { ...baseSnapshot().option, bid: position.targetPremium, ask: position.targetPremium * 1.005 } })
   });
   assert.equal(result.status, "CLOSED");
   assert.equal(result.reason, "TARGET_REACHED");
@@ -88,11 +88,21 @@ test("exits at stop loss using executable bid", () => {
   const position = opened();
   const result = monitorPaperPosition({
     position,
-    snapshot: baseSnapshot({ option: { ...baseSnapshot().option, bid: position.stopLossPremium, ask: position.stopLossPremium + 0.01 } })
+    snapshot: baseSnapshot({ option: { ...baseSnapshot().option, bid: position.stopLossPremium, ask: position.stopLossPremium * 1.005 } })
   });
   assert.equal(result.status, "CLOSED");
   assert.equal(result.reason, "STOP_LOSS_REACHED");
   assert.equal(result.exit.outcome, "LOSS");
+});
+
+test("wide exit spreads cannot trigger a simulated fill", () => {
+  const position = opened();
+  const result = monitorPaperPosition({
+    position,
+    snapshot: baseSnapshot({ option: { ...baseSnapshot().option, bid: position.targetPremium, ask: position.targetPremium * 1.1 } })
+  });
+  assert.equal(result.status, "WAIT");
+  assert.equal(result.reason, "EXIT_SPREAD_TOO_WIDE");
 });
 
 test("never closes on unverified, stale or mismatched quotes", () => {
