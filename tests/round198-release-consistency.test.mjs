@@ -4,24 +4,24 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("Round 198 release metadata agrees across dashboard, health API, package and PWA", async () => {
+test("Round 202 release metadata agrees across dashboard, health API, package and PWA", async () => {
   const [html, server, manifest, pkg, workflow] = await Promise.all([
     read("index.html"), read("server.mjs"), read("manifest.webmanifest"),
     read("package.json"), read(".github/workflows/round191-dashboard.yml")
   ]);
-  assert.match(html, /name="nilesh-release" content="Round 198"/);
-  assert.match(html, /<title>NILESH AI Fund Manager – Round 198<\/title>/);
-  assert.match(html, /data-release="Round 198"/);
-  assert.match(html, /NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 198/);
+  assert.match(html, /name="nilesh-release" content="Round 202"/);
+  assert.match(html, /<title>NILESH AI Fund Manager – Round 202<\/title>/);
+  assert.match(html, /data-release="Round 202"/);
+  assert.match(html, /NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 202/);
   assert.doesNotMatch(html, /ROUND 19[0-7] · MOBILE PAPER BUILD|COMBINED SECURE BUILD · ROUND 19[0-7]/);
-  assert.match(server, /release: "Round 198"/);
-  assert.match(manifest, /Round 198 NIFTY paper dashboard/);
+  assert.match(server, /release: "Round 202"/);
+  assert.match(manifest, /Round 202 NIFTY paper dashboard/);
   assert.match(manifest, /"lang": "en-IN"/);
-  assert.match(pkg, /nilesh-ai-fund-manager-round198/);
-  assert.match(workflow, /NILESH_AI_Fund_Manager_Round_198\.zip/);
+  assert.match(pkg, /nilesh-ai-fund-manager-round202/);
+  assert.match(workflow, /NILESH_AI_Fund_Manager_Round_202\.zip/);
 });
 
-test("Round 198 release clearly keeps live broker routing disabled", async () => {
+test("Round 202 release clearly keeps live broker routing disabled", async () => {
   const [html, server, readme] = await Promise.all([
     read("index.html"), read("server.mjs"), read("README.md")
   ]);
