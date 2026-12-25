@@ -1124,6 +1124,10 @@ function autoProcess(s){
  // Existing paper positions remain monitored even when the user pauses new entries.
  if(open){
   const q=openContract;
+  // A wide bid/ask spread is not an executable paper exit. Keep the position open.
+  const exitMid=(Number(q.bid)+Number(q.ask))/2;
+  const exitSpreadPct=exitMid>0?(Number(q.ask)-Number(q.bid))/exitMid:Infinity;
+  if(!Number.isFinite(exitSpreadPct)||exitSpreadPct>0.01){lastAutoDecision='WAIT · EXIT SPREAD TOO WIDE';autoReason('Exit quote spread exceeds 1%. Position remains OPEN; no simulated fill recorded.');autoStatus();return {accepted:false,reason:'EXIT_SPREAD_TOO_WIDE'};}
   open.ltp=Number(q.bid);addEvent(open,open.ltp,'AI_AUTO_MARK');const exitReason=paperExitReason(open,open.ltp,indiaMinute());if(exitReason==='AUTO SL EXIT'||exitReason==='AUTO TARGET EXIT'||exitReason==='AUTO TIME EXIT'){if(!finishTrade(open,open.ltp,exitReason)){lastAutoDecision='WAIT · SETTLEMENT FAILED';autoReason('Paper settlement failed validation. Position remains OPEN; check journal data before continuing.');autoStatus();return {accepted:false,reason:'Paper settlement failed validation'};}}else if(exitReason) {lastAutoDecision=exitReason;autoReason('Paper exit paused: current mark or exit levels are invalid.');autoStatus();return {accepted:false,reason:exitReason};}refresh();
   lastAutoDecision='MANAGE OPEN POSITION';autoStatus();return {accepted:true,reason:'Position management snapshot accepted'};
  }
