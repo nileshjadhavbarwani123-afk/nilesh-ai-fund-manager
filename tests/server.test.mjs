@@ -264,3 +264,13 @@ test("NIFTY snapshot endpoint fails closed without confirmed live-data entitleme
   assert.equal(body.error, "LIVE_DATA_SUBSCRIPTION_REQUIRED");
   assert.equal(body.orderRouting, "DISABLED");
 });
+
+test("dashboard connects the Groww NIFTY snapshot to the AI decision endpoint without enabling orders", async () => {
+  const response = await fetch(baseUrl + "/");
+  const html = await response.text();
+  assert.match(html, /id="growwDecisionBtn"/);
+  assert.match(html, /api\\('\/api\/groww\/nifty-snapshot'/);
+  assert.match(html, /d\.accepted===true&&d\.sourceVerified===true\?d\.decision/);
+  assert.match(html, /broker orders are disabled/i);
+  assert.match(html, /PAPER ONLY · NO BROKER ORDER/);
+});
