@@ -207,11 +207,11 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.ok(body.blockers.some(x => x.includes("Groww authentication")));
   assert.ok(body.blockers.some(x => x.includes("Strategy authorization")));
   assert.ok(body.blockers.some(x => x.includes("instrument-reference validation")));
-  assert.equal(body.paperEngineIntegration, "NOT_CONNECTED");
+  assert.equal(body.paperEngineIntegration, "CONNECTED_REVIEW_ONLY");
+  assert.equal(body.paperSnapshotEndpoint, "/api/groww/nifty-paper-snapshot");
   assert.equal(body.paperOptionCoverage.currentGrowwSnapshot, "ONE_SELECTED_CE_OR_PE_CONTRACT");
   assert.equal(body.paperOptionCoverage.requiredByBrowserPaperEngine.totalMinimum, 6);
-  assert.ok(body.blockers.some(x => x.includes("at least 3 CE and 3 PE")));
-  assert.ok(body.blockers.some(x => x.includes("not connected to the browser paper-entry")));
+  assert.ok(body.blockers.some(x => x.includes("Strategy authorization remains disabled")));
 });
 
 
@@ -278,4 +278,25 @@ test("dashboard connects the Groww NIFTY snapshot to the AI decision endpoint wi
   assert.ok(html.includes("d.accepted===true&&d.sourceVerified===true?d.decision"));
   assert.ok(html.includes("broker orders are disabled"));
   assert.ok(html.includes("PAPER ONLY · NO BROKER ORDER"));
+});
+
+test("combined NIFTY paper snapshot endpoint remains blocked without live-data entitlement", async () => {
+  const response = await fetch(baseUrl + "/api/groww/nifty-paper-snapshot", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ side: "CE", expiry: "2026-12-31" })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "LIVE_DATA_SUBSCRIPTION_REQUIRED");
+  assert.equal(body.orderRouting, "DISABLED");
+});
+
+test("dashboard passes only a verified six-contract snapshot into the paper engine after a click", async () => {
+  const response = await fetch(baseUrl + "/");
+  const html = await response.text();
+  assert.ok(html.includes("api('/api/groww/nifty-paper-snapshot'"));
+  assert.ok(html.includes("window.ingestNileshSnapshot(d.snapshot)"));
+  assert.ok(html.includes("approvalRequired:true"));
+  assert.ok(html.includes("No paper trade or broker order"));
 });
