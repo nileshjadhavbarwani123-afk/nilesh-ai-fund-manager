@@ -86,19 +86,27 @@ test("wide or crossed option quotes return WAIT", () => {
   assert.equal(crossed.decision, "WAIT");
 });
 
-test("daily loss lock blocks new entries and exits an open position", () => {
+test("daily loss lock blocks entries and only exits an open position on a fresh verified quote", () => {
   const entry = evaluateNiftyDecision(trustedSnapshot(), { nowMs, dailyPnl: -500, dailyLossLimit: 500 });
+  const position = {
+    symbol: "NSE_NIFTY2027012825000CE",
+    entryPremium: 100,
+    targetPremium: 120,
+    stopLossPremium: 90
+  };
   const exit = evaluateNiftyDecision(trustedSnapshot(), {
-    nowMs, dailyPnl: -500, dailyLossLimit: 500,
-    position: {
-      symbol: "NSE_NIFTY2027012825000CE",
-      entryPremium: 100,
-      targetPremium: 120,
-      stopLossPremium: 90
-    }
+    nowMs, dailyPnl: -500, dailyLossLimit: 500, position
+  });
+  const stale = evaluateNiftyDecision(trustedSnapshot({ tsInMillis: nowMs - 5001 }), {
+    nowMs, dailyPnl: -500, dailyLossLimit: 500, position
+  });
+  const unverified = evaluateNiftyDecision(trustedSnapshot({ sourceVerified: false }), {
+    nowMs, dailyPnl: -500, dailyLossLimit: 500, position
   });
   assert.deepEqual([entry.decision, entry.reason], ["WAIT", "DAILY_LOSS_LIMIT_REACHED"]);
   assert.deepEqual([exit.decision, exit.reason], ["EXIT", "DAILY_LOSS_LIMIT_REACHED"]);
+  assert.deepEqual([stale.decision, stale.reason], ["WAIT", "SNAPSHOT_STALE_OR_FUTURE"]);
+  assert.deepEqual([unverified.decision, unverified.reason], ["WAIT", "MARKET_SOURCE_NOT_VERIFIED"]);
   assert.equal(exit.orderRouting, "DISABLED");
 });
 
