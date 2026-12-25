@@ -197,6 +197,8 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       snapshotAssembler: "IMPLEMENTED_READ_ONLY",
+      optionCoverageService: "IMPLEMENTED_READ_ONLY_NOT_CONNECTED_TO_PAPER_ENGINE",
+      optionCoverageEndpoint: "/api/groww/nifty-option-coverage",
       paperEngineIntegration: "NOT_CONNECTED",
       paperOptionCoverage: {
         currentGrowwSnapshot: "ONE_SELECTED_CE_OR_PE_CONTRACT",
@@ -206,7 +208,8 @@ const route = async (req, res, pathname) => {
       blockers: [
         "Live snapshots require successful Groww authentication and an active live-data entitlement.",
         "The provider snapshot must pass fresh quote, option-chain, historical-candle and instrument-reference validation.",
-        "The current Groww snapshot endpoint selects only one CE or PE contract; the browser paper engine requires at least 3 CE and 3 PE contracts with complete option metrics.",
+        "A separate read-only option-coverage endpoint now assembles 3 CE and 3 PE contracts from the documented chain and per-contract quote APIs; it is not yet connected to the browser paper-entry or position-monitoring lifecycle.",
+        "The existing single-contract Groww snapshot endpoint still selects only one CE or PE contract and is not a substitute for the six-contract coverage endpoint.",
         "The server decision adapter is read-only and is not connected to the browser paper-entry or position-monitoring lifecycle.",
         "Strategy authorization is deliberately disabled; provider verification alone cannot authorize a BUY or EXIT decision.",
         "Authenticated per-user cloud journal storage is not enabled; paper records remain browser-local and require user-managed backup."
