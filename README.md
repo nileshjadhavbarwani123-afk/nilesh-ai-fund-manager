@@ -2,9 +2,9 @@
 
 Mobile-first NIFTY options paper-trading dashboard.
 
-## Round 202 release notes
+## Round 204 release notes
 
-- Dashboard, health endpoint, PWA manifest, package metadata and CI artifact identify the Round 202 paper-only build.
+- Dashboard, health endpoint, PWA manifest, package metadata and CI artifact identify the Round 204 paper-only build.
 - Groww's read-only snapshot assembler and six-contract option coverage are connected to the browser paper engine through an explicit dashboard action.
 - New paper entries still require a separate user approval click; live broker orders and strategy authorization remain disabled.
 - Live-feed availability still depends on successful Groww authentication and an active Live Data entitlement. The 30-session paper validation is not complete.
@@ -53,7 +53,7 @@ A local ZIP opened directly as a static HTML file cannot host this backend. The 
 - The service rejects incomplete coverage, missing provider timestamps, invalid instrument references, stale quotes, crossed/wide spreads and mixed expiry/lot-size data.
 - The endpoint is read-only diagnostics. It does not create paper entries, authorize a strategy, or place broker orders.
 - The browser panel's **Check 3 CE + 3 PE Coverage** button calls this endpoint and displays the exact response. It requires Groww authentication and active Live Data entitlement.
-- The combined six-contract snapshot is now connected to the browser paper engine through the Round 202 endpoint; durable per-user journal storage and the full 30-session paper validation remain outstanding.
+- The combined six-contract snapshot is now connected to the browser paper engine through the Round 204 endpoint; durable per-user journal storage and the full 30-session paper validation remain outstanding.
 
 ## Safety status
 
@@ -72,10 +72,10 @@ The dashboard status check distinguishes missing credentials, an API-key approva
 
 ### AI snapshot readiness
 
-The **Check AI Snapshot Readiness** control reports required fields and provider prerequisites. The Round 202 **Run AI Snapshot + Decision** action now requests the combined endpoint, which uses historical candles for underlying indicators, instrument reference data for lot size, and per-contract quotes for bid/ask and exchange timestamps. It passes only a fresh, fully validated 3 CE + 3 PE snapshot to the browser paper engine. Missing authentication, missing Live Data entitlement, stale data or incomplete fields still produce WAIT. Strategy authorization and broker order routing remain disabled.
+The **Check AI Snapshot Readiness** control reports required fields and provider prerequisites. The Round 204 **Run AI Snapshot + Decision** action now requests the combined endpoint, which uses historical candles for underlying indicators, instrument reference data for lot size, and per-contract quotes for bid/ask and exchange timestamps. It passes only a fresh, fully validated 3 CE + 3 PE snapshot to the browser paper engine. Missing authentication, missing Live Data entitlement, stale data or incomplete fields still produce WAIT. Strategy authorization and broker order routing remain disabled.
 
 
-## Round 202 paper-engine snapshot integration
+## Round 204 paper-engine snapshot integration
 
 - Added a combined read-only endpoint: `POST /api/groww/nifty-paper-snapshot`.
 - It assembles the verified NIFTY underlying indicators and historical-candle indicators, then combines them with exactly 3 CE + 3 PE timestamped option quotes.
@@ -83,3 +83,6 @@ The **Check AI Snapshot Readiness** control reports required fields and provider
 - The dashboard's **Run AI Snapshot + Decision** control passes an accepted snapshot to the existing browser paper engine only after the user clicks it. New paper entries still require the separate on-screen approval action; no broker order is sent.
 - Missing Groww authentication, missing Live Data entitlement, stale or incomplete data, and invalid contracts fail closed to WAIT.
 - Strategy authorization remains disabled, live order routing remains disabled, and the 30-session paper validation is not complete.
+
+
+Round 204 additionally displays a fresh BUY CE / BUY PE / WAIT analysis signal while the paper-entry toggle is paused. Paused mode never prepares a proposal or opens a paper position. New entries still require the paper engine to be enabled and a separate approval click.
