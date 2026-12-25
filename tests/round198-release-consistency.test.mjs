@@ -17,7 +17,7 @@ test("Round 206 release metadata agrees across dashboard, health API, package an
   assert.match(server, /release: "Round 206"/);
   assert.match(manifest, /Round 206 NIFTY paper dashboard/);
   assert.match(manifest, /"lang": "en-IN"/);
-  assert.match(pkg, /nilesh-ai-fund-manager-round204/);
+  assert.match(pkg, /nilesh-ai-fund-manager-round206/);
   assert.match(workflow, /NILESH_AI_Fund_Manager_Round_204\.zip/);
 });
 
