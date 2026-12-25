@@ -41,6 +41,21 @@ test("blocks unverified, unauthorized, mismatched and stale entries", () => {
   assert.equal(openPaperPosition({ snapshot: baseSnapshot({ tsInMillis: Date.now() - 10000 }), signal: "BUY CE" }).reason, "QUOTE_STALE_OR_FUTURE");
 });
 
+test("risk counters cannot override feed verification or strategy authorization", () => {
+  const unverified = openPaperPosition({
+    snapshot: baseSnapshot({ sourceVerified: false }),
+    riskState: { sourceVerified: true, strategyEligible: true },
+    signal: "BUY CE"
+  });
+  const unauthorized = openPaperPosition({
+    snapshot: baseSnapshot({ strategyEligible: false }),
+    riskState: { strategyEligible: true },
+    signal: "BUY CE"
+  });
+  assert.equal(unverified.reason, "FEED_NOT_VERIFIED");
+  assert.equal(unauthorized.reason, "STRATEGY_NOT_AUTHORIZED");
+});
+
 test("holds an open position when no target or stop is reached", () => {
   const position = opened();
   const result = monitorPaperPosition({
@@ -79,4 +94,12 @@ test("never closes on unverified, stale or mismatched quotes", () => {
   assert.equal(monitorPaperPosition({ position, snapshot: baseSnapshot({ sourceVerified: false }) }).reason, "EXIT_QUOTE_NOT_VERIFIED");
   assert.equal(monitorPaperPosition({ position, snapshot: baseSnapshot({ tsInMillis: Date.now() - 10000 }) }).reason, "EXIT_QUOTE_STALE_OR_FUTURE");
   assert.equal(monitorPaperPosition({ position, snapshot: baseSnapshot({ option: { ...baseSnapshot().option, symbol: "NSE_NIFTY2610024000PE" } }) }).reason, "EXIT_QUOTE_INVALID_OR_CONTRACT_MISMATCH");
+  assert.equal(monitorPaperPosition({ position, snapshot: baseSnapshot({ underlying: "BANKNIFTY" }) }).reason, "EXIT_UNDERLYING_NOT_ALLOWED");
+  assert.equal(monitorPaperPosition({ position, snapshot: baseSnapshot({ option: { ...baseSnapshot().option, type: "PE" } }) }).reason, "EXIT_QUOTE_INVALID_OR_CONTRACT_MISMATCH");
+});
+
+test("rejects malformed paper positions", () => {
+  const position = opened();
+  assert.equal(monitorPaperPosition({ position: { ...position, symbol: "NSE_BANKNIFTYCE" }, snapshot: baseSnapshot() }).reason, "PAPER_POSITION_INVALID");
+  assert.equal(monitorPaperPosition({ position: { ...position, side: "SELL CE" }, snapshot: baseSnapshot() }).reason, "PAPER_POSITION_INVALID");
 });
