@@ -1,4 +1,4 @@
-name: Round 202 Groww auth and dashboard checks
+name: Round 204 Groww auth and dashboard checks
 on:
   push:
     branches: [main]
@@ -14,12 +14,12 @@ jobs:
           node-version: 22
       - run: npm test --if-present
       - run: npm run check
-      - name: Package Round 202 Chrome preview
-        run: zip -r NILESH_AI_Fund_Manager_Round_202.zip index.html manifest.webmanifest icon-192.svg package.json server.mjs README.md Dockerfile render.yaml tests
-      - name: Upload Round 202 ZIP
+      - name: Package Round 204 Chrome preview
+        run: zip -r NILESH_AI_Fund_Manager_Round_204.zip index.html manifest.webmanifest icon-192.svg package.json server.mjs README.md Dockerfile render.yaml tests
+      - name: Upload Round 204 ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: NILESH_AI_Fund_Manager_Round_202
-          path: NILESH_AI_Fund_Manager_Round_202.zip
+          name: NILESH_AI_Fund_Manager_Round_204
+          path: NILESH_AI_Fund_Manager_Round_204.zip
           if-no-files-found: error
           retention-days: 14
