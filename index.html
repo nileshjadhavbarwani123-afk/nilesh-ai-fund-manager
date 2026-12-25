@@ -2190,7 +2190,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
  coverage?.addEventListener('click',async()=>{
   const expiry=$('growwExpiry').value;
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(expiry)){result.textContent='WAIT · Load and select a valid NIFTY expiry first.';return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(expiry)){result.textContent='WAIT · Load and select a valid NIFTY expiry first.';return;}
   coverage.disabled=true;
   result.textContent='Checking six nearest NIFTY option contracts with individual Groww quotes…';
   try{
