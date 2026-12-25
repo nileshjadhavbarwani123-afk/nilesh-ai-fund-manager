@@ -501,7 +501,17 @@ const route = async (req, res, pathname) => {
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
-  if (!allowedOrigin(origin, req)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  if (!allowedOrigin(origin, req)) {
+    // Safe diagnostics only: never log cookies, credentials, request bodies or tokens.
+    // This makes reverse-proxy/origin mismatches diagnosable from host logs.
+    console.warn("Rejected browser origin", {
+      origin: String(origin),
+      host: String(req.headers.host || ""),
+      forwardedHost: String(req.headers["x-forwarded-host"] || ""),
+      forwardedProto: String(req.headers["x-forwarded-proto"] || "")
+    });
+    return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  }
   if (origin) {
     res.setHeader("access-control-allow-origin", origin);
     res.setHeader("vary", "Origin");
