@@ -196,11 +196,19 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       snapshotAssembler: "IMPLEMENTED_READ_ONLY",
+      paperEngineIntegration: "NOT_CONNECTED",
+      paperOptionCoverage: {
+        currentGrowwSnapshot: "ONE_SELECTED_CE_OR_PE_CONTRACT",
+        requiredByBrowserPaperEngine: { minimumCE: 3, minimumPE: 3, totalMinimum: 6 },
+        requiredOptionFields: ["symbol", "type", "strike", "expiry", "bid", "ask", "ltp", "volume", "oi", "oiChange", "iv", "delta", "thetaPerDay", "lotSize"]
+      },
       blockers: [
         "Live snapshots require successful Groww authentication and an active live-data entitlement.",
         "The provider snapshot must pass fresh quote, option-chain, historical-candle and instrument-reference validation.",
+        "The current Groww snapshot endpoint selects only one CE or PE contract; the browser paper engine requires at least 3 CE and 3 PE contracts with complete option metrics.",
+        "The server decision adapter is read-only and is not connected to the browser paper-entry or position-monitoring lifecycle.",
         "Strategy authorization is deliberately disabled; provider verification alone cannot authorize a BUY or EXIT decision.",
-        "The complete paper entry/exit lifecycle and authenticated per-user cloud journal are not yet enabled."
+        "Authenticated per-user cloud journal storage is not enabled; paper records remain browser-local and require user-managed backup."
       ],
       strategyAuthorization,
       strategyEligible: false,
