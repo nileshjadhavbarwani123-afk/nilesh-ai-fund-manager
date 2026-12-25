@@ -16,7 +16,7 @@ async function freePort() {
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-test('dashboard root serves the actual Round 204 HTML and required static assets', async t => {
+test('dashboard root serves the actual Round 206 HTML and required static assets', async t => {
   const port = await freePort();
   const child = spawn(process.execPath, ['server.mjs'], {
     cwd: root,
@@ -43,7 +43,7 @@ test('dashboard root serves the actual Round 204 HTML and required static assets
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type') || '', /text\/html/);
   const html = await response.text();
-  assert.match(html, /NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 204/);
+  assert.match(html, /NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 206/);
   assert.match(html, /id="simpleDecisionPanel"/);
   assert.match(html, /id="simpleDecision"/);
   assert.match(html, /id="simpleDecisionReason"/);
