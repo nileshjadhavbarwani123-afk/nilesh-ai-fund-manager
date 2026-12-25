@@ -198,9 +198,11 @@ const route = async (req, res, pathname) => {
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
       snapshotAssembler: "IMPLEMENTED_READ_ONLY",
-      optionCoverageService: "IMPLEMENTED_READ_ONLY_NOT_CONNECTED_TO_PAPER_ENGINE",
+      optionCoverageService: "IMPLEMENTED_READ_ONLY",
       optionCoverageEndpoint: "/api/groww/nifty-option-coverage",
-      paperEngineIntegration: "NOT_CONNECTED",
+      paperEngineIntegration: "CONNECTED_REVIEW_ONLY",
+      paperSnapshotEndpoint: "/api/groww/nifty-paper-snapshot",
+      paperEngineHandoff: "EXPLICIT_DASHBOARD_CLICK_ONLY",
       paperOptionCoverage: {
         currentGrowwSnapshot: "ONE_SELECTED_CE_OR_PE_CONTRACT",
         requiredByBrowserPaperEngine: { minimumCE: 3, minimumPE: 3, totalMinimum: 6 },
@@ -209,10 +211,8 @@ const route = async (req, res, pathname) => {
       blockers: [
         "Live snapshots require successful Groww authentication and an active live-data entitlement.",
         "The provider snapshot must pass fresh quote, option-chain, historical-candle and instrument-reference validation.",
-        "A separate read-only option-coverage endpoint now assembles 3 CE and 3 PE contracts from the documented chain and per-contract quote APIs; it is not yet connected to the browser paper-entry or position-monitoring lifecycle.",
-        "The browser paper engine still requires at least 3 CE and 3 PE contracts in an accepted market snapshot; the new coverage response is not yet adapted into that snapshot contract.",
-        "The existing single-contract Groww snapshot endpoint still selects only one CE or PE contract and is not a substitute for the six-contract coverage endpoint.",
-        "The server decision adapter is read-only and is not connected to the browser paper-entry or position-monitoring lifecycle.",
+        "The combined paper snapshot endpoint maps a verified NIFTY indicator snapshot and exactly 3 CE + 3 PE timestamped quotes into the browser paper-engine contract; the dashboard calls the paper engine only after an explicit user click.",
+        "Strategy authorization remains disabled; provider verification and paper snapshot acceptance do not authorize live orders or automatic entries.",
         "Strategy authorization is deliberately disabled; provider verification alone cannot authorize a BUY or EXIT decision.",
         "Authenticated per-user cloud journal storage is not enabled; paper records remain browser-local and require user-managed backup."
       ],
