@@ -72,7 +72,7 @@ test("fractional or non-finite daily risk counters fail closed", () => {
   assert.equal(assessPaperEntry(freshSnapshot({ tradesToday: Infinity })).reason, "DAILY_RISK_STATE_INVALID");
 });
 
-test("eligible entry remains paper-only and returns locked target and stop", () => {
+test("quote freshness uses the caller-supplied clock deterministically", () => {\n  const tsInMillis = 100000;\n  const snapshot = freshSnapshot({ tsInMillis });\n  assert.equal(assessPaperEntry(snapshot, {}, 105000).allowed, true);\n  assert.equal(assessPaperEntry(snapshot, {}, 105001).reason, "QUOTE_STALE_OR_FUTURE");\n  assert.equal(assessPaperEntry(snapshot, {}, 106001).reason, "QUOTE_STALE_OR_FUTURE");\n  assert.equal(assessPaperEntry(snapshot, {}, 98999).allowed, true);\n  assert.equal(assessPaperEntry(snapshot, {}, 98998).reason, "QUOTE_STALE_OR_FUTURE");\n});\n\ntest("eligible entry remains paper-only and returns locked target and stop", () => {
   const result = assessPaperEntry(freshSnapshot());
   assert.equal(result.allowed, true);
   assert.equal(result.signal, "BUY CE");
