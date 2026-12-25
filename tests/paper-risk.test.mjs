@@ -78,8 +78,8 @@ test("quote freshness uses the caller-supplied clock deterministically", () => {
   assert.equal(assessPaperEntry(snapshot, {}, 105000).allowed, true);
   assert.equal(assessPaperEntry(snapshot, {}, 105001).reason, "QUOTE_STALE_OR_FUTURE");
   assert.equal(assessPaperEntry(snapshot, {}, 106001).reason, "QUOTE_STALE_OR_FUTURE");
-  assert.equal(assessPaperEntry(snapshot, {}, 98999).allowed, true);
-  assert.equal(assessPaperEntry(snapshot, {}, 98998).reason, "QUOTE_STALE_OR_FUTURE");
+  assert.equal(assessPaperEntry(snapshot, {}, 99000).allowed, true);
+  assert.equal(assessPaperEntry(snapshot, {}, 98999).reason, "QUOTE_STALE_OR_FUTURE");
 });
 
 test("eligible entry remains paper-only and returns locked target and stop", () => {
