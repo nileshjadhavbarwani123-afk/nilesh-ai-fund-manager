@@ -193,13 +193,14 @@ const route = async (req, res, pathname) => {
         historicalCandles: { endpoint: "/v1/historical/candles", requiredFor: ["ema9", "ema21", "vwap", "rsi", "momentum"] },
         contractReference: { requiredFor: ["lotSize", "tickSize", "exchangeToken"] }
       },
+      snapshotAssembler: "IMPLEMENTED_READ_ONLY",
       blockers: [
-        "Provider endpoints are not yet wired into a trusted server-side snapshot assembler.",
-        "Every selected option needs a fresh quote with bid, ask and provider last_trade_time.",
-        "Underlying indicators must be computed from validated historical candles.",
-        "NIFTY contract lot size must come from the current instrument reference, not a hard-coded value.",
-        "The complete snapshot must pass the dashboard's strict 5-second timestamp, liquidity and contract checks."
+        "Live snapshots require successful Groww authentication and an active live-data entitlement.",
+        "The provider snapshot must pass fresh quote, option-chain, historical-candle and instrument-reference validation.",
+        "Strategy authorization is deliberately disabled; provider verification alone cannot authorize a BUY or EXIT decision.",
+        "The complete paper entry/exit lifecycle and authenticated per-user cloud journal are not yet enabled."
       ],
+      strategyAuthorization,
       strategyEligible: false,
       orderRouting: "DISABLED"
     });
