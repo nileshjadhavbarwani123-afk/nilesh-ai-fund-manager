@@ -44,6 +44,17 @@ A local ZIP opened directly as a static HTML file cannot host this backend. The 
 - Server-side sync is intentionally unavailable until login, per-user authorization, ownership checks, and account isolation are implemented and tested.
 - Do not connect a shared durable database to this endpoint before those protections exist. Live trading remains disabled.
 
+
+## Round 201 option coverage endpoint
+
+- `POST /api/groww/nifty-option-coverage` accepts an expiry date and retrieves Groww's documented full NIFTY option chain.
+- It selects the three nearest eligible strikes on each side (3 CE + 3 PE), matches each trading symbol to the official instrument CSV, then requests a separate live quote for each contract.
+- Each normalized row includes bid, ask, LTP, volume, OI, OI day change, IV, delta, theta, lot size and the provider's last-trade timestamp.
+- The service rejects incomplete coverage, missing provider timestamps, invalid instrument references, stale quotes, crossed/wide spreads and mixed expiry/lot-size data.
+- The endpoint is read-only diagnostics. It does not create paper entries, authorize a strategy, or place broker orders.
+- The browser panel's **Check 3 CE + 3 PE Coverage** button calls this endpoint and displays the exact response. It requires Groww authentication and active Live Data entitlement.
+- Paper-engine lifecycle integration, durable per-user journal storage and the full 30-session paper validation remain outstanding.
+
 ## Safety status
 
 - Live broker orders: **DISABLED**
