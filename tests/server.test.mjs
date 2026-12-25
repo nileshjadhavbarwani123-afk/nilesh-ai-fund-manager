@@ -57,6 +57,7 @@ test("health endpoint reports service healthy and live orders disabled", async (
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.status, "ok");
+  assert.equal(body.release, "Round 204");
   assert.equal(body.liveOrders, "DISABLED");
 });
 
@@ -127,6 +128,20 @@ test("untrusted browser origin is rejected", async () => {
   const body = await response.json();
   assert.equal(response.status, 403);
   assert.equal(body.error, "ORIGIN_NOT_ALLOWED");
+});
+
+test("Render forwarded HTTPS same-origin is accepted", async () => {
+  const response = await fetch(baseUrl + "/api/groww/status", {
+    headers: {
+      origin: "https://nilesh-ai-fund-manager.onrender.com",
+      host: "nilesh-ai-fund-manager.onrender.com",
+      "x-forwarded-proto": "https"
+    }
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.status, "WAIT");
+  assert.equal(body.orderRouting, "DISABLED");
 });
 
 test("dashboard is served over the backend", async () => {
