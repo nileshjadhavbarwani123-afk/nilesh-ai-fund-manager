@@ -198,3 +198,17 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.ok(body.blockers.some(x => x.includes("snapshot assembler")));
   assert.ok(body.blockers.some(x => x.includes("lot size")));
 });
+
+
+test("approval controls and synthetic demo check are wired as paper-only actions", async () => {
+  const response = await fetch(baseUrl + "/");
+  const html = await response.text();
+  for (const id of ["qtApprove", "qtReject", "qtDemoCheck", "qtDemoStatus", "qtApprovalCard"]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "missing approval/demo control: " + id);
+  }
+  assert.match(html, /addEventListener\('click',approvePendingAutoPaper\)/);
+  assert.match(html, /Proposal rejected by user\. No paper entry made\./);
+  assert.match(html, /api\/demo\/snapshot\?direction=BULLISH/);
+  assert.match(html, /Synthetic data is unverified; no paper trade or broker order was created\./);
+  assert.match(html, /decision remains WAIT/i);
+});
