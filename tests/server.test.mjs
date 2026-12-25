@@ -207,6 +207,11 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.ok(body.blockers.some(x => x.includes("Groww authentication")));
   assert.ok(body.blockers.some(x => x.includes("Strategy authorization")));
   assert.ok(body.blockers.some(x => x.includes("instrument-reference validation")));
+  assert.equal(body.paperEngineIntegration, "NOT_CONNECTED");
+  assert.equal(body.paperOptionCoverage.currentGrowwSnapshot, "ONE_SELECTED_CE_OR_PE_CONTRACT");
+  assert.equal(body.paperOptionCoverage.requiredByBrowserPaperEngine.totalMinimum, 6);
+  assert.ok(body.blockers.some(x => x.includes("at least 3 CE and 3 PE")));
+  assert.ok(body.blockers.some(x => x.includes("not connected to the browser paper-entry")));
 });
 
 
