@@ -48,7 +48,7 @@ test("rejects mixed lots and duplicate symbols", () => {
   const mixed = contracts.map((row, i) => ({ ...row, lotSize: i === 5 ? 25 : 65 }));
   assert.equal(toNiftyPaperEngineSnapshot(base, { ...coverage, contracts: mixed }, { nowMs }).reason, "OPTION_COVERAGE_MIXED_EXPIRY_OR_LOT_SIZE");
   const duplicate = contracts.map(row => ({ ...row }));
-  duplicate[5].symbol = duplicate[0].symbol;
+  duplicate[1].symbol = duplicate[0].symbol;
   assert.equal(toNiftyPaperEngineSnapshot(base, { ...coverage, contracts: duplicate }, { nowMs }).reason, "OPTION_CONTRACT_DUPLICATE_SYMBOL");
 });
 
