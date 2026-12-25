@@ -2,12 +2,12 @@
 
 Mobile-first NIFTY options paper-trading dashboard.
 
-## Round 198 release notes
+## Round 202 release notes
 
-- Dashboard, health endpoint, PWA manifest, package metadata and CI artifact are aligned to Round 198.
-- The paper-risk utility rejects malformed risk limits and invalid daily counters; regression tests cover those fail-closed cases.
-- The risk utility is a tested calculation/gating module, not yet wired to a verified live-feed snapshot. The backend snapshot assembler and real-data paper-signal validation remain outstanding.
-- Live broker orders and strategy authorization remain disabled. Do not treat this build as ready for live trading.
+- Dashboard, health endpoint, PWA manifest, package metadata and CI artifact identify the Round 202 paper-only build.
+- Groww's read-only snapshot assembler and six-contract option coverage are connected to the browser paper engine through an explicit dashboard action.
+- New paper entries still require a separate user approval click; live broker orders and strategy authorization remain disabled.
+- Live-feed availability still depends on successful Groww authentication and an active Live Data entitlement. The 30-session paper validation is not complete.
 
 ## Backend readiness and secure Groww setup
 
@@ -53,7 +53,7 @@ A local ZIP opened directly as a static HTML file cannot host this backend. The 
 - The service rejects incomplete coverage, missing provider timestamps, invalid instrument references, stale quotes, crossed/wide spreads and mixed expiry/lot-size data.
 - The endpoint is read-only diagnostics. It does not create paper entries, authorize a strategy, or place broker orders.
 - The browser panel's **Check 3 CE + 3 PE Coverage** button calls this endpoint and displays the exact response. It requires Groww authentication and active Live Data entitlement.
-- Paper-engine lifecycle integration, durable per-user journal storage and the full 30-session paper validation remain outstanding.
+- The combined six-contract snapshot is now connected to the browser paper engine through the Round 202 endpoint; durable per-user journal storage and the full 30-session paper validation remain outstanding.
 
 ## Safety status
 
@@ -72,7 +72,7 @@ The dashboard status check distinguishes missing credentials, an API-key approva
 
 ### AI snapshot readiness
 
-The dashboard's **Check AI Snapshot Readiness** control reports the exact fields required by the strict paper engine and the provider endpoints that can supply them. It deliberately reports WAIT: the current backend does not yet assemble the complete normalized snapshot. Groww's option-chain response supplies LTP, OI, volume and Greeks, while per-contract quotes are needed for bid/ask and provider trade timestamps; historical candles are needed to calculate underlying indicators; current instrument reference data is needed for lot size. The capability report is diagnostic only and never sets strategy eligibility or enables broker orders.
+The **Check AI Snapshot Readiness** control reports required fields and provider prerequisites. The Round 202 **Run AI Snapshot + Decision** action now requests the combined endpoint, which uses historical candles for underlying indicators, instrument reference data for lot size, and per-contract quotes for bid/ask and exchange timestamps. It passes only a fresh, fully validated 3 CE + 3 PE snapshot to the browser paper engine. Missing authentication, missing Live Data entitlement, stale data or incomplete fields still produce WAIT. Strategy authorization and broker order routing remain disabled.
 
 
 ## Round 202 paper-engine snapshot integration
