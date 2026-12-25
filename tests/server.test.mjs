@@ -195,8 +195,10 @@ test("snapshot capability diagnostics list blockers without claiming a market sn
   assert.equal(body.strategyEligible, false);
   assert.equal(body.orderRouting, "DISABLED");
   assert.ok(body.requiredSnapshotFields.includes("ema9"));
-  assert.ok(body.blockers.some(x => x.includes("snapshot assembler")));
-  assert.ok(body.blockers.some(x => x.includes("lot size")));
+  assert.equal(body.snapshotAssembler, "IMPLEMENTED_READ_ONLY");
+  assert.ok(body.blockers.some(x => x.includes("Groww authentication")));
+  assert.ok(body.blockers.some(x => x.includes("Strategy authorization")));
+  assert.ok(body.blockers.some(x => x.includes("instrument-reference validation")));
 });
 
 
