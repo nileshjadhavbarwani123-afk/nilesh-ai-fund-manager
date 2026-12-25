@@ -34,7 +34,7 @@ test("opens a paper position only when source and strategy gates pass", () => {
   assert.equal(result.orderRouting, "DISABLED");
 });
 
-test("blocks unverified, unauthorized, mismatched and stale entries", () => {
+test("requires an explicitly accepted snapshot before opening a paper position", () => {\n  assert.equal(openPaperPosition({ snapshot: baseSnapshot({ accepted: false }), signal: "BUY CE" }).reason, "SNAPSHOT_NOT_ACCEPTED");\n  const { accepted, ...missingAcceptance } = baseSnapshot();\n  assert.equal(openPaperPosition({ snapshot: missingAcceptance, signal: "BUY CE" }).reason, "SNAPSHOT_NOT_ACCEPTED");\n});\n\ntest("blocks unverified, unauthorized, mismatched and stale entries", () => {
   assert.equal(openPaperPosition({ snapshot: baseSnapshot({ sourceVerified: false }), signal: "BUY CE" }).reason, "FEED_NOT_VERIFIED");
   assert.equal(openPaperPosition({ snapshot: baseSnapshot({ strategyEligible: false }), signal: "BUY CE" }).reason, "STRATEGY_NOT_AUTHORIZED");
   assert.equal(openPaperPosition({ snapshot: baseSnapshot(), signal: "BUY PE" }).reason, "SIGNAL_CONTRACT_MISMATCH");
