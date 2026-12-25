@@ -268,9 +268,9 @@ test("NIFTY snapshot endpoint fails closed without confirmed live-data entitleme
 test("dashboard connects the Groww NIFTY snapshot to the AI decision endpoint without enabling orders", async () => {
   const response = await fetch(baseUrl + "/");
   const html = await response.text();
-  assert.match(html, /id="growwDecisionBtn"/);
-  assert.match(html, /api\\('\/api\/groww\/nifty-snapshot'/);
-  assert.match(html, /d\.accepted===true&&d\.sourceVerified===true\?d\.decision/);
-  assert.match(html, /broker orders are disabled/i);
-  assert.match(html, /PAPER ONLY · NO BROKER ORDER/);
+  assert.ok(html.includes('id="growwDecisionBtn"'));
+  assert.ok(html.includes("api('/api/groww/nifty-snapshot'"));
+  assert.ok(html.includes("d.accepted===true&&d.sourceVerified===true?d.decision"));
+  assert.ok(html.includes("broker orders are disabled"));
+  assert.ok(html.includes("PAPER ONLY · NO BROKER ORDER"));
 });
