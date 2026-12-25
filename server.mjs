@@ -1,6 +1,7 @@
 import http from "node:http";
 import { buildGrowwNiftySnapshot } from "./lib/groww-snapshot-service.mjs";
 import { buildGrowwNiftyOptionCoverage } from "./lib/groww-option-coverage-service.mjs";
+import { toNiftyPaperEngineSnapshot } from "./lib/nifty-paper-snapshot-adapter.mjs";
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -232,7 +233,7 @@ const route = async (req, res, pathname) => {
     });
   }
   if (req.method !== "POST") return false;
-  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries", "/api/groww/nifty-option-coverage", "/api/groww/nifty-snapshot"].includes(pathname)) return false;
+  if (!["/api/groww/underlying-quote", "/api/groww/ltp", "/api/groww/quote", "/api/groww/option-chain", "/api/groww/expiries", "/api/groww/nifty-option-coverage", "/api/groww/nifty-snapshot", "/api/groww/nifty-paper-snapshot"].includes(pathname)) return false;
   const body = await readBody(req);
   if (pathname === "/api/groww/expiries") {
     await requireAuth();
@@ -344,6 +345,76 @@ const route = async (req, res, pathname) => {
     });
   }
 
+
+  if (pathname === "/api/groww/nifty-paper-snapshot") {
+    if (![ "CE", "PE" ].includes(body.side) || typeof body.expiry !== "string" || !validIsoDay(body.expiry)) {
+      return json(res, 400, { accepted: false, reason: "INVALID_PAPER_SNAPSHOT_REQUEST", strategyEligible: false, orderRouting: "DISABLED" });
+    }
+    const providerVerification = { provider: "groww", authenticated: true, liveDataEntitled: true };
+    const getInstrumentCsv = async () => {
+      const response = await fetch("https://growwapi-assets.groww.in/instruments/instrument.csv", {
+        headers: { Accept: "text/csv" }, signal: AbortSignal.timeout(10000), redirect: "error"
+      });
+      if (!response.ok) throw new Error("GROWW_INSTRUMENT_CSV_UNAVAILABLE");
+      const csv = await response.text();
+      if (csv.length > 25 * 1024 * 1024) throw new Error("GROWW_INSTRUMENT_CSV_TOO_LARGE");
+      return csv;
+    };
+    const getRawChain = expiry => growwFetch("/v1/option-chain/exchange/NSE/underlying/NIFTY", { expiry_date: expiry });
+    const getOptionQuote = ({ tradingSymbol }) => growwFetch("/v1/live-data/quote", {
+      exchange: "NSE", segment: "FNO", trading_symbol: tradingSymbol
+    });
+    const getHistoricalCandles = async ({ growwSymbol, exchange, segment, interval }) => {
+      const end = Math.floor(Date.now() / 1000);
+      return growwFetch("/v1/historical/candles", {
+        exchange, segment, groww_symbol: growwSymbol,
+        start_time: end - 3 * 60 * 60, end_time: end, candle_interval: interval
+      });
+    };
+    const [underlyingAssembly, optionCoverage] = await Promise.all([
+      buildGrowwNiftySnapshot({
+        side: body.side, expiry: body.expiry, providerVerification,
+        getUnderlyingQuote: () => growwFetch("/v1/live-data/quote", {
+          exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY"
+        }),
+        getOptionChain: async ({ expiry, side }) => {
+          const data = await getRawChain(expiry);
+          const strikes = data.strikes && typeof data.strikes === "object" ? data.strikes : {};
+          const underlyingPrice = Number(data.underlying_ltp);
+          const available = Object.entries(strikes).map(([key, value]) => ({
+            strike: Number(key), leg: value?.[side]
+          })).filter(item => Number.isFinite(item.strike) && item.leg &&
+            typeof item.leg.trading_symbol === "string" && item.leg.trading_symbol.length > 0);
+          if (!Number.isFinite(underlyingPrice) || underlyingPrice <= 0 || !available.length) {
+            return { accepted: false, reason: "EMPTY_OR_INVALID_OPTION_CHAIN" };
+          }
+          available.sort((a, b) => Math.abs(a.strike - underlyingPrice) - Math.abs(b.strike - underlyingPrice));
+          const selected = available[0];
+          const exchangeSymbol = selected.leg.trading_symbol.startsWith("NSE_")
+            ? selected.leg.trading_symbol : "NSE_" + selected.leg.trading_symbol;
+          return validOptionSymbol(exchangeSymbol)
+            ? { accepted: true, selectedOption: { side, strike: selected.strike, exchangeSymbol } }
+            : { accepted: false, reason: "PROVIDER_RETURNED_INVALID_OPTION_SYMBOL" };
+        },
+        getHistoricalCandles, getOptionQuote, getInstrumentCsv
+      }),
+      buildGrowwNiftyOptionCoverage({
+        expiry: body.expiry, providerVerification,
+        getOptionChain: ({ expiry }) => getRawChain(expiry),
+        getOptionQuote, getInstrumentCsv
+      })
+    ]);
+    const combined = toNiftyPaperEngineSnapshot(underlyingAssembly, optionCoverage, { nowMs: Date.now() });
+    return json(res, combined.accepted ? 200 : 502, {
+      ...combined,
+      status: combined.accepted ? "PAPER_SNAPSHOT_READY_REQUIRES_USER_REVIEW" : "WAIT",
+      source: "GROWW_VERIFIED_UNDERLYING_AND_3_CE_3_PE_QUOTES",
+      strategyEligible: false,
+      strategyAuthorization: false,
+      liveOrders: "DISABLED",
+      orderRouting: "DISABLED"
+    });
+  }
 
   if (pathname === "/api/groww/underlying-quote") {
     const data = await growwFetch("/v1/live-data/quote", { exchange: "NSE", segment: "CASH", trading_symbol: "NIFTY" });
