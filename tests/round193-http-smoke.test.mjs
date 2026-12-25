@@ -40,7 +40,7 @@ test('HTTP smoke test: health is healthy and Groww/order access fails closed', a
   }
   assert.ok(health, `server did not become ready: ${stderr}`);
   assert.equal(health.status, 'ok');
-  assert.equal(health.release, 'Round 204');
+  assert.equal(health.release, 'Round 206');
   assert.equal(health.liveOrders, 'DISABLED');
 
   const statusResponse = await fetch(`${base}/api/groww/status`);
