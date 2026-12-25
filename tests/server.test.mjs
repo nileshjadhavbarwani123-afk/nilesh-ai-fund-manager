@@ -212,3 +212,32 @@ test("approval controls and synthetic demo check are wired as paper-only actions
   assert.match(html, /Synthetic data is unverified; no paper trade or broker order was created\./);
   assert.match(html, /decision remains WAIT/i);
 });
+
+
+test("synthetic demo endpoint stays WAIT for bullish, bearish and sideways scenarios", async () => {
+  for (const direction of ["BULLISH", "BEARISH", "SIDEWAYS"]) {
+    const response = await fetch(baseUrl + "/api/demo/snapshot?direction=" + direction);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.status, "DEMO_ONLY");
+    assert.equal(body.decision, "WAIT");
+    assert.equal(body.sourceVerified, false);
+    assert.equal(body.strategyEligible, false);
+    assert.equal(body.orderRouting, "DISABLED");
+    assert.equal(body.snapshot.sourceVerified, false);
+    assert.equal(body.snapshot.strategyEligible, false);
+    assert.equal(body.snapshot.orderRouting, "DISABLED");
+    assert.equal(body.dataSource, "SYNTHETIC_DEMO");
+  }
+});
+
+test("invalid synthetic demo direction fails closed without a signal", async () => {
+  const response = await fetch(baseUrl + "/api/demo/snapshot?direction=BUY");
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.status, "WAIT");
+  assert.equal(body.reason, "DEMO_INPUT_INVALID");
+  assert.equal(body.sourceVerified, false);
+  assert.equal(body.strategyEligible, false);
+  assert.equal(body.orderRouting, "DISABLED");
+});
