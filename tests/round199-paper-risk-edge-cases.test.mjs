@@ -4,6 +4,7 @@ import { assessPaperEntry, calculatePaperNetPnl } from "../lib/paper-risk.mjs";
 
 const snapshot = overrides => ({
   sourceVerified: true,
+  strategyEligible: true,
   tsInMillis: Date.now(),
   underlying: "NIFTY",
   dailyNetPnl: 0,

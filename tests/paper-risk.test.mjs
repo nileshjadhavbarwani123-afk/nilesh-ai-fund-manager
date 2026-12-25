@@ -4,6 +4,7 @@ import { assessPaperEntry, calculatePaperNetPnl } from "../lib/paper-risk.mjs";
 
 const freshSnapshot = overrides => ({
   sourceVerified: true,
+  strategyEligible: true,
   tsInMillis: Date.now(),
   underlying: "NIFTY",
   dailyNetPnl: 0,
@@ -24,6 +25,11 @@ test("unverified, stale, and future feeds fail closed", () => {
   assert.equal(assessPaperEntry(freshSnapshot({ sourceVerified: false })).reason, "FEED_NOT_VERIFIED");
   assert.equal(assessPaperEntry(freshSnapshot({ tsInMillis: Date.now() - 10000 })).reason, "QUOTE_STALE_OR_FUTURE");
   assert.equal(assessPaperEntry(freshSnapshot({ tsInMillis: Date.now() + 10000 })).reason, "QUOTE_STALE_OR_FUTURE");
+});
+
+test("verified market data without explicit strategy authorization is blocked", () => {
+  assert.equal(assessPaperEntry(freshSnapshot({ strategyEligible: false })).reason, "STRATEGY_NOT_AUTHORIZED");
+  assert.equal(assessPaperEntry(freshSnapshot({ strategyEligible: undefined })).reason, "STRATEGY_NOT_AUTHORIZED");
 });
 
 test("only valid NIFTY CE/PE contracts are eligible", () => {
