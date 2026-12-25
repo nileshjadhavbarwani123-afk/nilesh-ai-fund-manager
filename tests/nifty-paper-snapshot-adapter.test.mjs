@@ -83,7 +83,14 @@ test("caller-supplied authorization flags cannot unlock a combined paper snapsho
   const mapped = toNiftyDecisionSnapshot({
     ...result,
     strategyEligible: true,
-    snapshot: { ...result.snapshot, strategyEligible: true }
+    snapshot: {
+      ...result.snapshot,
+      strategyEligible: true,
+      options: result.snapshot.options.map(option => ({
+        ...option,
+        side: option.type
+      }))
+    }
   });
   assert.equal(mapped.strategyEligible, false);
   const decision = evaluateNiftyDecision(mapped, { nowMs });
