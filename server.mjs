@@ -209,6 +209,7 @@ const route = async (req, res, pathname) => {
         "Live snapshots require successful Groww authentication and an active live-data entitlement.",
         "The provider snapshot must pass fresh quote, option-chain, historical-candle and instrument-reference validation.",
         "A separate read-only option-coverage endpoint now assembles 3 CE and 3 PE contracts from the documented chain and per-contract quote APIs; it is not yet connected to the browser paper-entry or position-monitoring lifecycle.",
+        "The browser paper engine still requires at least 3 CE and 3 PE contracts in an accepted market snapshot; the new coverage response is not yet adapted into that snapshot contract.",
         "The existing single-contract Groww snapshot endpoint still selects only one CE or PE contract and is not a substitute for the six-contract coverage endpoint.",
         "The server decision adapter is read-only and is not connected to the browser paper-entry or position-monitoring lifecycle.",
         "Strategy authorization is deliberately disabled; provider verification alone cannot authorize a BUY or EXIT decision.",
