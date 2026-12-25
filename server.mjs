@@ -283,7 +283,8 @@ const route = async (req, res, pathname) => {
       }
     });
     return json(res, result.accepted ? 200 : 502, {
-      ...result, strategyEligible: result.strategyEligible === true,
+      ...result, sourceVerified: result.snapshot?.sourceVerified === true,
+      strategyEligible: false, strategyAuthorization,
       signal: "WAIT", liveOrders: "DISABLED", orderRouting: "DISABLED"
     });
   }

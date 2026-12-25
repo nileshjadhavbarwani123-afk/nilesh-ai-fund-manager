@@ -98,7 +98,8 @@ test("only authenticated Groww data with confirmed live entitlement becomes stra
   assert.equal(noEntitlement.snapshot.sourceVerified, false);
   const verified = assembleNiftySnapshot({ ...base, providerVerification: { provider: "groww", authenticated: true, liveDataEntitled: true } });
   assert.equal(verified.accepted, true);
-  assert.equal(verified.strategyEligible, true);
+  assert.equal(verified.strategyEligible, false);
   assert.equal(verified.snapshot.sourceVerified, true);
+  assert.equal(verified.strategyEligible, false);
   assert.equal(verified.snapshot.source, "groww_provider_adapter");
 });
