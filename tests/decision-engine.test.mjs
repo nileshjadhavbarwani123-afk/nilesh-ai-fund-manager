@@ -126,3 +126,47 @@ test("verified open position exits only at target or stop-loss", () => {
   assert.equal(target.orderRouting, "DISABLED");
   assert.equal(stop.orderRouting, "DISABLED");
 });
+
+test("malformed positions cannot trigger EXIT, even when the daily loss lock is active", () => {
+  const malformed = [
+    {},
+    { symbol: "NSE_NIFTY2027012825000CE", entryPremium: 100, targetPremium: 90, stopLossPremium: 110 },
+    { symbol: "NSE_NIFTY2027012825000CE", entryPremium: 0, targetPremium: 120, stopLossPremium: 90 },
+    { symbol: "NSE_NIFTY2027012825000CE", entryPremium: 100, targetPremium: 120, stopLossPremium: 90, lastPrice: 1 }
+  ];
+  for (const position of malformed) {
+    const result = evaluateNiftyDecision(trustedSnapshot({ lastPrice: 150 }), {
+      nowMs, dailyPnl: -500, dailyLossLimit: 500, position
+    });
+    assert.deepEqual([result.decision, result.reason], ["WAIT", "POSITION_RISK_FIELDS_INVALID"]);
+    assert.equal(result.orderRouting, "DISABLED");
+  }
+});
+
+test("a fresh quote for a different option contract cannot close the recorded position", () => {
+  const position = {
+    symbol: "NSE_NIFTY2027012825000CE",
+    entryPremium: 100,
+    targetPremium: 120,
+    stopLossPremium: 90
+  };
+  const result = evaluateNiftyDecision(trustedSnapshot({ side: "PE", lastPrice: 150 }), {
+    nowMs, dailyPnl: -500, dailyLossLimit: 500, position
+  });
+  assert.deepEqual([result.decision, result.reason], ["WAIT", "POSITION_CONTRACT_MISMATCH"]);
+  assert.equal(result.orderRouting, "DISABLED");
+});
+
+test("invalid risk configuration fails closed before any decision", () => {
+  for (const options of [
+    { dailyLossLimit: 0 },
+    { dailyLossLimit: -1 },
+    { maxSnapshotAgeMs: 0 },
+    { maxSpreadPct: 0 },
+    { dailyPnl: Number.NaN }
+  ]) {
+    const result = evaluateNiftyDecision(trustedSnapshot(), { nowMs, ...options });
+    assert.deepEqual([result.decision, result.reason], ["WAIT", "RISK_CONFIG_INVALID"]);
+    assert.equal(result.orderRouting, "DISABLED");
+  }
+});
