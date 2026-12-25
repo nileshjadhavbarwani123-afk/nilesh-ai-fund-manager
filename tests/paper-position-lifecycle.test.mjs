@@ -95,6 +95,16 @@ test("exits at stop loss using executable bid", () => {
   assert.equal(result.exit.outcome, "LOSS");
 });
 
+test("wide exit spreads cannot trigger a simulated fill", () => {
+  const position = opened();
+  const result = monitorPaperPosition({
+    position,
+    snapshot: baseSnapshot({ option: { ...baseSnapshot().option, bid: position.targetPremium, ask: position.targetPremium * 1.1 } })
+  });
+  assert.equal(result.status, "WAIT");
+  assert.equal(result.reason, "EXIT_SPREAD_TOO_WIDE");
+});
+
 test("never closes on unverified, stale or mismatched quotes", () => {
   const position = opened();
   assert.equal(monitorPaperPosition({ position, snapshot: baseSnapshot({ sourceVerified: false }) }).reason, "EXIT_QUOTE_NOT_VERIFIED");
