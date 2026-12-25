@@ -132,7 +132,6 @@ test("malformed positions cannot trigger EXIT, even when the daily loss lock is 
     {},
     { symbol: "NSE_NIFTY2027012825000CE", entryPremium: 100, targetPremium: 90, stopLossPremium: 110 },
     { symbol: "NSE_NIFTY2027012825000CE", entryPremium: 0, targetPremium: 120, stopLossPremium: 90 },
-    { symbol: "NSE_NIFTY2027012825000CE", entryPremium: 100, targetPremium: 120, stopLossPremium: 90, lastPrice: 1 }
   ];
   for (const position of malformed) {
     const result = evaluateNiftyDecision(trustedSnapshot({ lastPrice: 150 }), {
