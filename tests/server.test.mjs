@@ -163,7 +163,7 @@ test("public paper journal sync is disabled until authenticated per-user storage
 test("AI auto position management blocks exits when bid-ask spread exceeds one percent", async () => {
   const response = await fetch(baseUrl + "/");
   const html = await response.text();
-  assert.match(html, /exitSpreadPct>0\\.01/);
+  assert.match(html, /exitSpreadPct>0\.01/);
   assert.match(html, /EXIT_SPREAD_TOO_WIDE/);
   assert.match(html, /Position remains OPEN; no simulated fill recorded/);
 });
