@@ -58,3 +58,43 @@ test("never upgrades strategy authorization or broker routing", () => {
   assert.equal(result.snapshot.orderRouting, undefined);
   assert.equal(result.orderRouting, "DISABLED");
 });
+
+
+test("caller-supplied authorization flags cannot unlock a combined paper snapshot", async () => {
+  const { toNiftyDecisionSnapshot } = await import("../lib/nifty-decision-adapter.mjs");
+  const { evaluateNiftyDecision } = await import("../lib/decision-engine.mjs");
+  const result = toNiftyPaperEngineSnapshot(
+    {
+      ...base,
+      strategyEligible: true,
+      snapshot: { ...base.snapshot, strategyEligible: true }
+    },
+    {
+      ...coverage,
+      strategyEligible: true,
+      contracts: contracts.map(row => ({ ...row, strategyEligible: true }))
+    },
+    { nowMs }
+  );
+  assert.equal(result.accepted, true);
+  assert.equal(result.strategyEligible, false);
+  assert.equal(result.orderRouting, "DISABLED");
+
+  const mapped = toNiftyDecisionSnapshot({
+    ...result,
+    strategyEligible: true,
+    snapshot: {
+      ...result.snapshot,
+      strategyEligible: true,
+      options: result.snapshot.options.map(option => ({
+        ...option,
+        side: option.type
+      }))
+    }
+  });
+  assert.equal(mapped.strategyEligible, false);
+  const decision = evaluateNiftyDecision(mapped, { nowMs });
+  assert.equal(decision.decision, "WAIT");
+  assert.equal(decision.reason, "STRATEGY_NOT_AUTHORIZED");
+  assert.equal(decision.orderRouting, "DISABLED");
+});
