@@ -2208,20 +2208,27 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    result.textContent='WAIT · Load and select a valid NIFTY expiry first.';return;
   }
   decisionBtn.disabled=true;
-  result.textContent='Building verified NIFTY snapshot and evaluating the AI decision…';
+  result.textContent='Building a verified NIFTY snapshot with 3 CE + 3 PE quotes…';
   try{
-   const d=await api('/api/groww/nifty-snapshot',{method:'POST',body:JSON.stringify({expiry,side})});
-   const signal=d.accepted===true&&d.sourceVerified===true?d.decision||'WAIT':'WAIT';
-   const reason=d.accepted===true&&d.sourceVerified===true?d.decisionReason||'DECISION_NOT_AVAILABLE':d.reason||'SNAPSHOT_NOT_ACCEPTED';
-   const simple=$('simpleDecision'), simpleReason=$('simpleDecisionReason');
-   if(simple)simple.textContent=signal;
-   if(simpleReason)simpleReason.textContent='NIFTY · '+reason+' · Paper-only review. No trade was opened; broker orders are disabled.';
-   result.textContent=JSON.stringify(d,null,2)+'\n\nAI DECISION: '+signal+' · '+reason+' · PAPER ONLY · NO BROKER ORDER.';
+   const d=await api('/api/groww/nifty-paper-snapshot',{method:'POST',body:JSON.stringify({expiry,side})});
+   if(d.accepted!==true||d.sourceVerified!==true||!d.snapshot){
+    const reason=d.reason||'PAPER_SNAPSHOT_NOT_ACCEPTED';
+    $('simpleDecision').textContent='WAIT';
+    $('simpleDecisionReason').textContent='NIFTY · '+reason+' · No paper entry; broker orders disabled.';
+    result.textContent=JSON.stringify(d,null,2)+'\\n\\nWAIT · Snapshot rejected. No paper trade or broker order.';
+    return;
+   }
+   if(typeof window.ingestNileshSnapshot!=='function') throw new Error('PAPER_ENGINE_NOT_READY');
+   const engine=window.ingestNileshSnapshot(d.snapshot);
+   const signal=$('qtSignal')?.textContent||'WAIT';
+   $('simpleDecision').textContent=signal;
+   $('simpleDecisionReason').textContent='NIFTY · '+(engine?.reason||'Snapshot processed by paper engine')+' · Paper-only; user approval required before every entry.';
+   result.textContent=JSON.stringify({snapshot:d,paperEngine:engine,decision:signal,approvalRequired:true,strategyAuthorization:false,orderRouting:'DISABLED'},null,2);
   }catch(e){
    const simple=$('simpleDecision'), simpleReason=$('simpleDecisionReason');
    if(simple)simple.textContent='WAIT';
    if(simpleReason)simpleReason.textContent='Market snapshot unavailable: '+e.message+'. No paper entry or broker order.';
-   result.textContent='WAIT · AI snapshot unavailable: '+e.message+'. No paper entry or broker order.';
+   result.textContent='WAIT · AI paper snapshot unavailable: '+e.message+'. No paper entry or broker order.';
   }finally{decisionBtn.disabled=false;}
  });
  setReady(); status().catch(()=>{});
