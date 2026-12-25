@@ -241,3 +241,16 @@ test("invalid synthetic demo direction fails closed without a signal", async () 
   assert.equal(body.strategyEligible, false);
   assert.equal(body.orderRouting, "DISABLED");
 });
+
+
+test("NIFTY snapshot endpoint fails closed without confirmed live-data entitlement", async () => {
+  const response = await fetch(baseUrl + "/api/groww/nifty-snapshot", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ side: "CE", expiry: "2026-12-31" })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "LIVE_DATA_SUBSCRIPTION_REQUIRED");
+  assert.equal(body.orderRouting, "DISABLED");
+});
