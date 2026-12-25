@@ -27,12 +27,20 @@ test('valid provider records assemble into a read-only NIFTY snapshot', () => {
   assert.equal(result.option.type, 'CE');
   assert.equal(result.option.lotSize, 75);
   assert.equal(result.strategyEligible, false);
+  assert.equal(result.sourceVerified, false);
   assert.equal(result.orderRouting, 'DISABLED');
   assert.ok(Number.isFinite(result.indicators.ema9));
   assert.ok(Number.isFinite(result.indicators.ema21));
   assert.ok(Number.isFinite(result.indicators.vwap));
   assert.ok(Number.isFinite(result.indicators.rsi));
   assert.ok(Number.isFinite(result.indicators.momentum));
+});
+
+test('source verification must be explicitly true', () => {
+  const unverified = input();
+  assert.equal(buildNiftySnapshot(unverified, {nowMs: now}).sourceVerified, false);
+  unverified.sourceVerified = true;
+  assert.equal(buildNiftySnapshot(unverified, {nowMs: now}).sourceVerified, true);
 });
 
 test('stale or future quotes fail closed', () => {
