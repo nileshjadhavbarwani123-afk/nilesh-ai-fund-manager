@@ -204,7 +204,8 @@ const route = async (req, res, pathname) => {
       paperSnapshotEndpoint: "/api/groww/nifty-paper-snapshot",
       paperEngineHandoff: "EXPLICIT_DASHBOARD_CLICK_ONLY",
       paperOptionCoverage: {
-        currentGrowwSnapshot: "ONE_SELECTED_CE_OR_PE_CONTRACT",
+        currentGrowwSnapshot: "COMBINED_VERIFIED_3_CE_3_PE",
+        legacySingleContractEndpoint: "/api/groww/nifty-snapshot",
         requiredByBrowserPaperEngine: { minimumCE: 3, minimumPE: 3, totalMinimum: 6 },
         requiredOptionFields: ["symbol", "type", "strike", "expiry", "bid", "ask", "ltp", "volume", "oi", "oiChange", "iv", "delta", "thetaPerDay", "lotSize"]
       },
