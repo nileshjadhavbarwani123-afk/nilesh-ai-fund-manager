@@ -38,12 +38,11 @@ A local ZIP opened directly as a static HTML file cannot host this backend. The 
 
 ### Paper journal sync
 
-- `GET /api/paper/journal` returns the server's paper-only journal mirror.
-- `POST /api/paper/journal` accepts only the `nilesh-paper-journal/v1` schema, unique paper-trade IDs, valid ISO dates, and a SHA-256 checksum.
-- Public server journal sync is **disabled** until authenticated per-user isolation is implemented. The previous in-memory mirror was shared at the service level and was not suitable for private trading records.
-- The browser local journal remains the only active paper-journal store. Export JSON backups regularly and keep them outside the browser.
-- `GET` and `POST /api/paper/journal` return `503 PAPER_SYNC_DISABLED_AUTH_REQUIRED`; no journal records are returned or accepted. Live trading remains disabled.
-- A durable database must not be connected to this shared endpoint until login, per-user authorization, ownership checks, and account isolation are implemented and tested.
+- The browser's local journal is the only active paper-journal store in this release.
+- Export JSON backups regularly and keep them outside the browser; clearing browser data or changing devices may otherwise lose local records.
+- Both `GET` and `POST /api/paper/journal` currently return `503 PAPER_SYNC_DISABLED_AUTH_REQUIRED`. The server does not return, accept, or persist journal records.
+- Server-side sync is intentionally unavailable until login, per-user authorization, ownership checks, and account isolation are implemented and tested.
+- Do not connect a shared durable database to this endpoint before those protections exist. Live trading remains disabled.
 
 ## Safety status
 
