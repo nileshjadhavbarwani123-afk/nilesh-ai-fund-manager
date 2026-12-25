@@ -5,6 +5,8 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { buildNiftySnapshot } from "./lib/market-snapshot.mjs";
 import { buildDemoMarketInput } from "./lib/demo-market-data.mjs";
+import { toNiftyDecisionSnapshot } from "./lib/nifty-decision-adapter.mjs";
+import { evaluateNiftyDecision } from "./lib/decision-engine.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -283,10 +285,20 @@ const route = async (req, res, pathname) => {
         return csv;
       }
     });
+    // Connect the verified snapshot assembler to the decision engine. The adapter
+    // deliberately keeps strategyEligible=false, so provider data alone can only WAIT.
+    const decisionSnapshot = toNiftyDecisionSnapshot(result);
+    const decision = evaluateNiftyDecision(decisionSnapshot, { nowMs: Date.now() });
     return json(res, result.accepted ? 200 : 502, {
-      ...result, sourceVerified: result.snapshot?.sourceVerified === true,
-      strategyEligible: false, strategyAuthorization,
-      signal: "WAIT", liveOrders: "DISABLED", orderRouting: "DISABLED"
+      ...result,
+      sourceVerified: result.snapshot?.sourceVerified === true,
+      decision: decision.decision,
+      decisionReason: decision.reason,
+      decisionSnapshotAccepted: decisionSnapshot.accepted === true,
+      strategyEligible: false,
+      strategyAuthorization,
+      liveOrders: "DISABLED",
+      orderRouting: "DISABLED"
     });
   }
 
