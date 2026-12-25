@@ -63,3 +63,16 @@ test("unverified input remains unverified after adaptation", () => {
   assert.equal(result.sourceVerified, false);
   assert.equal(result.strategyEligible, false);
 });
+
+test("caller-supplied strategy authorization cannot unlock the decision adapter", () => {
+  const input = assembled({
+    strategyEligible: true,
+    snapshot: { ...assembled().snapshot, strategyEligible: true }
+  });
+  const mapped = toNiftyDecisionSnapshot(input);
+  assert.equal(mapped.strategyEligible, false);
+  const decision = evaluateNiftyDecision(mapped, { nowMs: now });
+  assert.equal(decision.decision, "WAIT");
+  assert.equal(decision.reason, "STRATEGY_NOT_AUTHORIZED");
+  assert.equal(decision.orderRouting, "DISABLED");
+});
