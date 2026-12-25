@@ -130,11 +130,11 @@ test("untrusted browser origin is rejected", async () => {
   assert.equal(body.error, "ORIGIN_NOT_ALLOWED");
 });
 
-test("Render forwarded HTTPS same-origin is accepted", async () => {
+test("forwarded HTTPS same-origin is accepted", async () => {
+  const forwardedOrigin = "https://" + new URL(baseUrl).host;
   const response = await fetch(baseUrl + "/api/groww/status", {
     headers: {
-      origin: "https://nilesh-ai-fund-manager.onrender.com",
-      host: "nilesh-ai-fund-manager.onrender.com",
+      origin: forwardedOrigin,
       "x-forwarded-proto": "https"
     }
   });
