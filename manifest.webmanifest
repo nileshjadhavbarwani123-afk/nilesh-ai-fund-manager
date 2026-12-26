@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "NILESH AI Fund Manager",
   "short_name": "NILESH AI",
-  "description": "NIFTY paper-trading dashboard. Live feed requires verified provider access; broker orders remain disabled.",
+  "description": "Round 216 NIFTY paper dashboard. Live feed requires verified provider access; broker orders remain disabled.",
   "lang": "en-IN",
   "start_url": "./index.html",
   "scope": "./",
