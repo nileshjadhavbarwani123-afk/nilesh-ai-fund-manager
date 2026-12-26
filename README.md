@@ -2,9 +2,9 @@
 
 Mobile-first NIFTY options paper-trading dashboard.
 
-## Round 216 release notes
+## Round 217 release notes
 
-- Dashboard feed-claim safety checks, health endpoint, PWA manifest, and package metadata identify the Round 216 paper-only build.
+- Dashboard feed-claim safety checks, health endpoint, PWA manifest, and package metadata identify the Round 217 paper-only build.
 - Groww's read-only snapshot assembler and six-contract option coverage are connected to the browser paper engine through an explicit dashboard action.
 - New paper entries still require a separate user approval click; live broker orders and strategy authorization remain disabled.
 - Live-feed availability still depends on successful Groww authentication and an active Live Data entitlement. The 30-session paper validation is not complete.
