@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#07111f"/><path d="M96 22 164 60v72l-68 38-68-38V60z" fill="none" stroke="#8fe7d3" stroke-width="8"/><path d="M52 112 82 82l20 18 38-42" fill="none" stroke="#8fe7d3" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="58" r="8" fill="#8fe7d3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Nilesh AI Fund Manager">
+ <defs><linearGradient id="nileshLogoGlow" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0878ff"/><stop offset=".55" stop-color="#12d9ff"/><stop offset="1" stop-color="#54f0a4"/></linearGradient></defs>
+ <rect width="192" height="192" rx="42" fill="#07111f"/>
+ <circle cx="96" cy="88" r="75" fill="#10243a" stroke="#1c4561" stroke-width="3"/>
+ <path d="M36 139V38l95 101V38" fill="none" stroke="url(#nileshLogoGlow)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M145 122V91h13v31m9 0V68h13v54" fill="none" stroke="#55efa6" stroke-width="9" stroke-linecap="round"/>
+ <circle cx="96" cy="86" r="20" fill="#07192d" stroke="#24d9ff" stroke-width="6"/>
+ <path d="M87 86h18m-9-9v18" stroke="#7af4ff" stroke-width="5" stroke-linecap="round"/>
+ <path d="M28 157h136" stroke="#1c8bff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+</svg>
