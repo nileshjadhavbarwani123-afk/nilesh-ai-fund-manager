@@ -7,6 +7,7 @@ on:
     paths:
       - "icon-192.svg"
       - "manifest.webmanifest"
+      - "index.html"
       - ".github/workflows/android-apk.yml"
 
 permissions:
