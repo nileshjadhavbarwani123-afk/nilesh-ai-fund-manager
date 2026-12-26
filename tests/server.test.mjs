@@ -57,7 +57,7 @@ test("health endpoint reports service healthy and live orders disabled", async (
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.status, "ok");
-  assert.equal(body.release, "Round 206");
+  assert.equal(body.release, "Round 216");
   assert.equal(body.liveOrders, "DISABLED");
 });
 
