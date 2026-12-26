@@ -530,7 +530,7 @@ const server = http.createServer(async (req, res) => {
     const info = await stat(resolved);
     if (!info.isFile()) return json(res, 404, { error: "NOT_FOUND" });
     const body = await readFile(resolved);
-    res.writeHead(200, { "content-type": MIME[path.extname(resolved).toLowerCase()] || "application/octet-stream", "x-content-type-options": "nosniff", "cache-control": path.basename(resolved) === "index.html" ? "no-cache" : "public, max-age=3600" });
+    res.writeHead(200, { "content-type": MIME[path.extname(resolved).toLowerCase()] || "application/octet-stream", "x-content-type-options": "nosniff", "cache-control": (path.basename(resolved) === "index.html" || path.basename(resolved) === "manifest.webmanifest" || path.extname(resolved).toLowerCase() === ".svg") ? "no-store, max-age=0, must-revalidate" : "public, max-age=3600" });
     res.end(body);
   } catch (error) {
     const status = Number.isInteger(error.status) ? error.status : 502;
