@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "NILESH AI Fund Manager",
   "short_name": "NILESH AI",
-  "description": "Round 216 NIFTY paper dashboard with read-only backend diagnostics. Live market feed is unverified; broker orders are disabled.",
+  "description": "Round 217 NIFTY paper dashboard with read-only backend diagnostics. Live market feed is unverified; broker orders are disabled.",
   "lang": "en-IN",
   "start_url": "./index.html",
   "scope": "./",
@@ -12,13 +12,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./icon-192.svg",
+      "src": "./icon-192.svg?v=217",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./icon-192.svg",
+      "src": "./icon-192.svg?v=217",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "maskable"
