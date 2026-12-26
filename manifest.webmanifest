@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "NILESH AI Fund Manager",
   "short_name": "NILESH AI",
-  "description": "Round 216 NIFTY paper dashboard. Live feed requires verified provider access; broker orders remain disabled.",
+  "description": "Round 217 NIFTY paper dashboard. Live feed requires verified provider access; broker orders remain disabled.",
   "lang": "en-IN",
   "start_url": "./index.html",
   "scope": "./",
@@ -11,7 +11,7 @@
   "theme_color": "#071426",
   "orientation": "portrait-primary",
   "icons": [
-    {"src": "./nilesh-ai-icon-v2.svg?v=217", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "./nilesh-ai-icon-v2.svg?v=217", "sizes": "192x192", "type": "image/svg+xml", "purpose": "maskable"}
+    {"src": "./nilesh-ai-icon-v2.svg?v=218", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./nilesh-ai-icon-v2.svg?v=218", "sizes": "192x192", "type": "image/svg+xml", "purpose": "maskable"}
   ]
 }
