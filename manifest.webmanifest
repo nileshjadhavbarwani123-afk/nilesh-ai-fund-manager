@@ -11,7 +11,7 @@
   "theme_color": "#071426",
   "orientation": "portrait-primary",
   "icons": [
-    {"src": "./icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "./icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "maskable"}
+    {"src": "./nilesh-ai-icon-v2.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./nilesh-ai-icon-v2.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "maskable"}
   ]
 }
