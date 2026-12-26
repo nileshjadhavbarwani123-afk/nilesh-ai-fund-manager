@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="NILESH AI Fund Manager Round 206 mobile NIFTY paper dashboard with a read-only Groww backend. Live broker orders disabled."><meta name="nilesh-release" content="Round 206"><title>NILESH AI Fund Manager – Round 206</title>
+<meta name="description" content="NILESH AI Fund Manager Round 206 mobile NIFTY paper dashboard with a read-only Groww backend. Live broker orders disabled."><meta name="application-name" content="NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 206"><meta name="nilesh-release" content="Round 206"><title>NILESH AI Fund Manager – Round 206</title>
 <style>
 :root{--bg:#07111f;--panel:#101d30;--panel2:#17283e;--line:#263b56;--txt:#eef5ff;--muted:#9aacc4;--green:#31d6a0;--red:#ff7185;--yellow:#ffd166;--blue:#77aaff;--cyan:#54d9e8;--shadow:0 18px 45px rgba(0,0,0,.22)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden}body{overflow-x:hidden;max-width:100%;margin:0;background:radial-gradient(ellipse at 10% -10%,rgba(44,107,174,.22),transparent 34%),radial-gradient(ellipse at 95% 0%,rgba(28,157,133,.12),transparent 28%),var(--bg);color:var(--txt);font:15px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.48}
@@ -35,6 +35,15 @@ body.simple-view .quicknav a:not([href="#overview"]):not([href="#autoPaperEngine
 #quickTrade .qt-note{font-size:12px;color:#b9cbe0;line-height:1.5;margin-top:8px}
 @media(max-width:600px){#quickTrade{padding:13px}#quickTrade .qt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#quickTrade .qt-value{font-size:17px}}
 
+</style><style id="round216-hitech-brand">
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:43px;height:43px;flex:0 0 43px;filter:drop-shadow(0 0 8px rgba(18,217,255,.45))}
+.brand-type{display:flex;flex-direction:column;line-height:1.02;letter-spacing:.7px}
+.brand-type strong{font-size:17px;font-weight:950;color:#f4fbff}
+.brand-type em{font-style:normal;color:#24d9ff;text-shadow:0 0 12px rgba(36,217,255,.45)}
+.brand-type small{font-size:9px;font-weight:850;letter-spacing:2.2px;color:#79e9ff;margin-top:4px}
+.brand-build{font-size:9px;font-weight:800;letter-spacing:1px;color:#9ab6cf;border-left:1px solid rgba(70,180,220,.35);padding-left:9px;margin-left:2px}
+@media(max-width:480px){.brand-mark{width:37px;height:37px;flex-basis:37px}.brand-type strong{font-size:15px}.brand-build{display:none}}
 </style></head>
 <body data-release="Round 206" data-mode="PAPER_ONLY" class="simple-mode">
 <noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
@@ -94,7 +103,18 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
 (()=>{const el=document.getElementById('simpleBalance');if(!el)return;el.textContent='LOCAL ONLY · ₹10,000.00';el.title='Browser-local paper journal only. No shared server mirror or cloud backup is active.';})();
 </script>
 
-<header class="top"><div><div class="brand">◈ NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 206</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
+<header class="top"><div><div class="brand brand-lockup" aria-label="Nilesh AI Fund Manager">
+<svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Nilesh AI logo" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="nileshLogoGlow" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0878ff"/><stop offset=".55" stop-color="#12d9ff"/><stop offset="1" stop-color="#54f0a4"/></linearGradient></defs>
+ <path d="M8 49V15l32 34V15" fill="none" stroke="url(#nileshLogoGlow)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M45 43V32h6v11m4 0V24h6v19" fill="none" stroke="#55efa6" stroke-width="3.5" stroke-linecap="round"/>
+ <circle cx="32" cy="31" r="7" fill="#07192d" stroke="#24d9ff" stroke-width="2"/>
+ <path d="M29 31h6m-3-3v6" stroke="#7af4ff" stroke-width="1.7" stroke-linecap="round"/>
+ <path d="M5 54h54" stroke="#1c8bff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+</svg>
+<span class="brand-type"><strong>NILESH <em>AI</em></strong><small>FUND MANAGER</small></span>
+<span class="brand-build">NIFTY · PAPER MODE</span>
+</div><div class="sub">Personal fund manager · NIFTY only · Paper trading · Capital protection</div></div><div class="row"><span class="pill" id="modePill">PAPER ONLY · NO LIVE ORDERS</span><span class="small" id="clock"></span></div></header>
 <section id="round190LaunchStatus" aria-label="Round 204 app status" style="margin:0 0 12px;padding:13px 15px;border:1px solid rgba(84,217,232,.35);border-radius:14px;background:rgba(18,48,66,.72)">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="color:#b9f3f7">ROUND 204 · MOBILE PAPER BUILD</strong><span style="font-size:12px;color:#ffd166;font-weight:800">PAPER ONLY · LIVE ORDERS OFF</span></div>
  <div style="font-size:13px;color:#d8e7f6;margin-top:5px">Dashboard preview local browser par chalta hai. Groww live connection ya real order execution abhi verified/active nahi hai. BUY/SELL labels ko real trading instruction na samjhein.</div>

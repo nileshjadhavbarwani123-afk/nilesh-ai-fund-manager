@@ -43,7 +43,7 @@ test('dashboard root serves the actual Round 206 HTML and required static assets
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type') || '', /text\/html/);
   const html = await response.text();
-  assert.match(html, /NILESH AI Fund Manager · NIFTY Mobile Paper Build · Round 206/);
+  assert.match(html, /<svg class="brand-mark"[\s\S]*?<\/svg>/);
   assert.match(html, /id="simpleDecisionPanel"/);
   assert.match(html, /id="simpleDecision"/);
   assert.match(html, /id="simpleDecisionReason"/);
