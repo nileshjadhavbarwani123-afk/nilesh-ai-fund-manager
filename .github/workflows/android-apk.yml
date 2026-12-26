@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "icon-192.svg"
+      - "nilesh-ai-icon-v2.svg"
       - "manifest.webmanifest"
       - "index.html"
       - ".github/workflows/android-apk.yml"
@@ -60,7 +60,7 @@ jobs:
           JSON
           node --input-type=module <<'NODE'
           import sharp from 'sharp';
-          const svg = await (await import('node:fs/promises')).readFile('../icon-192.svg');
+          const svg = await (await import('node:fs/promises')).readFile('../nilesh-ai-icon-v2.svg');
           await sharp(svg).resize(1024, 1024).png().toFile('assets/icon-only.png');
           await sharp(svg).resize(1024, 1024).png().toFile('assets/icon-foreground.png');
           await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#071426' } }).png().toFile('assets/icon-background.png');
