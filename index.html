@@ -98,6 +98,13 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
  <button type="button" id="simpleAdvancedToggle" class="primary">CONNECTION & ADVANCED SETTINGS</button>
 </section>
 
+<section class="section card" id="androidApkDownload" style="margin:12px 0;border-color:rgba(84,217,232,.4);background:linear-gradient(135deg,#10243a,#123b3c)">
+ <div class="row" style="align-items:center;gap:12px"><div><div style="font-weight:850;color:#b9f3f7">ANDROID APP · APK</div><div class="small">Install the latest NILESH AI Fund Manager Android build.</div></div><span class="pill">ANDROID</span></div>
+ <p class="small">Tap below to open the latest APK build. On GitHub, open the newest successful “Build NILESH AI Android APK” run, then download its Artifacts ZIP and extract the APK. GitHub sign-in may be required; workflow artifacts expire after a limited period.</p>
+ <a href="https://github.com/nileshjadhavbarwani123-afk/nilesh-ai-fund-manager/actions/workflows/android-apk.yml" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-top:4px"><button class="primary" type="button">OPEN APK DOWNLOAD</button></a>
+ <p class="small" style="margin-bottom:0">APK is a web-app wrapper and requires an internet connection. Market data and broker order routing remain subject to the app's safety gates; live orders are disabled.</p>
+</section>
+
 <script>
 /* Round 214: paper balance is browser-local; no unauthenticated cloud sync. */
 (()=>{const el=document.getElementById('simpleBalance');if(!el)return;el.textContent='LOCAL ONLY · ₹10,000.00';el.title='Browser-local paper journal only. No shared server mirror or cloud backup is active.';})();
