@@ -66,7 +66,7 @@ body.simple-view .quicknav a:not([href="#overview"]):not([href="#autoPaperEngine
       if(detail){const line=document.createElement('div');line.textContent=kind+': '+String(message||'Unknown error').slice(0,700);detail.appendChild(line);}
     }catch(_){/* diagnostics must never interrupt the app */}
   };
-  window.addEventListener('error',e=>show('JavaScript error',e.message||e.filename||'Script failed'));
+  window.addEventListener('error',e=>{const err=e.error;const where=[e.filename||'unknown file',e.lineno?('line '+e.lineno):'',e.colno?('column '+e.colno):''].filter(Boolean).join(':');const stack=err&&err.stack?' | '+String(err.stack).slice(0,1200):'';show('JavaScript error',(e.message||'Script error')+' | '+where+stack);},true);
   window.addEventListener('unhandledrejection',e=>show('Async error',e.reason&&e.reason.message?e.reason.message:e.reason));
   document.addEventListener('DOMContentLoaded',()=>{
     if(!document.querySelector('.wrap')||!document.getElementById('overview')) show('Startup check','Main dashboard markup is missing. Re-extract the complete package.');
