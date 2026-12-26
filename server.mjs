@@ -144,7 +144,7 @@ const route = async (req, res, pathname) => {
     }
   }
   if (req.method === "GET" && pathname === "/health") {
-    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 206", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
+    return json(res, 200, { status: "ok", app: "NILESH AI Fund Manager", release: "Round 216", mode: "read-only-groww-adapter", liveOrders: "DISABLED" });
   }
   if (req.method === "POST" && pathname === "/api/snapshot/validate") {
     const body = await readBody(req);
@@ -541,5 +541,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NILESH AI Fund Manager Round 206 read-only backend listening on ${PORT}; live orders disabled`);
+  console.log(`NILESH AI Fund Manager Round 216 read-only backend listening on ${PORT}; live orders disabled`);
 });
