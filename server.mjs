@@ -9,6 +9,7 @@ import { buildNiftySnapshot } from "./lib/market-snapshot.mjs";
 import { buildDemoMarketInput } from "./lib/demo-market-data.mjs";
 import { toNiftyDecisionSnapshot } from "./lib/nifty-decision-adapter.mjs";
 import { evaluateNiftyDecision } from "./lib/decision-engine.mjs";
+import { createUpstoxMarketDataClient } from "./lib/upstox-market-data.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -51,6 +52,9 @@ const getGrowwToken = async () => {
   return cachedGrowwToken;
 };
 const entitled = () => process.env.GROWW_LIVE_DATA_ENTITLED === "true";
+const upstoxToken = () => process.env.UPSTOX_ANALYTICS_TOKEN || "";
+const getUpstoxClient = () => createUpstoxMarketDataClient({ token: upstoxToken() });
+const validUpstoxInstrumentKey = value => typeof value === "string" && /^(NSE_INDEX\\|Nifty 50|NSE_FO\\|[0-9]+)$/.test(value);
 const strategyAuthorization = false;
 // No server-side paper journal exists until authenticated per-user storage is implemented.
 const json = (res, status, data) => {
@@ -123,6 +127,74 @@ const validNumericInput = value =>
   (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) &&
   Number.isFinite(Number(value));
 const route = async (req, res, pathname) => {
+  if (req.method === "GET" && pathname === "/api/upstox/status") {
+    return json(res, 200, {
+      provider: "upstox", configured: Boolean(upstoxToken()),
+      authCheck: upstoxToken() ? "TOKEN_PRESENT_PROVIDER_CHECK_PENDING" : "MISSING",
+      marketDataAccess: "READ_ONLY_ANALYTICS_TOKEN",
+      strategyAuthorization: false, liveOrders: "DISABLED", orderRouting: "DISABLED"
+    });
+  }
+  if (req.method === "POST" && pathname === "/api/upstox/option-contracts") {
+    const client = getUpstoxClient();
+    const data = await client.getOptionContracts();
+    if (!Array.isArray(data)) return json(res, 502, { accepted: false, reason: "UPSTOX_CONTRACTS_INVALID", orderRouting: "DISABLED" });
+    const rows = data.filter(row => row && row.exchange === "NSE" && row.segment === "NSE_FO" &&
+      row.underlying_symbol === "NIFTY" && ["CE", "PE"].includes(row.instrument_type) &&
+      typeof row.instrument_key === "string" && validUpstoxInstrumentKey(row.instrument_key) &&
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(row.expiry || "") && Number(row.strike_price) > 0 &&
+      Number.isInteger(Number(row.lot_size)) && Number(row.lot_size) > 0);
+    const expiries = [...new Set(rows.map(row => row.expiry))].sort();
+    return json(res, 200, {
+      accepted: rows.length > 0, provider: "upstox", underlying: "NIFTY",
+      expiries, defaultExpiry: expiries[0] || null,
+      contractCount: rows.length,
+      contracts: rows.map(row => ({
+        instrumentKey: row.instrument_key, tradingSymbol: row.trading_symbol,
+        expiry: row.expiry, side: row.instrument_type, strike: Number(row.strike_price),
+        lotSize: Number(row.lot_size), tickSize: Number(row.tick_size)
+      })),
+      dataType: "CONTRACT_REFERENCE_NOT_LIVE_PRICES",
+      strategyEligible: false, orderRouting: "DISABLED"
+    });
+  }
+  if (req.method === "POST" && pathname === "/api/upstox/option-chain") {
+    const body = await readBody(req);
+    if (!validIsoDay(body.expiry)) return json(res, 400, { accepted: false, reason: "UPSTOX_EXPIRY_INVALID", orderRouting: "DISABLED" });
+    const data = await getUpstoxClient().getOptionChain({ expiry: body.expiry });
+    if (!Array.isArray(data) || !data.length) return json(res, 502, { accepted: false, reason: "UPSTOX_OPTION_CHAIN_EMPTY", orderRouting: "DISABLED" });
+    const spot = Number(data[0]?.underlying_spot_price);
+    const rows = data.filter(row => Number.isFinite(Number(row?.strike_price)) && row.call_options && row.put_options)
+      .sort((a,b) => Math.abs(Number(a.strike_price)-spot)-Math.abs(Number(b.strike_price)-spot));
+    const nearest = rows.slice(0, 3);
+    return json(res, 200, {
+      accepted: Number.isFinite(spot) && spot > 0 && nearest.length > 0,
+      provider: "upstox", underlying: "NIFTY", expiry: body.expiry,
+      underlyingSpotPrice: Number.isFinite(spot) && spot > 0 ? spot : null,
+      strikeCount: rows.length,
+      atmContracts: nearest.map(row => ({
+        strike: Number(row.strike_price),
+        CE: { instrumentKey: row.call_options.instrument_key, marketData: row.call_options.market_data, greeks: row.call_options.option_greeks },
+        PE: { instrumentKey: row.put_options.instrument_key, marketData: row.put_options.market_data, greeks: row.put_options.option_greeks }
+      })),
+      dataType: "LIVE_OPTION_CHAIN_RESPONSE_REQUIRES_TIMESTAMPED_FULL_QUOTES_FOR_FRESHNESS",
+      strategyEligible: false, orderRouting: "DISABLED"
+    });
+  }
+  if (req.method === "POST" && pathname === "/api/upstox/quotes") {
+    const body = await readBody(req);
+    if (!Array.isArray(body.instrumentKeys) || body.instrumentKeys.length < 1 || body.instrumentKeys.length > 50 ||
+        body.instrumentKeys.some(key => !validUpstoxInstrumentKey(key))) {
+      return json(res, 400, { accepted: false, reason: "UPSTOX_INSTRUMENT_KEYS_INVALID", orderRouting: "DISABLED" });
+    }
+    const data = await getUpstoxClient().getFullQuotes({ instrumentKeys: body.instrumentKeys });
+    return json(res, 200, {
+      accepted: Boolean(data && typeof data === "object"),
+      provider: "upstox", quotes: data,
+      dataType: "READ_ONLY_FULL_MARKET_QUOTES",
+      strategyEligible: false, orderRouting: "DISABLED"
+    });
+  }
   if (req.method === "GET" && pathname === "/api/demo/snapshot") {
     const url = new URL(req.url || "/", "http://localhost");
     const direction = url.searchParams.get("direction") || "BULLISH";
