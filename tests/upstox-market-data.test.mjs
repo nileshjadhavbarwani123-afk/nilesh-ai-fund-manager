@@ -8,13 +8,14 @@ import {
 test("normalizes only explicit millisecond or ISO provider timestamps", () => {
   assert.equal(normalizeUpstoxTimestamp(1760000000000), 1760000000000);
   assert.equal(normalizeUpstoxTimestamp("2026-12-27T09:15:00.000Z"), Date.parse("2026-12-27T09:15:00.000Z"));
+  assert.equal(normalizeUpstoxTimestamp("1760000000000"), 1760000000000);
   assert.equal(normalizeUpstoxTimestamp(1760000000), null);
   assert.equal(normalizeUpstoxTimestamp("not-a-time"), null);
 });
 
 test("normalizes a full quote only when price, depth and provider time are valid", () => {
   const quote = normalizeUpstoxQuote({
-    last_price: 120, last_trade_time: 1760000000000,
+    last_price: 120, timestamp: "1760000000000", last_trade_time: 1759999999000,
     depth: { buy: [{ price: 119.9 }], sell: [{ price: 120.1 }] },
     volume: 1000, oi: 2500
   });
