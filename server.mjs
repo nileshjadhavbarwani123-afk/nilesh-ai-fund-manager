@@ -173,7 +173,7 @@ const route = async (req, res, pathname) => {
     const data = await client.getOptionContracts();
     if (!Array.isArray(data)) return json(res, 502, { accepted: false, reason: "UPSTOX_CONTRACTS_INVALID", orderRouting: "DISABLED" });
     const rows = data.filter(row => row && row.exchange === "NSE" && row.segment === "NSE_FO" &&
-      row.underlying_symbol === "NIFTY" && ["CE", "PE"].includes(row.instrument_type) &&
+      (row.underlying_symbol ?? row.name) === "NIFTY" && ["CE", "PE"].includes(row.instrument_type) &&
       typeof row.instrument_key === "string" && validUpstoxInstrumentKey(row.instrument_key) &&
       /^\d{4}-\d{2}-\d{2}$/.test(row.expiry || "") && Number(row.strike_price) > 0 &&
       Number.isInteger(Number(row.lot_size)) && Number(row.lot_size) > 0);
