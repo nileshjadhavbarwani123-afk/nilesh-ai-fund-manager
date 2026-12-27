@@ -48,7 +48,7 @@ test("client rejects missing tokens, invalid expiry and provider auth failures w
     token: "secret-value",
     fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({ message: "secret-value" }) })
   });
-  await assert.rejects(client.getOptionChain({ expiry: "bad" }), /UPSTOX_EXPIRY_INVALID/);
+  assert.throws(() => client.getOptionChain({ expiry: "bad" }), /UPSTOX_EXPIRY_INVALID/);
   await assert.rejects(client.getOptionChain({ expiry: "2027-01-07" }), error => {
     assert.equal(error.message, "UPSTOX_AUTH_OR_PERMISSION_FAILED");
     assert.equal(error.message.includes("secret-value"), false);
