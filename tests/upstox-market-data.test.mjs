@@ -38,7 +38,7 @@ test("client uses bearer token and returns option chain data", async () => {
   const data = await client.getOptionChain({ expiry: "2027-01-07" });
   assert.equal(data[0].expiry, "2027-01-07");
   assert.equal(seen.auth, "Bearer private-token");
-  assert.match(seen.url, /option\\/chain/);
+  assert.ok(seen.url.includes("/option/chain"));
   assert.equal(new URL(seen.url).searchParams.get("instrument_key"), "NSE_INDEX|Nifty 50");
 });
 
