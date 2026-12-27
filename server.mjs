@@ -10,7 +10,7 @@ import { buildDemoMarketInput } from "./lib/demo-market-data.mjs";
 import { toNiftyDecisionSnapshot } from "./lib/nifty-decision-adapter.mjs";
 import { evaluateNiftyDecision } from "./lib/decision-engine.mjs";
 import { createUpstoxMarketDataClient } from "./lib/upstox-market-data.mjs";
-import { buildUpstoxNiftySnapshot } from "./lib/upstox-snapshot-service.mjs";
+import { buildUpstoxNiftySnapshot, buildUpstoxNiftyPaperSnapshot } from "./lib/upstox-snapshot-service.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -128,6 +128,20 @@ const validNumericInput = value =>
   (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) &&
   Number.isFinite(Number(value));
 const route = async (req, res, pathname) => {
+  if (req.method === "POST" && pathname === "/api/upstox/nifty-paper-snapshot") {
+    const body = await readBody(req);
+    if (body.expiry !== undefined && !validIsoDay(body.expiry)) {
+      return json(res, 400, { accepted: false, reason: "UPSTOX_EXPIRY_INVALID", strategyEligible: false, orderRouting: "DISABLED" });
+    }
+    const result = await buildUpstoxNiftyPaperSnapshot({
+      client: getUpstoxClient(), expiry: body.expiry, nowMs: Date.now()
+    });
+    return json(res, result.accepted ? 200 : 502, {
+      ...result, sourceVerified: result.snapshot?.sourceVerified === true,
+      strategyEligible: false, strategyAuthorization: false,
+      liveOrders: "DISABLED", orderRouting: "DISABLED"
+    });
+  }
   if (req.method === "POST" && pathname === "/api/upstox/nifty-snapshot") {
     const body = await readBody(req);
     const side = body.side === "PE" ? "PE" : body.side === "CE" ? "CE" : null;
