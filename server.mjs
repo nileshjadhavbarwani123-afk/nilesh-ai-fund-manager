@@ -175,7 +175,7 @@ const route = async (req, res, pathname) => {
     const rows = data.filter(row => row && row.exchange === "NSE" && row.segment === "NSE_FO" &&
       row.underlying_symbol === "NIFTY" && ["CE", "PE"].includes(row.instrument_type) &&
       typeof row.instrument_key === "string" && validUpstoxInstrumentKey(row.instrument_key) &&
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(row.expiry || "") && Number(row.strike_price) > 0 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(row.expiry || "") && Number(row.strike_price) > 0 &&
       Number.isInteger(Number(row.lot_size)) && Number(row.lot_size) > 0);
     const expiries = [...new Set(rows.map(row => row.expiry))].sort();
     return json(res, 200, {
