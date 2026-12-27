@@ -13,10 +13,10 @@ test("builds a verified read-only NIFTY snapshot from mocked Upstox quotes and c
   const client = {
     async getOptionContracts() {
       return [
-        { exchange: "NSE", segment: "NSE_FO", underlying_symbol: "NIFTY", instrument_type: "CE",
+        { exchange: "NSE", segment: "NSE_FO", name: "NIFTY", instrument_type: "CE",
           instrument_key: "NSE_FO|12345", expiry, strike_price: 26000, lot_size: 65, tick_size: 0.05,
           trading_symbol: "NIFTY 26000 CE 31 DEC 26" },
-        { exchange: "NSE", segment: "NSE_FO", underlying_symbol: "NIFTY", instrument_type: "PE",
+        { exchange: "NSE", segment: "NSE_FO", name: "NIFTY", instrument_type: "PE",
           instrument_key: "NSE_FO|12346", expiry, strike_price: 26000, lot_size: 65, tick_size: 0.05,
           trading_symbol: "NIFTY 26000 PE 31 DEC 26" }
       ];
@@ -72,8 +72,8 @@ test("builds the six-contract Upstox paper snapshot required by the dashboard en
   for (const strike of strikes) {
     const callKey = `NSE_FO|${id++}`, putKey = `NSE_FO|${id++}`;
     contracts.push(
-      { exchange:"NSE",segment:"NSE_FO",underlying_symbol:"NIFTY",instrument_type:"CE",instrument_key:callKey,expiry,strike_price:strike,lot_size:65,tick_size:0.05,trading_symbol:`NIFTY ${strike} CE 31 DEC 26` },
-      { exchange:"NSE",segment:"NSE_FO",underlying_symbol:"NIFTY",instrument_type:"PE",instrument_key:putKey,expiry,strike_price:strike,lot_size:65,tick_size:0.05,trading_symbol:`NIFTY ${strike} PE 31 DEC 26` }
+      { exchange:"NSE",segment:"NSE_FO",name:"NIFTY",instrument_type:"CE",instrument_key:callKey,expiry,strike_price:strike,lot_size:65,tick_size:0.05,trading_symbol:`NIFTY ${strike} CE 31 DEC 26` },
+      { exchange:"NSE",segment:"NSE_FO",name:"NIFTY",instrument_type:"PE",instrument_key:putKey,expiry,strike_price:strike,lot_size:65,tick_size:0.05,trading_symbol:`NIFTY ${strike} PE 31 DEC 26` }
     );
     const quote = key => ({
       instrument_token:key,timestamp:new Date(nowMs-500).toISOString(),last_price:120,
