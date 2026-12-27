@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildUpstoxNiftySnapshot } from "../lib/upstox-snapshot-service.mjs";
+import { buildUpstoxNiftySnapshot, buildUpstoxNiftyPaperSnapshot } from "../lib/upstox-snapshot-service.mjs";
 
 test("builds a verified read-only NIFTY snapshot from mocked Upstox quotes and candles", async () => {
   const nowMs = Date.parse("2026-12-27T10:00:00+05:30");
