@@ -54,7 +54,7 @@ const getGrowwToken = async () => {
 const entitled = () => process.env.GROWW_LIVE_DATA_ENTITLED === "true";
 const upstoxToken = () => process.env.UPSTOX_ANALYTICS_TOKEN || "";
 const getUpstoxClient = () => createUpstoxMarketDataClient({ token: upstoxToken() });
-const validUpstoxInstrumentKey = value => typeof value === "string" && /^(NSE_INDEX\\|Nifty 50|NSE_FO\\|[0-9]+)$/.test(value);
+const validUpstoxInstrumentKey = value => typeof value === "string" && /^(NSE_INDEX\|Nifty 50|NSE_FO\|[0-9]+)$/.test(value);
 const strategyAuthorization = false;
 // No server-side paper journal exists until authenticated per-user storage is implemented.
 const json = (res, status, data) => {
@@ -606,7 +606,7 @@ const server = http.createServer(async (req, res) => {
     res.end(body);
   } catch (error) {
     const status = Number.isInteger(error.status) ? error.status : 502;
-    const safeReason = ["GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED", "GROWW_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
+    const safeReason = ["GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED", "GROWW_PROVIDER_ERROR", "UPSTOX_TOKEN_NOT_CONFIGURED", "UPSTOX_AUTH_OR_PERMISSION_FAILED", "UPSTOX_NETWORK_ERROR", "UPSTOX_PROVIDER_ERROR", "UPSTOX_INVALID_RESPONSE", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
     if (!res.headersSent) json(res, status, { error: safeReason, accepted: false, orderRouting: "DISABLED" });
     else res.destroy();
   }
