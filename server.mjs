@@ -9,7 +9,7 @@ import { buildNiftySnapshot } from "./lib/market-snapshot.mjs";
 import { buildDemoMarketInput } from "./lib/demo-market-data.mjs";
 import { toNiftyDecisionSnapshot } from "./lib/nifty-decision-adapter.mjs";
 import { evaluateNiftyDecision } from "./lib/decision-engine.mjs";
-import { createUpstoxMarketDataClient } from "./lib/upstox-market-data.mjs";
+import { createUpstoxMarketDataClient, normalizeUpstoxQuote } from "./lib/upstox-market-data.mjs";
 import { buildUpstoxNiftySnapshot, buildUpstoxNiftyPaperSnapshot } from "./lib/upstox-snapshot-service.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -221,9 +221,18 @@ const route = async (req, res, pathname) => {
       return json(res, 400, { accepted: false, reason: "UPSTOX_INSTRUMENT_KEYS_INVALID", orderRouting: "DISABLED" });
     }
     const data = await getUpstoxClient().getFullQuotes({ instrumentKeys: body.instrumentKeys });
-    return json(res, 200, {
-      accepted: Boolean(data && typeof data === "object"),
-      provider: "upstox", quotes: data,
+    const quotes = body.instrumentKeys.map(instrumentKey => {
+      const raw = data?.[instrumentKey];
+      const normalized = normalizeUpstoxQuote(raw);
+      return normalized ? { instrumentKey, ...normalized } : null;
+    });
+    const complete = quotes.every(Boolean);
+    return json(res, complete ? 200 : 422, {
+      accepted: complete,
+      provider: "upstox",
+      quotes: complete ? quotes : [],
+      missingOrStaleCount: quotes.filter(row => !row).length,
+      reason: complete ? null : "UPSTOX_QUOTES_MISSING_DEPTH_OR_EXCHANGE_TIMESTAMP",
       dataType: "READ_ONLY_FULL_MARKET_QUOTES",
       strategyEligible: false, orderRouting: "DISABLED"
     });
