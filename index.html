@@ -2174,8 +2174,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    state.textContent=d.status==='CONFIGURED_READ_ONLY'?'READ-ONLY CONFIGURED':'WAIT · DATA NOT ENABLED';
    const authLabel=d.authCheck==='TOKEN_READY'?'API KEY APPROVAL OK':d.authCheck==='TOKEN_PRESENT_UNVERIFIED'?'TOKEN PRESENT · PROVIDER CHECK PENDING':d.authCheck==='AUTH_FAILED'?'AUTH FAILED · '+(d.authError||'CHECK APPROVAL'):'MISSING';
    state.textContent=d.status==='CONFIGURED_READ_ONLY'?'READ-ONLY CONFIGURED':d.authCheck==='AUTH_FAILED'?'WAIT · GROWW AUTH FAILED':'WAIT · DATA NOT ENABLED';
+   const tokenHint=d.authMode==='access_token'?' · Token renewal: MANUAL; replace GROWW_ACCESS_TOKEN in Render Environment when it expires.':d.authMode==='api_key_secret'?' · Token renewal: server requests a fresh access token using API key + secret; provider approval is still required.':'';
    msg.textContent='Backend connected. Server credentials: '+(d.configured?'DETECTED':'MISSING')+' · Auth: '+authLabel+' · Auth mode: '+(d.authMode||'unknown')+
-    ' · Live-data entitlement: '+(d.liveDataEntitled?'YES':'NO')+
+    tokenHint+' · Live-data entitlement: '+(d.liveDataEntitled?'YES':'NO')+
     ' · Strategy: DISABLED · Broker orders: DISABLED.';
    return d;
   }catch(e){state.textContent='BACKEND ERROR';msg.textContent='Backend status failed: '+e.message;throw e;}
