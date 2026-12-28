@@ -4,14 +4,14 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("Round 218 release metadata is consistent across package, server, and PWA", async () => {
+test("Round 219 release metadata is consistent across package, server, and PWA", async () => {
   const [pkg, server, manifest, readme] = await Promise.all([
     read("../package.json"), read("../server.mjs"), read("../manifest.webmanifest"), read("../README.md")
   ]);
-  assert.equal(JSON.parse(pkg).name, "nilesh-ai-fund-manager-round218");
-  assert.match(server, /release: "Round 218"/);
-  assert.match(server, /NILESH AI Fund Manager Round 218 read-only backend/);
-  assert.match(manifest, /Round 218 NIFTY paper dashboard/);
+  assert.equal(JSON.parse(pkg).name, "nilesh-ai-fund-manager-round219");
+  assert.match(server, /release: "Round 219"/);
+  assert.match(server, /NILESH AI Fund Manager Round 219 read-only backend/);
+  assert.match(manifest, /Round 219 NIFTY paper dashboard/);
   assert.match(readme, /## Round 217 release notes/);
   assert.doesNotMatch(server, /release: "Round 204"/);
 });
