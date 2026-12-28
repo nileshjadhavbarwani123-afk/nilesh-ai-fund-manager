@@ -21,3 +21,8 @@ test("server serves service worker with revalidation instead of long cache lifet
   const server = await read("server.mjs");
   assert.match(server, /path\.basename\(resolved\) === "index\.html" \|\| path\.basename\(resolved\) === "sw\.js"/);
 });
+test("dashboard explains manual versus API-key-based Groww token renewal", async () => {
+  const html = await read("index.html");
+  assert.match(html, /Token renewal: MANUAL; replace GROWW_ACCESS_TOKEN in Render Environment/);
+  assert.match(html, /server requests a fresh access token using API key \+ secret/);
+});
