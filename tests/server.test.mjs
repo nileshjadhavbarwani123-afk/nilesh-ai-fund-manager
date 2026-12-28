@@ -189,7 +189,7 @@ test("dashboard exposes the paper controls and explicit safety locks", async () 
   for (const id of [
     "simpleDecision", "simpleTarget", "simpleStopLoss", "simplePnl",
     "autoEnable", "autoPause", "autoLastDecision", "autoPosition",
-    "growwStatusBtn", "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
+    "growwUnderlyingBtn", "growwQuoteBtn", "growwExpiryBtn", "growwChainBtn",
     "r155RunTests", "journal", "export", "exportEvents"
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing dashboard control: " + id);
@@ -197,6 +197,8 @@ test("dashboard exposes the paper controls and explicit safety locks", async () 
   assert.match(html, /Live orders remain disabled/i);
   assert.match(html, /LIVE ORDERS DISABLED|LIVE ORDERS OFF|NO LIVE ORDERS/i);
   assert.match(html, /trustedFeed\s*=\s*false/);
+  assert.match(html, /Credentials are configured only in Render Environment/);
+  assert.doesNotMatch(html, /id="growwStatusBtn"/);
 });
 
 test("dashboard does not embed broker credentials or enable live order routes", async () => {
