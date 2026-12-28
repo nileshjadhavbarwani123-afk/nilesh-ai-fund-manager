@@ -26,3 +26,9 @@ test("dashboard explains manual versus API-key-based Groww token renewal", async
   assert.match(html, /Token renewal: MANUAL; replace GROWW_ACCESS_TOKEN in Render Environment/);
   assert.match(html, /server requests a fresh access token using API key \+ secret/);
 });
+test("dashboard does not expose inactive login or token-refresh controls", async () => {
+  const html = await read("index.html");
+  assert.doesNotMatch(html, /id="appLoginBtn"|id="appLogoutBtn"|id="growwRefreshBtn"|id="growwStatusBtn"/);
+  assert.match(html, /Credentials are configured only in Render Environment/);
+  assert.match(html, /API approval and Live Data entitlement are checked separately/);
+});
