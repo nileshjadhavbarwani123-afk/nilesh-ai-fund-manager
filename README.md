@@ -86,3 +86,13 @@ The **Check AI Snapshot Readiness** control reports required fields and provider
 
 
 Round 204 additionally displays a fresh BUY CE / BUY PE / WAIT analysis signal while the paper-entry toggle is paused. Paused mode never prepares a proposal or opens a paper position. New entries still require the paper engine to be enabled and a separate approval click.
+
+
+## Round 218 offline availability hardening
+
+- The hosted dashboard registers `/sw.js` on HTTPS origins.
+- The service worker caches only the app shell (dashboard HTML, manifest and app icon) so the interface can reopen when the network is temporarily unavailable or the Free web service is waking.
+- API routes are explicitly excluded from caching. A cached shell does **not** mean live quotes, authentication, or broker APIs are available offline.
+- The service worker script is served with `no-cache` so fixes can be checked on the next visit.
+- The paper journal remains browser-local and should be exported regularly. Do not treat browser storage as a permanent backup.
+- Live broker orders and strategy authorization remain disabled.
