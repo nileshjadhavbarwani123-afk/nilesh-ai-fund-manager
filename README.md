@@ -1,5 +1,12 @@
 # NILESH AI Fund Manager
 
+## Round 219 dashboard metadata correction
+
+- Aligns the hosted dashboard's visible release label and feed-status explanation with the current Groww/Upstox read-only integration.
+- Clarifies that the hosted URL is required for backend access; a standalone local HTML copy cannot reach the hosted backend.
+- Paper journal remains browser-local, provider data must pass freshness/verification checks, and live broker order routing remains disabled.
+
+
 Mobile-first NIFTY options paper-trading dashboard.
 
 ## Round 217 release notes
