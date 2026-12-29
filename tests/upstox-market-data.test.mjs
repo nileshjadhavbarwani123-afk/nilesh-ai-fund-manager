@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createUpstoxMarketDataClient, normalizeUpstoxTimestamp,
+  createUpstoxMarketDataClient, findUpstoxQuote, normalizeUpstoxTimestamp,
   normalizeUpstoxQuote, unwrapUpstoxPayload
 } from "../lib/upstox-market-data.mjs";
 
@@ -11,6 +11,20 @@ test("normalizes only explicit millisecond or ISO provider timestamps", () => {
   assert.equal(normalizeUpstoxTimestamp("1760000000000"), 1760000000000);
   assert.equal(normalizeUpstoxTimestamp(1760000000), null);
   assert.equal(normalizeUpstoxTimestamp("not-a-time"), null);
+});
+
+test("finds full quotes by instrument_token when Upstox response uses exchange:symbol keys", () => {
+  const key = "NSE_FO|NIFTY27JAN25250CE";
+  const row = {
+    instrument_token: key,
+    last_price: 120,
+    timestamp: "1760000000000",
+    depth: { buy: [{ price: 119.9 }], sell: [{ price: 120.1 }] }
+  };
+  const payload = { "NSE_FO:NIFTY27JAN25250CE": row };
+  assert.equal(findUpstoxQuote(payload, key), row);
+  assert.equal(findUpstoxQuote({ [key]: row }, key), row);
+  assert.equal(findUpstoxQuote({}, key), null);
 });
 
 test("normalizes a full quote only when price, depth and provider time are valid", () => {
