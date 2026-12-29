@@ -9,7 +9,7 @@ import { buildNiftySnapshot } from "./lib/market-snapshot.mjs";
 import { buildDemoMarketInput } from "./lib/demo-market-data.mjs";
 import { toNiftyDecisionSnapshot } from "./lib/nifty-decision-adapter.mjs";
 import { evaluateNiftyDecision } from "./lib/decision-engine.mjs";
-import { createUpstoxMarketDataClient, normalizeUpstoxQuote } from "./lib/upstox-market-data.mjs";
+import { createUpstoxMarketDataClient, findUpstoxQuote, normalizeUpstoxQuote } from "./lib/upstox-market-data.mjs";
 import { buildUpstoxNiftySnapshot, buildUpstoxNiftyPaperSnapshot } from "./lib/upstox-snapshot-service.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -222,7 +222,7 @@ const route = async (req, res, pathname) => {
     }
     const data = await getUpstoxClient().getFullQuotes({ instrumentKeys: body.instrumentKeys });
     const quotes = body.instrumentKeys.map(instrumentKey => {
-      const raw = data?.[instrumentKey];
+      const raw = findUpstoxQuote(data, instrumentKey);
       const normalized = normalizeUpstoxQuote(raw);
       return normalized ? { instrumentKey, ...normalized } : null;
     });
