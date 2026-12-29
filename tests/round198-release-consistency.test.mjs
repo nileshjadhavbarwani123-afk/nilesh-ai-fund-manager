@@ -4,24 +4,24 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("Round 219 release metadata agrees across dashboard, health API, package and PWA", async () => {
+test("Round 220 release metadata agrees across dashboard, health API, package and PWA", async () => {
   const [html, server, manifest, pkg, workflow] = await Promise.all([
     read("index.html"), read("server.mjs"), read("manifest.webmanifest"),
     read("package.json"), read(".github/workflows/round191-dashboard.yml")
   ]);
-  assert.match(html, /name="nilesh-release" content="Round 219"/);
-  assert.match(html, /<title>NILESH AI Fund Manager – Round 219<\/title>/);
-  assert.match(html, /data-release="Round 219"/);
+  assert.match(html, /name="nilesh-release" content="Round 220"/);
+  assert.match(html, /<title>NILESH AI Fund Manager – Round 220<\/title>/);
+  assert.match(html, /data-release="Round 220"/);
   assert.match(html, /<svg class="brand-mark"[\s\S]*?<\/svg>/);
   assert.doesNotMatch(html, /ROUND 19[0-7] · MOBILE PAPER BUILD|COMBINED SECURE BUILD · ROUND 19[0-7]/);
-  assert.match(server, /release: "Round 219"/);
-  assert.match(manifest, /Round 219 NIFTY paper dashboard/);
+  assert.match(server, /release: "Round 220"/);
+  assert.match(manifest, /Round 220 NIFTY paper dashboard/);
   assert.match(manifest, /"lang": "en-IN"/);
-  assert.match(pkg, /nilesh-ai-fund-manager-round219/);
+  assert.match(pkg, /nilesh-ai-fund-manager-round220/);
   assert.match(workflow, /NILESH_AI_Fund_Manager_Round_204\.zip/);
 });
 
-test("Round 219 release clearly keeps live broker routing disabled", async () => {
+test("Round 220 release clearly keeps live broker routing disabled", async () => {
   const [html, server, readme] = await Promise.all([
     read("index.html"), read("server.mjs"), read("README.md")
   ]);
