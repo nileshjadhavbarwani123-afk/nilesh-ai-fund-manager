@@ -1,4 +1,4 @@
-const CACHE_NAME = "nilesh-ai-fund-manager-shell-r219";
+const CACHE_NAME = "nilesh-ai-fund-manager-shell-r221";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.svg"];
 
 self.addEventListener("install", event => {
