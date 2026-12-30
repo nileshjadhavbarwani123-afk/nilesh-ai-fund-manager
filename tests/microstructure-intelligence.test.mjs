@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeMicroCandles, analyzeOrderBook } from "../lib/microstructure-intelligence.mjs";
+import { analyzeMicroCandles, analyzeOrderBook, analyzeLiquiditySnapshots } from "../lib/microstructure-intelligence.mjs";
 
 test("micro candle features describe body, wick, close location and relative volume", () => {
   const candles = Array.from({ length: 21 }, (_, i) => ({
@@ -45,4 +45,39 @@ test("order book refuses missing, invalid, crossed and incorrectly ordered depth
     buy: [{ price: 100, quantity: 10 }, { price: 100.1, quantity: 10 }],
     sell: [{ price: 100.2, quantity: 10 }, { price: 100.3, quantity: 10 }]
   }).reason, "ORDER_BOOK_LEVEL_ORDER_INVALID");
+});
+
+
+test("liquidity tracking compares sequential depth and reports persistence without claiming absorption", () => {
+  const snapshots = [0, 15_000, 30_000].map((timestamp, i) => ({
+    timestamp: 1_700_000_000_000 + timestamp,
+    books: [{
+      symbol: "NIFTY-25000-CE", available: true, bestBid: 100,
+      bestAsk: 100.1, bidQuantity: 100 + i * 30, askQuantity: 200
+    }]
+  }));
+  const result = analyzeLiquiditySnapshots(snapshots, {
+    nowMs: 1_700_000_030_000, maxAgeMs: 45_000
+  });
+  assert.equal(result.available, true);
+  assert.equal(result.evidence, "DEPTH_CHANGE_ONLY");
+  assert.equal(result.changes[0].direction, "BID_LIQUIDITY_ADDED");
+  assert.equal(result.changes[0].persistenceSnapshots, 2);
+  assert.match(result.interpretation, /no absorption claim/i);
+});
+
+test("liquidity tracking fails closed for stale, unordered, invalid and missing history", () => {
+  const base = { books: [{ symbol: "NIFTY-CE", available: true, bestBid: 100,
+    bestAsk: 100.1, bidQuantity: 100, askQuantity: 100 }] };
+  assert.equal(analyzeLiquiditySnapshots([]).reason, "LIQUIDITY_HISTORY_INSUFFICIENT_OR_OPTIONS_INVALID");
+  assert.equal(analyzeLiquiditySnapshots([
+    { ...base, timestamp: 1000 }, { ...base, timestamp: 2000 }
+  ], { nowMs: 100_000 }).reason, "LIQUIDITY_SNAPSHOT_STALE");
+  assert.equal(analyzeLiquiditySnapshots([
+    { ...base, timestamp: 2000 }, { ...base, timestamp: 1000 }
+  ], { nowMs: 2000 }).reason, "LIQUIDITY_TIMESTAMP_ORDER_INVALID");
+  assert.equal(analyzeLiquiditySnapshots([
+    { ...base, timestamp: 1000 }, { ...base, timestamp: 2000,
+      books: [{ ...base.books[0], bidQuantity: 0 }] }
+  ], { nowMs: 2000 }).reason, "LIQUIDITY_BOOK_DATA_INVALID");
 });
