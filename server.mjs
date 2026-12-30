@@ -614,6 +614,16 @@ const route = async (req, res, pathname) => {
 };
 
 const server = http.createServer(async (req, res) => {
+  const requestStartedAt = Date.now();
+  res.on("finish", () => {
+    const requestPath = new URL(req.url || "/", "http://localhost").pathname;
+    if (requestPath.startsWith("/api/")) {
+      console.info("API request", {
+        method: req.method, path: requestPath, status: res.statusCode,
+        durationMs: Date.now() - requestStartedAt
+      });
+    }
+  });
   const origin = req.headers.origin;
   if (!allowedOrigin(origin, req)) {
     // Safe diagnostics only: never log cookies, credentials, request bodies or tokens.
@@ -648,7 +658,17 @@ const server = http.createServer(async (req, res) => {
     res.end(body);
   } catch (error) {
     const status = Number.isInteger(error.status) ? error.status : 502;
-    const safeReason = ["GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED", "GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED", "GROWW_PROVIDER_ERROR", "UPSTOX_TOKEN_NOT_CONFIGURED", "UPSTOX_AUTH_OR_PERMISSION_FAILED", "UPSTOX_NETWORK_ERROR", "UPSTOX_PROVIDER_ERROR", "UPSTOX_INVALID_RESPONSE", "BODY_TOO_LARGE", "INVALID_JSON"].includes(error.message) ? error.message : "GROWW_REQUEST_FAILED";
+    const safeReasons = new Set([
+      "GROWW_AUTH_NOT_CONFIGURED", "GROWW_AUTHENTICATION_FAILED", "LIVE_DATA_SUBSCRIPTION_REQUIRED",
+      "GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED", "GROWW_PROVIDER_ERROR",
+      "UPSTOX_TOKEN_NOT_CONFIGURED", "UPSTOX_AUTH_OR_PERMISSION_FAILED", "UPSTOX_NETWORK_ERROR",
+      "UPSTOX_PROVIDER_ERROR", "UPSTOX_INVALID_RESPONSE", "UPSTOX_DATA_MISSING",
+      "UPSTOX_PROVIDER_REJECTED", "UPSTOX_CANDLE_HISTORY_INSUFFICIENT_OR_INVALID",
+      "UPSTOX_CANDLE_HISTORY_STALE", "UPSTOX_PAPER_SNAPSHOT_PROVIDER_ERROR",
+      "UPSTOX_SNAPSHOT_PROVIDER_ERROR", "BODY_TOO_LARGE", "INVALID_JSON"
+    ]);
+    const safeReason = safeReasons.has(error.message) ? error.message : "GROWW_REQUEST_FAILED";
+    console.error("API request failed", { method: req.method, path: new URL(req.url || "/", "http://localhost").pathname, status, reason: safeReason });
     if (!res.headersSent) json(res, status, { error: safeReason, accepted: false, orderRouting: "DISABLED" });
     else res.destroy();
   }
