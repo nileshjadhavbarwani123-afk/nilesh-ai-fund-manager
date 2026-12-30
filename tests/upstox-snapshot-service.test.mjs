@@ -44,6 +44,32 @@ test("builds a verified read-only NIFTY snapshot from mocked Upstox quotes and c
   assert.equal(result.orderRouting, "DISABLED");
 });
 
+test("resolves Upstox quote rows by instrument_key identity as well as instrument_token", async () => {
+  const nowMs = Date.parse("2026-12-27T10:00:00+05:30");
+  const expiry = "2026-12-31";
+  const candles = Array.from({ length: 24 }, (_, i) => {
+    const close = 26000 + i * 2;
+    return [new Date(nowMs - (24 - i) * 5 * 60_000).toISOString(), close - 1, close + 2, close - 2, close, 1000, 0];
+  });
+  const contracts = [
+    { exchange:"NSE",segment:"NSE_FO",name:"NIFTY",instrument_type:"CE",instrument_key:"NSE_FO|12345",expiry,strike_price:26000,lot_size:65,tick_size:0.05 },
+    { exchange:"NSE",segment:"NSE_FO",name:"NIFTY",instrument_type:"PE",instrument_key:"NSE_FO|12346",expiry,strike_price:26000,lot_size:65,tick_size:0.05 }
+  ];
+  const stamp = new Date(nowMs - 500).toISOString();
+  const quotes = {
+    index: { instrument_key:"NSE_INDEX|Nifty 50",timestamp:stamp,last_price:26010 },
+    option: { instrument_key:"NSE_FO|12345",timestamp:stamp,last_price:120,depth:{buy:[{price:119.9}],sell:[{price:120.1}]},volume:5000,oi:100000 }
+  };
+  const client = {
+    async getOptionContracts(){return contracts;},
+    async getOptionChain(){return [{expiry,underlying_spot_price:26010,strike_price:26000,call_options:{instrument_key:"NSE_FO|12345"},put_options:{instrument_key:"NSE_FO|12346"}}];},
+    async getFullQuotes(){return quotes;},
+    async getIntradayCandles(){return {candles};}
+  };
+  const result = await buildUpstoxNiftySnapshot({client,side:"CE",expiry,nowMs});
+  assert.equal(result.accepted,true,result.reason);
+});
+
 test("rejects an Upstox snapshot when a fresh timestamped option quote is missing", async () => {
   const nowMs = Date.parse("2026-12-27T10:00:00+05:30");
   const client = {
