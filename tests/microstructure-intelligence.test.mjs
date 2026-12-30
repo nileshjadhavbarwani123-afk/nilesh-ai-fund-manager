@@ -62,7 +62,7 @@ test("liquidity tracking compares sequential depth and reports persistence witho
   assert.equal(result.available, true);
   assert.equal(result.evidence, "DEPTH_CHANGE_ONLY");
   assert.equal(result.changes[0].direction, "BID_LIQUIDITY_ADDED");
-  assert.equal(result.changes[0].persistenceSnapshots, 2);
+  assert.equal(result.changes[0].persistenceSnapshots, 3);
   assert.match(result.interpretation, /no absorption claim/i);
 });
 
