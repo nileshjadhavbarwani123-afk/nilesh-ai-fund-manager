@@ -144,6 +144,15 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="qt-box"><span class="qt-label">OPEN PAPER TRADE STOP-LOSS</span><div class="qt-value" id="qtOpenStop">—</div></div>
   <div class="qt-box"><span class="qt-label">CURRENT PAPER TRADE P&L</span><div class="qt-value" id="qtOpenPnl">—</div></div>
  </div>
+ <div class="qt-grid" id="liveQuoteGrid" aria-live="polite">
+  <div class="qt-box"><span class="qt-label">NIFTY LIVE SPOT</span><div class="qt-value" id="liveNiftySpot">WAIT</div></div>
+  <div class="qt-box"><span class="qt-label">ATM CE PREMIUM</span><div class="qt-value" id="liveAtmCe">WAIT</div></div>
+  <div class="qt-box"><span class="qt-label">ATM PE PREMIUM</span><div class="qt-value" id="liveAtmPe">WAIT</div></div>
+  <div class="qt-box"><span class="qt-label">EMA 9 / EMA 21</span><div class="qt-value" id="liveEma">WAIT</div></div>
+  <div class="qt-box"><span class="qt-label">VWAP</span><div class="qt-value" id="liveVwap">WAIT</div></div>
+  <div class="qt-box"><span class="qt-label">RSI / MOMENTUM</span><div class="qt-value" id="liveRsiMomentum">WAIT</div></div>
+  <div class="qt-box"><span class="qt-label">MARKET DATA STATUS</span><div class="qt-value" id="liveDataStatus">WAIT</div></div>
+ </div>
  <div class="qt-actions"><button class="primary" id="qtStart" type="button">START AI SCANNER</button><button id="qtPause" type="button">PAUSE AI</button><button id="qtMore" type="button">MORE DETAILS</button></div>
  <div class="qt-actions"><button id="qtDemoCheck" type="button">RUN DEMO DATA CHECK</button></div><p class="small" id="qtDemoStatus" role="status" aria-live="polite">Demo check: not run. Synthetic data will never create a trade signal.</p>
  <div id="qtApprovalCard" class="notice" style="display:none;margin-top:12px;border:1px solid #e5b85c;background:rgba(122,82,18,.16)">
@@ -2298,6 +2307,76 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  $('upstoxSnapshot')?.addEventListener('click',async()=>{const expiry=$('upstoxExpiry').value||undefined;out.textContent='Building verified Upstox NIFTY snapshot with 3 CE + 3 PE quotes and 5-minute candles…';try{const d=await api('/api/upstox/nifty-paper-snapshot',{expiry});if(d.accepted!==true||d.sourceVerified!==true||!d.snapshot)throw new Error(d.reason||'PAPER_SNAPSHOT_NOT_ACCEPTED');if(typeof window.ingestNileshSnapshot!=='function')throw new Error('PAPER_ENGINE_NOT_READY');const engine=window.ingestNileshSnapshot(d.snapshot);const signal=$('qtSignal')?.textContent||'WAIT';$('simpleDecision').textContent=signal;$('simpleDecisionReason').textContent='NIFTY · '+(engine?.reason||'Upstox verified snapshot processed by paper engine')+' · Paper-only; no broker orders.';show({provider:'upstox',snapshot:d,paperEngine:engine,decision:signal,approvalRequired:true,strategyAuthorization:false,orderRouting:'DISABLED'},'Upstox 3 CE + 3 PE snapshot accepted by paper engine. This creates no broker order.');state.textContent='UPSTOX · PAPER SNAPSHOT READY';}catch(e){state.textContent='WAIT';$('simpleDecision').textContent='WAIT';$('simpleDecisionReason').textContent='Upstox paper snapshot unavailable: '+e.message+'. No paper entry or broker order.';out.textContent='WAIT · Upstox paper snapshot unavailable: '+e.message+'. No trade or order.';}});
  $('upstoxQuotes')?.addEventListener('click',async()=>{if(selectedKeys.length!==6){out.textContent='WAIT · Load a valid option chain first.';return;}out.textContent='Fetching full market quotes for six contracts…';try{const d=await api('/api/upstox/quotes',{instrumentKeys:selectedKeys});show(d,'Full quotes received for 3 CE + 3 PE. To build the verified AI paper snapshot, use Build AI Snapshot; it also checks candle history and freshness. No broker order is sent.');}catch(e){out.textContent='WAIT · Full quotes unavailable: '+e.message;}});
  $('upstoxCheck')?.click();
+})();
+</script>
+
+<script id="upstox-live-dashboard-refresh">
+(()=>{'use strict';
+ const $=id=>document.getElementById(id);
+ const status=$('liveDataStatus');
+ if(!status)return;
+ const api=async(path,body)=>{
+  const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{Accept:'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'same-origin',redirect:'error'});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.reason||d.error||('HTTP_'+r.status));
+  return d;
+ };
+ const fmt=v=>Number.isFinite(Number(v))?'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+ const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+ const inSession=()=>{
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date());
+  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  const mins=Number(p.hour)*60+Number(p.minute);
+  return !['Sat','Sun'].includes(p.weekday)&&mins>=555&&mins<=930;
+ };
+ let expiry='',busy=false,lastAccepted=0;
+ async function loadExpiry(){
+  const d=await api('/api/upstox/option-contracts',{});
+  if(!d.accepted||!Array.isArray(d.expiries)||!d.expiries.length)throw new Error(d.reason||'UPSTOX_EXPIRY_UNAVAILABLE');
+  expiry=d.defaultExpiry||d.expiries[0];
+  const select=$('upstoxExpiry');
+  if(select){select.innerHTML='<option value="">Select expiry</option>'+d.expiries.map(v=>'<option value="'+v+'">'+v+'</option>').join('');select.value=expiry;}
+  set('upstoxState','LIVE DATA CHECKING');
+ }
+ async function refresh(){
+  if(busy)return;
+  if(!inSession()){set('liveDataStatus','MARKET CLOSED');return;}
+  busy=true;
+  try{
+   if(!expiry)await loadExpiry();
+   const d=await api('/api/upstox/nifty-paper-snapshot',{expiry});
+   if(d.accepted!==true||d.sourceVerified!==true||!d.snapshot)throw new Error(d.reason||'LIVE_SNAPSHOT_NOT_ACCEPTED');
+   const x=d.snapshot;
+   const options=Array.isArray(x.options)?x.options:[];
+   const ce=options.filter(o=>o.type==='CE').sort((a,b)=>Math.abs(a.strike-x.ltp)-Math.abs(b.strike-x.ltp))[0];
+   const pe=options.filter(o=>o.type==='PE').sort((a,b)=>Math.abs(a.strike-x.ltp)-Math.abs(b.strike-x.ltp))[0];
+   set('liveNiftySpot',fmt(x.ltp));
+   set('liveAtmCe',ce?fmt(ce.ltp):'—');
+   set('liveAtmPe',pe?fmt(pe.ltp):'—');
+   set('liveEma',Number(x.ema9).toFixed(2)+' / '+Number(x.ema21).toFixed(2));
+   set('liveVwap',Number(x.vwap).toFixed(2));
+   set('liveRsiMomentum',Number(x.rsi).toFixed(1)+' / '+Number(x.momentum).toFixed(2));
+   set('liveDataStatus','LIVE · '+new Date(x.tsInMillis).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}));
+   lastAccepted=Date.now();
+   if(typeof window.ingestNileshSnapshot==='function'){
+    const engine=window.ingestNileshSnapshot(x);
+    const signal=$('qtSignal')?.textContent||'WAIT';
+    set('simpleDecision',signal);
+    set('simpleDecisionReason','UPSTOX · '+(engine?.reason||'Fresh verified snapshot processed')+' · Paper mode; no broker orders.');
+   }
+   set('upstoxState','LIVE SNAPSHOT VERIFIED');
+  }catch(e){
+   set('liveDataStatus','WAIT · '+e.message);
+   set('liveNiftySpot','—');set('liveAtmCe','—');set('liveAtmPe','—');
+   set('liveEma','—');set('liveVwap','—');set('liveRsiMomentum','—');
+   set('simpleDecision','WAIT');
+   set('simpleDecisionReason','Upstox live snapshot unavailable or stale: '+e.message+'. No paper entry or broker order.');
+   set('upstoxState','WAIT · DATA NOT VERIFIED');
+  }finally{busy=false;}
+ }
+ loadExpiry().then(refresh).catch(e=>{set('liveDataStatus','WAIT · '+e.message);set('upstoxState','WAIT · CHECK TOKEN / ACCESS');});
+ setInterval(refresh,5000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 })();
 </script>
 </body></html>
