@@ -129,6 +129,9 @@ test("builds the six-contract Upstox paper snapshot required by the dashboard en
   assert.equal(result.snapshot.sourceVerified,true);
   assert.equal(result.strategyEligible,false);
   assert.equal(result.orderRouting,"DISABLED");
+  assert.equal(result.microstructure.underlyingCandles.available, true);
+  assert.equal(result.microstructure.optionOrderBooks.length, 6);
+  assert.equal(result.microstructure.optionOrderBooks.every(book => book.available === false), true);
 });
 
 test("reports a safe failing stage when Upstox quote retrieval is rejected", async () => {
