@@ -83,6 +83,19 @@ test("client rejects missing tokens, invalid expiry and provider auth failures w
   });
 });
 
+test("requests current-session five-minute candles from the Upstox V3 intraday endpoint", async () => {
+  let requestedUrl = "";
+  const client = createUpstoxMarketDataClient({
+    token: "private-token",
+    fetchImpl: async url => {
+      requestedUrl = String(url);
+      return { ok: true, status: 200, json: async () => ({ status: "success", data: { candles: [] } }) };
+    }
+  });
+  await client.getIntradayCandles({ instrumentKey: "NSE_INDEX|Nifty 50" });
+  assert.match(requestedUrl, /\/v3\/historical-candle\/intraday\/NSE_INDEX%7CNifty%2050\/minutes\/5$/);
+});
+
 test("payload unwrap rejects unsuccessful or malformed provider responses", () => {
   assert.deepEqual(unwrapUpstoxPayload({ status: "success", data: { ok: true } }), { ok: true });
   assert.throws(() => unwrapUpstoxPayload({ status: "error", data: {} }), /UPSTOX_PROVIDER_REJECTED/);
