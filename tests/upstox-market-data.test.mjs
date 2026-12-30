@@ -38,6 +38,19 @@ test("normalizes a full quote only when price, depth and provider time are valid
   assert.equal(quote.ask, 120.1);
   assert.equal(quote.providerEventTime, 1760000000000);
   assert.equal(normalizeUpstoxQuote({ last_price: 120, timestamp: 1760000000 }), null);
+  const alternate = normalizeUpstoxQuote({
+    last_price: 121, exchange_timestamp: "1760000000000",
+    depth: { buy: [{ price: 120.9 }], sell: [{ price: 121.1 }] }
+  });
+  assert.equal(alternate.providerEventTime, 1760000000000);
+  const index = normalizeUpstoxQuote({
+    last_price: 26000, last_trade_time: "1760000000000"
+  }, { requireDepth: false });
+  assert.equal(index.ltp, 26000);
+  assert.equal(index.bid, undefined);
+  assert.equal(normalizeUpstoxQuote({
+    last_price: 26000, last_trade_time: "1760000000000"
+  }), null);
 });
 
 test("client uses bearer token and returns option chain data", async () => {
