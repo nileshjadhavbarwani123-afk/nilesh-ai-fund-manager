@@ -64,6 +64,6 @@ test("Round 196 expiry discovery uses documented historical NIFTY expiries and r
 test("Round 197 exposes a safe subscription/permission error for Groww HTTP 403 without leaking provider details", () => {
   assert.match(server, /GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED/);
   assert.match(server, /error\.status = 403/);
-  assert.match(server, /safeReason = \[.*GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED/s);
+  assert.match(server, /safeReasons = new Set\(\[.*GROWW_SUBSCRIPTION_OR_PERMISSION_REQUIRED/s);\n  assert.match(server, /safeReasons\.has\(error\.message\)/);
   assert.doesNotMatch(server, /JSON\.stringify\(payload\)/);
 });
