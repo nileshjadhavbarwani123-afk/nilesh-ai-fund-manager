@@ -130,3 +130,30 @@ test("builds the six-contract Upstox paper snapshot required by the dashboard en
   assert.equal(result.strategyEligible,false);
   assert.equal(result.orderRouting,"DISABLED");
 });
+
+test("reports a safe failing stage when Upstox quote retrieval is rejected", async () => {
+  const nowMs = Date.parse("2026-12-27T10:00:00+05:30");
+  const expiry = "2026-12-31";
+  const contracts = [];
+  const chain = [];
+  for (const strike of [25950,26000,26050]) {
+    const ce = `NSE_FO|${strike}1`;
+    const pe = `NSE_FO|${strike}2`;
+    contracts.push(
+      { exchange:"NSE",segment:"NSE_FO",name:"NIFTY",instrument_type:"CE",instrument_key:ce,expiry,strike_price:strike,lot_size:65,tick_size:0.05 },
+      { exchange:"NSE",segment:"NSE_FO",name:"NIFTY",instrument_type:"PE",instrument_key:pe,expiry,strike_price:strike,lot_size:65,tick_size:0.05 }
+    );
+    chain.push({ expiry, underlying_spot_price:26010, strike_price:strike,
+      call_options:{instrument_key:ce}, put_options:{instrument_key:pe} });
+  }
+  const client = {
+    async getOptionContracts(){ return contracts; },
+    async getOptionChain(){ return chain; },
+    async getFullQuotes(){ throw new Error("UPSTOX_AUTH_OR_PERMISSION_FAILED"); }
+  };
+  const result = await buildUpstoxNiftyPaperSnapshot({client,expiry,nowMs});
+  assert.equal(result.accepted,false);
+  assert.equal(result.reason,"UPSTOX_AUTH_OR_PERMISSION_FAILED");
+  assert.equal(result.diagnostics.stage,"full_quotes");
+  assert.equal(result.orderRouting,"DISABLED");
+});
