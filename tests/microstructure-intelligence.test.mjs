@@ -37,8 +37,12 @@ test("order book imbalance reports bid-side dominance", () => {
   assert.ok(result.imbalance > 0.4);
 });
 
-test("order book refuses missing, invalid and crossed depth", () => {
+test("order book refuses missing, invalid, crossed and incorrectly ordered depth", () => {
   assert.equal(analyzeOrderBook(null).reason, "ORDER_BOOK_DEPTH_UNAVAILABLE");
   assert.equal(analyzeOrderBook({ buy: [{ price: 100, quantity: 1 }], sell: [{ price: 99, quantity: 1 }] }).reason,
     "ORDER_BOOK_CROSSED_OR_LOCKED");
+  assert.equal(analyzeOrderBook({
+    buy: [{ price: 100, quantity: 10 }, { price: 100.1, quantity: 10 }],
+    sell: [{ price: 100.2, quantity: 10 }, { price: 100.3, quantity: 10 }]
+  }).reason, "ORDER_BOOK_LEVEL_ORDER_INVALID");
 });
