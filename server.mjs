@@ -223,7 +223,7 @@ const route = async (req, res, pathname) => {
     const data = await getUpstoxClient().getFullQuotes({ instrumentKeys: body.instrumentKeys });
     const quotes = body.instrumentKeys.map(instrumentKey => {
       const raw = findUpstoxQuote(data, instrumentKey);
-      const normalized = normalizeUpstoxQuote(raw);
+      const normalized = normalizeUpstoxQuote(raw, { requireDepth: !instrumentKey.startsWith("NSE_INDEX|") });
       return normalized ? { instrumentKey, ...normalized } : null;
     });
     const complete = quotes.every(Boolean);
@@ -232,7 +232,7 @@ const route = async (req, res, pathname) => {
       provider: "upstox",
       quotes: complete ? quotes : [],
       missingOrStaleCount: quotes.filter(row => !row).length,
-      reason: complete ? null : "UPSTOX_QUOTES_MISSING_DEPTH_OR_EXCHANGE_TIMESTAMP",
+      reason: complete ? null : "UPSTOX_QUOTES_MISSING_REQUIRED_PRICE_DEPTH_OR_EXCHANGE_TIMESTAMP",
       dataType: "READ_ONLY_FULL_MARKET_QUOTES",
       strategyEligible: false, orderRouting: "DISABLED"
     });
