@@ -103,7 +103,7 @@ test("builds the six-contract Upstox paper snapshot required by the dashboard en
     );
     const quote = key => ({
       instrument_token:key,timestamp:new Date(nowMs-500).toISOString(),last_price:120,
-      depth:{buy:[{price:119.9}],sell:[{price:120.1}]},volume:5000,oi:100000
+      depth:{buy:[{price:119.9,quantity:300},{price:119.85,quantity:200}],sell:[{price:120.1,quantity:100},{price:120.15,quantity:100}]},volume:5000,oi:100000
     });
     quotes[`NSE_FO:${strike}CE`] = quote(callKey);
     quotes[`NSE_FO:${strike}PE`] = quote(putKey);
@@ -129,6 +129,11 @@ test("builds the six-contract Upstox paper snapshot required by the dashboard en
   assert.equal(result.snapshot.sourceVerified,true);
   assert.equal(result.strategyEligible,false);
   assert.equal(result.orderRouting,"DISABLED");
+  assert.equal(result.microstructure.underlyingCandles.available, true);
+  assert.equal(result.microstructure.optionOrderBooks.length, 6);
+  assert.equal(result.microstructure.optionOrderBooks.every(book => book.available === true), true);
+  assert.equal(result.microstructure.optionOrderBooks[0].pressure, "BUY_SIDE_DOMINANT");
+  assert.equal(result.microstructure.optionOrderBooks[0].levelsUsed, 2);
 });
 
 test("reports a safe failing stage when Upstox quote retrieval is rejected", async () => {
