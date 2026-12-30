@@ -2328,6 +2328,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  };
  const fmt=v=>Number.isFinite(Number(v))?'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ const renderMicrostructure=m=>{const status=$('microstructureStatus'),details=$('microstructureDetails');if(!status||!details)return;if(!m){status.textContent='WAIT · MICROSTRUCTURE DATA UNAVAILABLE';details.textContent='No verified candle/depth evidence returned. Missing depth is not inferred.';return;}const books=Array.isArray(m.optionOrderBooks)?m.optionOrderBooks:[];const valid=books.filter(x=>x.available===true).length;status.textContent='READ ONLY · CANDLE '+(m.underlyingCandles?.available===true?'AVAILABLE':'UNAVAILABLE')+' · '+valid+' / '+books.length+' VALID ORDER BOOKS';details.textContent=JSON.stringify(m,null,2);};
  const inSession=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date());
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value])), mins=Number(p.hour)*60+Number(p.minute);
@@ -2371,6 +2372,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const snapshot=await api('/api/upstox/nifty-paper-snapshot',{expiry});
     if(snapshot.accepted!==true||snapshot.sourceVerified!==true||!snapshot.snapshot)throw new Error(snapshot.reason||'UPSTOX_CANDLE_SNAPSHOT_NOT_ACCEPTED');
     const x=snapshot.snapshot;
+    renderMicrostructure(snapshot.microstructure);
     set('liveEma',Number(x.ema9).toFixed(2)+' / '+Number(x.ema21).toFixed(2));
     set('liveVwap',Number(x.vwap).toFixed(2));set('liveRsiMomentum',Number(x.rsi).toFixed(1)+' / '+Number(x.momentum).toFixed(2));
     if(typeof window.ingestNileshSnapshot==='function'){
@@ -2381,6 +2383,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     set('liveDataStatus','LIVE · QUOTES + 5M CANDLES · '+new Date(x.tsInMillis).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}));
     set('upstoxState','LIVE SNAPSHOT VERIFIED');
    }catch(candleError){
+    renderMicrostructure(null);
     set('liveEma','WAIT · CANDLE DATA');set('liveVwap','WAIT · CANDLE DATA');set('liveRsiMomentum','WAIT · CANDLE DATA');
     set('simpleDecision','WAIT');
     set('simpleDecisionReason','Live Upstox quotes are available, but AI indicators need fresh 5-minute candles: '+candleError.message+'. No paper entry or broker order.');
