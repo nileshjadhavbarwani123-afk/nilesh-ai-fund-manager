@@ -83,19 +83,32 @@ test("client rejects missing tokens, invalid expiry and provider auth failures w
   });
 });
 
-test("requests current-session five-minute candles from the Upstox V3 intraday endpoint", async () => {
-  let requestedUrl = "";
+test("combines historical and current-session five-minute candles without duplicate timestamps", async () => {
+  const requestedUrls = [];
   const client = createUpstoxMarketDataClient({
     token: "private-token",
     fetchImpl: async url => {
-      requestedUrl = String(url);
-      return { ok: true, status: 200, json: async () => ({ status: "success", data: { candles: [] } }) };
+      const value = String(url);
+      requestedUrls.push(value);
+      const historical = value.includes("/minutes/5/2026-12-31/2026-12-24");
+      const candles = historical
+        ? [["2026-12-30T09:15:00+05:30",1,2,1,2,100,0],["2026-12-31T09:15:00+05:30",2,3,2,3,100,0]]
+        : [["2026-12-31T09:15:00+05:30",2,4,2,4,150,0],["2026-12-31T09:20:00+05:30",4,5,4,5,150,0]];
+      return { ok: true, status: 200, json: async () => ({ status: "success", data: { candles } }) };
     }
   });
-  await client.getIntradayCandles({ instrumentKey: "NSE_INDEX|Nifty 50" });
-  assert.match(requestedUrl, /\/v3\/historical-candle\/intraday\/NSE_INDEX%7CNifty%2050\/minutes\/5$/);
+  const result = await client.getIntradayCandles({
+    instrumentKey: "NSE_INDEX|Nifty 50",
+    toDate: "2026-12-31",
+    fromDate: "2026-12-24"
+  });
+  assert.equal(requestedUrls.length, 2);
+  assert.ok(requestedUrls.some(url => url.includes("/v3/historical-candle/NSE_INDEX%7CNifty%2050/minutes/5/2026-12-31/2026-12-24")));
+  assert.ok(requestedUrls.some(url => url.includes("/v3/historical-candle/intraday/NSE_INDEX%7CNifty%2050/minutes/5")));
+  assert.equal(result.candles.length, 3);
+  assert.equal(result.candles[1][4], 4, "current-session candle replaces historical overlap");
+  assert.equal(result.candles[2][4], 5);
 });
-
 test("payload unwrap rejects unsuccessful or malformed provider responses", () => {
   assert.deepEqual(unwrapUpstoxPayload({ status: "success", data: { ok: true } }), { ok: true });
   assert.throws(() => unwrapUpstoxPayload({ status: "error", data: {} }), /UPSTOX_PROVIDER_REJECTED/);
