@@ -179,6 +179,10 @@ test("selects requested 10-minute intraday candles and 5-year native weekly hist
   assert.equal(requests[0].unit, "minutes");
   assert.equal(requests[0].interval, 10);
   assert.equal(requests[0].includeIntraday, true);
+  assert.equal(requests[0].fromDate, "2026-12-25", "one-week range includes seven calendar dates");
+  const dayOnly = await getUpstoxNiftyCandles({ client, nowMs, interval: 1, range: "1D" });
+  assert.equal(dayOnly.accepted, true, dayOnly.reason);
+  assert.equal(requests[1].fromDate, "2026-12-31", "one-day range starts on today's IST date");
   const weeklyRows = [
     ["2026-12-21T00:00:00+05:30", 25900, 26100, 25800, 26000, 100000, 0],
     ["2026-12-28T00:00:00+05:30", 26000, 26200, 25900, 26100, 120000, 0]
@@ -190,8 +194,8 @@ test("selects requested 10-minute intraday candles and 5-year native weekly hist
   assert.equal(weekly.accepted, true, weekly.reason);
   assert.equal(weekly.interval, "1W");
   assert.equal(weekly.range, "5Y");
-  assert.equal(requests[1].unit, "weeks");
-  assert.equal(requests[1].includeIntraday, false);
+  assert.equal(requests[2].unit, "weeks");
+  assert.equal(requests[2].includeIntraday, false);
 });
 
 test("rejects unsupported candle interval or chart range without calling provider", async () => {
