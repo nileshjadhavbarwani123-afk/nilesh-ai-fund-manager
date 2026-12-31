@@ -129,7 +129,14 @@ const validNumericInput = value =>
   Number.isFinite(Number(value));
 const route = async (req, res, pathname) => {
   if (req.method === "POST" && pathname === "/api/upstox/nifty-candles") {
-    const result = await getUpstoxNiftyCandles({ client: getUpstoxClient(), nowMs: Date.now() });
+    const body = await readBody(req);
+    const interval = body.interval === undefined ? 5 : Number(body.interval);
+    const range = body.range === undefined ? "1W" : body.range;
+    if (![1, 5, 10, 15, 30, 60].includes(interval) ||
+        !["1D", "1W", "1M", "6M", "1Y", "5Y"].includes(range)) {
+      return json(res, 400, { accepted: false, reason: "UPSTOX_CANDLE_REQUEST_INVALID", strategyEligible: false, orderRouting: "DISABLED" });
+    }
+    const result = await getUpstoxNiftyCandles({ client: getUpstoxClient(), nowMs: Date.now(), interval, range });
     return json(res, result.accepted ? 200 : 502, {
       ...result, strategyEligible: false, strategyAuthorization: false,
       liveOrders: "DISABLED", orderRouting: "DISABLED"
