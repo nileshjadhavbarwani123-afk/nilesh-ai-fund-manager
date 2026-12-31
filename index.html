@@ -986,10 +986,10 @@ window.addEventListener('pagehide',()=>{feedClearConnectTimer();feedConnectionGe
 // Round 48: credential and endpoint hardening.
 // Round 37: feed health telemetry and stricter snapshot integrity; still PAPER only.
 const AUTO_KEY='nileshAIFundManager.autoPaper.v10';
-let autoEnabled=false,lastSnapshotTs=0,lastSnapshotAt=0,lastAutoDecision='WAIT',autoSeen=new Set(),pendingAutoApproval=null;
+let autoEnabled=false,lastSnapshotTs=0,lastSnapshotAt=0,lastAutoDecision='WAIT',autoSeen=new Set(),pendingAutoApproval=null,latestMarketRegime=null;
 try{safeStorage.setItem(AUTO_KEY,'false');}catch(_){}
 const autoSet=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
-function autoReason(v){autoSet('autoReason',v);}
+function autoReason(v){const r=latestMarketRegime;autoSet('autoReason',r?.available===true?v+' · Regime: '+r.regime+' (ADX '+r.adx14+')':v+' · Regime: UNCLEAR / candle analysis unavailable');}
 function autoStatus(){
  const open=state.trades.find(t=>t.status==='OPEN'&&t.source==='AI_AUTO');
  const age=lastSnapshotAt?Math.max(0,Date.now()-lastSnapshotAt):null;
