@@ -36,3 +36,15 @@ test("chart exposes verified interval and history-range selectors", async () => 
   assert.match(html, /candleInterval.*addEventListener\('change'/s);
   assert.match(html, /candleRange.*addEventListener\('change'/s);
 });
+
+test("candlestick renderer includes price scale, time labels and volume bars", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf("const renderLiveCandles=");
+  const end = html.indexOf("const inSession=", start);
+  const renderer = html.slice(start, end);
+  assert.match(renderer, /maxVolume/);
+  assert.match(renderer, /barHeight/);
+  assert.match(renderer, /value\.toFixed\(2\)/);
+  assert.match(renderer, /firstTime/);
+  assert.match(renderer, /Vol '\+vol/);
+});

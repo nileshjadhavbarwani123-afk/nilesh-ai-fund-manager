@@ -2346,27 +2346,41 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   if(!canvas||!meta)return;
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   ctx.clearRect(0,0,w,h);
-  ctx.strokeStyle='rgba(150,180,210,.18)';ctx.lineWidth=1;
-  for(let n=1;n<5;n++){const y=n*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
   if(!Array.isArray(rows)||rows.length<2){
    meta.textContent='WAIT · no verified candle series returned';
-   ctx.fillStyle='#9aacc4';ctx.font='18px system-ui';ctx.fillText('Verified 5-minute candles unavailable',24,Math.round(h/2));
+   ctx.fillStyle='#9aacc4';ctx.font='18px system-ui';ctx.fillText('Verified NIFTY candles unavailable',24,Math.round(h/2));
    return;
   }
   const valid=rows.filter(c=>c&&[c.timestamp,c.open,c.high,c.low,c.close].every(v=>Number.isFinite(Number(v)))&&Number(c.timestamp)>0&&Number(c.low)>0&&Number(c.high)>=Number(c.low));
   if(valid.length<2){meta.textContent='WAIT · candle series invalid';return;}
   const lo=Math.min(...valid.map(c=>Number(c.low))),hi=Math.max(...valid.map(c=>Number(c.high)));
-  const span=Math.max(hi-lo,0.01),pad=18,plotH=h-2*pad,step=w/valid.length,bodyW=Math.max(3,Math.min(11,step*.58));
-  const y=v=>pad+(hi-Number(v))/span*plotH;
+  const left=72,right=14,topPad=16,volumeHeight=48,bottomPad=20;
+  const plotW=w-left-right,plotBottom=h-volumeHeight-bottomPad,plotH=plotBottom-topPad;
+  const span=Math.max(hi-lo,0.01),step=plotW/valid.length,bodyW=Math.max(2,Math.min(11,step*.58));
+  const y=v=>topPad+(hi-Number(v))/span*plotH;
+  ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillStyle='#9aacc4';ctx.strokeStyle='rgba(150,180,210,.2)';ctx.lineWidth=1;
+  for(let n=0;n<=4;n++){
+   const value=hi-(span*n/4),gy=topPad+plotH*n/4;
+   ctx.beginPath();ctx.moveTo(left,gy);ctx.lineTo(w-right,gy);ctx.stroke();
+   ctx.fillText(value.toFixed(2),left-8,gy+4);
+  }
+  const maxVolume=Math.max(1,...valid.map(c=>Number(c.volume)||0));
   valid.forEach((c,i)=>{
-   const x=(i+.5)*step,up=Number(c.close)>=Number(c.open);
-   ctx.strokeStyle=up?'#31d6a0':'#ff7185';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
+   const x=left+(i+.5)*step,up=Number(c.close)>=Number(c.open),colour=up?'#31d6a0':'#ff7185';
+   ctx.strokeStyle=colour;ctx.fillStyle=colour;ctx.lineWidth=2;
    ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();
-   const top=y(Math.max(Number(c.open),Number(c.close))),bottom=y(Math.min(Number(c.open),Number(c.close)));
-   ctx.fillRect(x-bodyW/2,top,bodyW,Math.max(2,bottom-top));
+   const candleTop=y(Math.max(Number(c.open),Number(c.close))),candleBottom=y(Math.min(Number(c.open),Number(c.close)));
+   ctx.fillRect(x-bodyW/2,candleTop,bodyW,Math.max(2,candleBottom-candleTop));
+   const volume=Number(c.volume)||0,barHeight=volume/maxVolume*(volumeHeight-8);
+   ctx.globalAlpha=.62;ctx.fillRect(x-bodyW/2,h-bottomPad-barHeight,bodyW,barHeight);ctx.globalAlpha=1;
   });
-  const last=valid[valid.length-1],age=Number.isFinite(Number(diagnostics.ageMs))?Math.round(Number(diagnostics.ageMs)/1000):Math.max(0,Math.round((Date.now()-Number(last.timestamp))/1000));
-  meta.textContent='VERIFIED · '+(diagnostics.interval||'5m')+' · '+(diagnostics.range||'1W')+' · '+valid.length+' bars · last '+new Date(Number(last.timestamp)).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})+' · '+age+'s old';
+  ctx.textAlign='left';ctx.fillStyle='#9aacc4';ctx.font='10px system-ui';
+  const firstTime=new Date(Number(valid[0].timestamp)).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false});
+  const last=valid[valid.length-1],lastTime=new Date(Number(last.timestamp)).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false});
+  ctx.fillText(firstTime,left,h-4);ctx.textAlign='right';ctx.fillText(lastTime,w-right,h-4);
+  const age=Number.isFinite(Number(diagnostics.ageMs))?Math.round(Number(diagnostics.ageMs)/1000):Math.max(0,Math.round((Date.now()-Number(last.timestamp))/1000));
+  const o=Number(last.open).toFixed(2),hh=Number(last.high).toFixed(2),ll=Number(last.low).toFixed(2),cl=Number(last.close).toFixed(2),vol=Number(last.volume||0).toLocaleString('en-IN');
+  meta.textContent='VERIFIED · '+(diagnostics.interval||'5m')+' · '+(diagnostics.range||'1W')+' · '+valid.length+' bars · O '+o+' H '+hh+' L '+ll+' C '+cl+' · Vol '+vol+' · '+age+'s old';
   const title=$('liveCandleTitle');if(title)title.textContent='LIVE NIFTY · '+(diagnostics.interval||'5-MINUTE')+' OHLC CANDLES';
  };
  const inSession=()=>{
