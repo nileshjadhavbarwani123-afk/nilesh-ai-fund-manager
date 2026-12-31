@@ -2388,7 +2388,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value])), mins=Number(p.hour)*60+Number(p.minute);
   return !['Sat','Sun'].includes(p.weekday)&&mins>=555&&mins<=930;
  };
- let expiry='',busy=false,lockedStrike=null;
+ let expiry='',busy=false,candleBusy=false,lockedStrike=null;
  async function loadExpiry(){
   const d=await api('/api/upstox/option-contracts',{});
   if(!d.accepted||!Array.isArray(d.expiries)||!d.expiries.length)throw new Error(d.reason||'UPSTOX_EXPIRY_UNAVAILABLE');
