@@ -12,6 +12,8 @@ test("live dashboard refreshes timestamped spot and option quotes independently 
   const candlesAt = script.indexOf("'/api/upstox/nifty-paper-snapshot'");
   assert.ok(quotesAt >= 0 && candlesAt > quotesAt, "quotes are fetched before the candle-backed AI snapshot");
   assert.match(script, /providerEventTime/);
+  assert.match(script, /latestMarketRegime=snapshot\.microstructure\?\.marketRegime\|\|null/);
+  assert.match(script, /renderMicrostructure\(snapshot\.microstructure\)/);
   assert.match(script, /UPSTOX_LIVE_QUOTES_STALE/);
   assert.match(script, /LIVE QUOTES · CANDLES WAIT/);
   assert.match(script, /WAIT · CANDLE DATA/);
