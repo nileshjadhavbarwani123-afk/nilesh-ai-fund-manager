@@ -2381,7 +2381,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  }
  async function refreshCandles(){
   try{
-   const data=await api('/api/upstox/nifty-candles',{});
+   const data=await api('/api/upstox/nifty-candles',{method:'POST',body:JSON.stringify({})});
    if(data.accepted!==true||data.sourceVerified!==true||!Array.isArray(data.candles))throw new Error(data.reason||'UPSTOX_CANDLE_FEED_NOT_ACCEPTED');
    renderLiveCandles(data.candles,data.candleDiagnostics);
   }catch(error){
