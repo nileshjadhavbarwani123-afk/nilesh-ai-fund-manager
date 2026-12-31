@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildUpstoxNiftySnapshot, buildUpstoxNiftyPaperSnapshot } from "../lib/upstox-snapshot-service.mjs";
+import { buildUpstoxNiftySnapshot, buildUpstoxNiftyPaperSnapshot, getUpstoxNiftyCandles } from "../lib/upstox-snapshot-service.mjs";
 
 test("builds a verified read-only NIFTY snapshot from mocked Upstox quotes and candles", async () => {
   const nowMs = Date.parse("2026-12-27T10:00:00+05:30");
@@ -161,4 +161,45 @@ test("reports a safe failing stage when Upstox quote retrieval is rejected", asy
   assert.equal(result.reason,"UPSTOX_AUTH_OR_PERMISSION_FAILED");
   assert.equal(result.diagnostics.stage,"full_quotes");
   assert.equal(result.orderRouting,"DISABLED");
+});
+
+test("selects requested 10-minute intraday candles and 5-year native weekly history", async () => {
+  const nowMs = Date.parse("2026-12-31T10:00:00+05:30");
+  const rows = [
+    ["2026-12-31T09:45:00+05:30", 26000, 26020, 25990, 26010, 1000, 0],
+    ["2026-12-31T09:55:00+05:30", 26010, 26030, 26000, 26020, 1200, 0]
+  ];
+  const requests = [];
+  const client = {
+    async getIntradayCandles(args) { requests.push(args); return { candles: rows }; }
+  };
+  const intraday = await getUpstoxNiftyCandles({ client, nowMs, interval: 10, range: "1W" });
+  assert.equal(intraday.accepted, true, intraday.reason);
+  assert.equal(intraday.interval, "10m");
+  assert.equal(requests[0].unit, "minutes");
+  assert.equal(requests[0].interval, 10);
+  assert.equal(requests[0].includeIntraday, true);
+  const weeklyRows = [
+    ["2026-12-21T00:00:00+05:30", 25900, 26100, 25800, 26000, 100000, 0],
+    ["2026-12-28T00:00:00+05:30", 26000, 26200, 25900, 26100, 120000, 0]
+  ];
+  const weeklyClient = {
+    async getIntradayCandles(args) { requests.push(args); return { candles: weeklyRows }; }
+  };
+  const weekly = await getUpstoxNiftyCandles({ client: weeklyClient, nowMs, interval: 1, range: "5Y" });
+  assert.equal(weekly.accepted, true, weekly.reason);
+  assert.equal(weekly.interval, "1W");
+  assert.equal(weekly.range, "5Y");
+  assert.equal(requests[1].unit, "weeks");
+  assert.equal(requests[1].includeIntraday, false);
+});
+
+test("rejects unsupported candle interval or chart range without calling provider", async () => {
+  let called = false;
+  const client = { async getIntradayCandles() { called = true; return { candles: [] }; } };
+  const invalidInterval = await getUpstoxNiftyCandles({ client, interval: 2, range: "1W" });
+  const invalidRange = await getUpstoxNiftyCandles({ client, interval: 5, range: "ALL" });
+  assert.equal(invalidInterval.reason, "UPSTOX_CANDLE_REQUEST_INVALID");
+  assert.equal(invalidRange.reason, "UPSTOX_CANDLE_REQUEST_INVALID");
+  assert.equal(called, false);
 });

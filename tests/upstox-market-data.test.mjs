@@ -114,3 +114,52 @@ test("payload unwrap rejects unsuccessful or malformed provider responses", () =
   assert.throws(() => unwrapUpstoxPayload({ status: "error", data: {} }), /UPSTOX_PROVIDER_REJECTED/);
   assert.throws(() => unwrapUpstoxPayload({ status: "success" }), /UPSTOX_DATA_MISSING/);
 });
+
+test("requests custom V3 candle intervals and merges historical with intraday data", async () => {
+  const urls = [];
+  const client = createUpstoxMarketDataClient({
+    token: "private-token",
+    fetchImpl: async url => {
+      urls.push(String(url));
+      const candles = [[
+        "2026-12-31T09:55:00+05:30", 26000, 26010, 25995, 26005, 1200, 0
+      ]];
+      return { ok: true, status: 200, json: async () => ({ status: "success", data: { candles } }) };
+    }
+  });
+  const result = await client.getIntradayCandles({
+    instrumentKey: "NSE_INDEX|Nifty 50", toDate: "2026-12-31",
+    fromDate: "2026-12-24", unit: "minutes", interval: 10
+  });
+  assert.equal(result.candles.length, 1);
+  assert.ok(urls.some(url => url.includes("/minutes/10/2026-12-31/2026-12-24")));
+  assert.ok(urls.some(url => url.includes("/intraday/NSE_INDEX%7CNifty%2050/minutes/10")));
+});
+
+test("requests native weekly history without an intraday endpoint for long chart ranges", async () => {
+  const urls = [];
+  const client = createUpstoxMarketDataClient({
+    token: "private-token",
+    fetchImpl: async url => {
+      urls.push(String(url));
+      return { ok: true, status: 200, json: async () => ({ status: "success", data: {
+        candles: [["2026-12-28T00:00:00+05:30",26000,26100,25900,26050,10000,0]]
+      } }) };
+    }
+  });
+  await client.getIntradayCandles({
+    instrumentKey: "NSE_INDEX|Nifty 50", toDate: "2026-12-31",
+    fromDate: "2021-12-31", unit: "weeks", interval: 1, includeIntraday: false
+  });
+  assert.equal(urls.length, 1);
+  assert.ok(urls[0].includes("/weeks/1/2026-12-31/2021-12-31"));
+  assert.equal(urls.some(url => url.includes("/intraday/")), false);
+});
+
+test("rejects unsupported candle unit and interval combinations", async () => {
+  const client = createUpstoxMarketDataClient({ token: "private-token", fetchImpl: async () => {
+    throw new Error("fetch must not run for invalid candle arguments");
+  }});
+  await assert.rejects(client.getIntradayCandles({ unit: "weeks", interval: 2 }), /UPSTOX_CANDLE_REQUEST_INVALID/);
+  await assert.rejects(client.getIntradayCandles({ unit: "minutes", interval: 301 }), /UPSTOX_CANDLE_REQUEST_INVALID/);
+});

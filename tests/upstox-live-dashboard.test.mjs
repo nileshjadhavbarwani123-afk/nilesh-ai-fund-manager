@@ -21,3 +21,18 @@ test("live dashboard refreshes timestamped spot and option quotes independently 
   assert.doesNotMatch(candleFailure, /set\('liveAtmCe','—'\)/);
   assert.doesNotMatch(candleFailure, /set\('liveAtmPe','—'\)/);
 });
+
+test("chart exposes verified interval and history-range selectors", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  for (const option of [
+    '<option value="1">1 min</option>', '<option value="5" selected>5 min</option>',
+    '<option value="10">10 min</option>', '<option value="15">15 min</option>',
+    '<option value="30">30 min</option>', '<option value="60">1 hour</option>',
+    '<option value="1D">1 day</option>', '<option value="1W" selected>1 week</option>',
+    '<option value="1M">1 month</option>', '<option value="6M">6 months</option>',
+    '<option value="1Y">1 year</option>', '<option value="5Y">5 years</option>'
+  ]) assert.ok(html.includes(option), "missing chart selector option: " + option);
+  assert.match(html, /JSON\.stringify\(\{interval,range\}\)/);
+  assert.match(html, /candleInterval.*addEventListener\('change'/s);
+  assert.match(html, /candleRange.*addEventListener\('change'/s);
+});

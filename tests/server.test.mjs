@@ -317,3 +317,15 @@ test("dashboard passes only a verified six-contract snapshot into the paper engi
   assert.ok(html.includes("approvalRequired:true"));
   assert.ok(html.includes("No paper trade or broker order"));
 });
+
+test("NIFTY candle endpoint rejects unsupported intervals and ranges before provider auth", async () => {
+  const response = await fetch(baseUrl + "/api/upstox/nifty-candles", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ interval: 301, range: "1W" })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.reason, "UPSTOX_CANDLE_REQUEST_INVALID");
+  assert.equal(body.orderRouting, "DISABLED");
+});
