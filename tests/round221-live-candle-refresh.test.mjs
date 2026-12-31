@@ -23,5 +23,5 @@ test("live candle selector changes immediately request the selected timeframe", 
   const script = html.slice(start, end);
   assert.match(script, /candleInterval,candleRange/);
   assert.match(script, /addEventListener\('change',\(\)=>refreshCandles\(\)\)/);
-  assert.match(script, /refreshCandles\(\);\s*\/\* Initial verified history load/);
+  assert.match(script, /refreshCandles\(\);\s*\/\/ Initial verified history load/);
 });
