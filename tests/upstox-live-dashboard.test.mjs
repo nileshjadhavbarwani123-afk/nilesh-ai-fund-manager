@@ -32,7 +32,11 @@ test("chart exposes verified interval and history-range selectors", async () => 
     '<option value="1M">1 month</option>', '<option value="6M">6 months</option>',
     '<option value="1Y">1 year</option>', '<option value="5Y">5 years</option>'
   ]) assert.ok(html.includes(option), "missing chart selector option: " + option);
-  assert.match(html, /JSON\.stringify\(\{interval,range\}\)/);
+  const scriptStart = html.indexOf('<script id="upstox-live-dashboard-refresh">');
+  const scriptEnd = html.indexOf("</script>", scriptStart);
+  const script = html.slice(scriptStart, scriptEnd);
+  assert.match(script, /api\('\/api\/upstox\/nifty-candles',\{interval,range\}\)/);
+  assert.match(script, /body:body\?JSON\.stringify\(body\)/);
   assert.match(html, /candleInterval.*addEventListener\('change'/s);
   assert.match(html, /candleRange.*addEventListener\('change'/s);
 });
