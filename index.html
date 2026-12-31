@@ -159,6 +159,11 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="qt-box"><span class="qt-label">RSI / MOMENTUM</span><div class="qt-value" id="liveRsiMomentum">WAIT</div></div>
   <div class="qt-box"><span class="qt-label">MARKET DATA STATUS</span><div class="qt-value" id="liveDataStatus">WAIT</div></div>
  </div>
+ <div class="section" id="liveCandlePanel" style="margin-top:12px;padding:12px;border:1px solid rgba(84,217,232,.28);border-radius:12px">
+  <div class="row"><strong>LIVE NIFTY · 5-MINUTE OHLC CANDLES</strong><span class="small" id="liveCandleMeta">WAIT · verified candles required</span></div>
+  <canvas id="liveCandleChart" width="900" height="260" style="width:100%;height:220px;margin-top:8px"></canvas>
+  <p class="small">Exchange OHLC bars only. If candle data is stale or unavailable, the chart is labelled WAIT; no synthetic bars are substituted.</p>
+ </div>
  <div class="qt-actions"><button class="primary" id="qtStart" type="button">START AI SCANNER</button><button id="qtPause" type="button">PAUSE AI</button><button id="qtMore" type="button">MORE DETAILS</button></div>
  <div class="qt-actions"><button id="qtDemoCheck" type="button">RUN DEMO DATA CHECK</button></div><p class="small" id="qtDemoStatus" role="status" aria-live="polite">Demo check: not run. Synthetic data will never create a trade signal.</p>
  <div id="qtApprovalCard" class="notice" style="display:none;margin-top:12px;border:1px solid #e5b85c;background:rgba(122,82,18,.16)">
@@ -2330,6 +2335,33 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
  const liquidityHistory=[];
  const renderMicrostructure=m=>{const status=$('microstructureStatus'),details=$('microstructureDetails');if(!status||!details)return;if(!m){liquidityHistory.length=0;status.textContent='WAIT · MICROSTRUCTURE DATA UNAVAILABLE';details.textContent='No verified candle/depth evidence returned. Missing depth is not inferred.';return;}const books=Array.isArray(m.optionOrderBooks)?m.optionOrderBooks:[];const valid=books.filter(x=>x.available===true&&Number.isFinite(Number(x.timestamp))&&Number(x.timestamp)>0);const validCount=books.filter(x=>x.available===true).length;status.textContent='READ ONLY · CANDLE '+(m.underlyingCandles?.available===true?'AVAILABLE':'UNAVAILABLE')+' · '+validCount+' / '+books.length+' VALID ORDER BOOKS';let liquidity={available:false,reason:'LIQUIDITY_HISTORY_INSUFFICIENT'};if(valid.length===validCount&&validCount>0){const timestamp=Math.min(...valid.map(x=>Number(x.timestamp)));const now=Date.now();if(timestamp<=now+1000&&now-timestamp<=15000){const current={timestamp,books:valid.map(x=>({symbol:x.symbol,available:true,bestBid:x.bestBid,bestAsk:x.bestAsk,bidQuantity:x.bidQuantity,askQuantity:x.askQuantity}))};const last=liquidityHistory.at(-1);if(last&&timestamp-last.timestamp>30000)liquidityHistory.length=0;if(!liquidityHistory.length||timestamp>liquidityHistory.at(-1).timestamp){liquidityHistory.push(current);while(liquidityHistory.length>5)liquidityHistory.shift();}if(liquidityHistory.length>=2){const previous=liquidityHistory.at(-2);const previousMap=new Map(previous.books.map(x=>[x.symbol,x]));const changes=current.books.flatMap(book=>{const prior=previousMap.get(book.symbol);if(!prior||!(prior.bidQuantity>0)||!(prior.askQuantity>0))return[];const bid=(book.bidQuantity-prior.bidQuantity)/prior.bidQuantity,ask=(book.askQuantity-prior.askQuantity)/prior.askQuantity;const direction=bid>=.1&&ask<=-.1?'BID_ADDED_ASK_REDUCED':bid<=-.1&&ask>=.1?'BID_REDUCED_ASK_ADDED':bid>=.1?'BID_LIQUIDITY_ADDED':bid<=-.1?'BID_LIQUIDITY_REDUCED':ask>=.1?'ASK_LIQUIDITY_ADDED':ask<=-.1?'ASK_LIQUIDITY_REDUCED':'NO_MATERIAL_DEPTH_SHIFT';return[{symbol:book.symbol,direction,bidQuantityChangePct:Number((bid*100).toFixed(2)),askQuantityChangePct:Number((ask*100).toFixed(2)),spreadChange:Number(((book.bestAsk-book.bestBid)-(prior.bestAsk-prior.bestBid)).toFixed(4))}];});liquidity=changes.length?{available:true,evidence:'DEPTH_CHANGE_ONLY',snapshotsUsed:liquidityHistory.length,changes,interpretation:'Displayed depth changes only. No trade-print confirmation; absorption is not inferred.'}:{available:false,reason:'LIQUIDITY_NO_MATCHING_CONTRACT_HISTORY'};}}}details.textContent=JSON.stringify({...m,liquidityTracking:liquidity},null,2);};
+ const renderLiveCandles=(rows,diagnostics={})=>{
+  const canvas=$('liveCandleChart'),meta=$('liveCandleMeta');
+  if(!canvas||!meta)return;
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='rgba(150,180,210,.18)';ctx.lineWidth=1;
+  for(let n=1;n<5;n++){const y=n*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  if(!Array.isArray(rows)||rows.length<2){
+   meta.textContent='WAIT · no verified candle series returned';
+   ctx.fillStyle='#9aacc4';ctx.font='18px system-ui';ctx.fillText('Verified 5-minute candles unavailable',24,Math.round(h/2));
+   return;
+  }
+  const valid=rows.filter(c=>c&&[c.timestamp,c.open,c.high,c.low,c.close].every(v=>Number.isFinite(Number(v)))&&Number(c.timestamp)>0&&Number(c.low)>0&&Number(c.high)>=Number(c.low));
+  if(valid.length<2){meta.textContent='WAIT · candle series invalid';return;}
+  const lo=Math.min(...valid.map(c=>Number(c.low))),hi=Math.max(...valid.map(c=>Number(c.high)));
+  const span=Math.max(hi-lo,0.01),pad=18,plotH=h-2*pad,step=w/valid.length,bodyW=Math.max(3,Math.min(11,step*.58));
+  const y=v=>pad+(hi-Number(v))/span*plotH;
+  valid.forEach((c,i)=>{
+   const x=(i+.5)*step,up=Number(c.close)>=Number(c.open);
+   ctx.strokeStyle=up?'#31d6a0':'#ff7185';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();
+   const top=y(Math.max(Number(c.open),Number(c.close))),bottom=y(Math.min(Number(c.open),Number(c.close)));
+   ctx.fillRect(x-bodyW/2,top,bodyW,Math.max(2,bottom-top));
+  });
+  const last=valid[valid.length-1],age=Number.isFinite(Number(diagnostics.ageMs))?Math.round(Number(diagnostics.ageMs)/1000):Math.max(0,Math.round((Date.now()-Number(last.timestamp))/1000));
+  meta.textContent='VERIFIED · '+valid.length+' bars · last '+new Date(Number(last.timestamp)).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})+' · '+age+'s old';
+ };
  const inSession=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date());
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value])), mins=Number(p.hour)*60+Number(p.minute);
@@ -2363,16 +2395,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    if(quoteData.accepted!==true||!Array.isArray(quoteData.quotes)||quoteData.quotes.length!==7)throw new Error(quoteData.reason||'UPSTOX_LIVE_QUOTES_INCOMPLETE');
    const byKey=new Map(quoteData.quotes.map(q=>[q.instrumentKey,q]));
    const indexQuote=byKey.get('NSE_INDEX|Nifty 50'), ceQuote=byKey.get(atm.CE.instrumentKey), peQuote=byKey.get(atm.PE.instrumentKey), now=Date.now();
-   const fresh=q=>q&&Number.isFinite(Number(q.providerEventTime))&&now-Number(q.providerEventTime)>=-1000&&now-Number(q.providerEventTime)<=15000&&Number.isFinite(Number(q.ltp))&&Number(q.ltp)>0;
-   if(!fresh(indexQuote)||!fresh(ceQuote)||!fresh(peQuote))throw new Error('UPSTOX_LIVE_QUOTES_STALE');
+   const validQuote=q=>q&&Number.isFinite(Number(q.providerEventTime))&&now-Number(q.providerEventTime)>=-1000&&Number.isFinite(Number(q.ltp))&&Number(q.ltp)>0;
+   if(!validQuote(indexQuote)||!validQuote(ceQuote)||!validQuote(peQuote))throw new Error('UPSTOX_LIVE_QUOTES_INVALID');
+   // Keep real provider prices visible for diagnosis even when older than the
+   // AI freshness limit. Stale display data never enters the paper engine.
+   const quoteAgeMs=Math.max(0,...[indexQuote,ceQuote,peQuote].map(q=>now-Number(q.providerEventTime)));
+   const quoteFresh=quoteAgeMs<=15000;
    set('liveNiftySpot',fmt(indexQuote.ltp));set('liveAtmCe',fmt(ceQuote.ltp));set('liveAtmPe',fmt(peQuote.ltp));
-   set('liveDataStatus','LIVE QUOTES · '+new Date(indexQuote.providerEventTime).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}));
+   set('liveDataStatus',(quoteFresh?'LIVE QUOTES':'STALE QUOTES · '+Math.round(quoteAgeMs/1000)+'s')+' · '+new Date(indexQuote.providerEventTime).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}));
    set('upstoxState','LIVE QUOTES VERIFIED');
    // Indicators and AI decision require an independently accepted candle snapshot.
    try{
     const snapshot=await api('/api/upstox/nifty-paper-snapshot',{expiry});
     if(snapshot.accepted!==true||snapshot.sourceVerified!==true||!snapshot.snapshot)throw new Error(snapshot.reason||'UPSTOX_CANDLE_SNAPSHOT_NOT_ACCEPTED');
     const x=snapshot.snapshot;
+    renderLiveCandles(snapshot.candles,snapshot.candleDiagnostics);
     renderMicrostructure(snapshot.microstructure);
     set('liveEma',Number(x.ema9).toFixed(2)+' / '+Number(x.ema21).toFixed(2));
     set('liveVwap',Number(x.vwap).toFixed(2));set('liveRsiMomentum',Number(x.rsi).toFixed(1)+' / '+Number(x.momentum).toFixed(2));
@@ -2385,6 +2422,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     set('upstoxState','LIVE SNAPSHOT VERIFIED');
    }catch(candleError){
     renderMicrostructure(null);
+    const candleMeta=$('liveCandleMeta');
+    if(candleMeta)candleMeta.textContent='WAIT · '+candleError.message+' · chart not refreshed';
     set('liveEma','WAIT · CANDLE DATA');set('liveVwap','WAIT · CANDLE DATA');set('liveRsiMomentum','WAIT · CANDLE DATA');
     set('simpleDecision','WAIT');
     set('simpleDecisionReason','Live Upstox quotes are available, but AI indicators need fresh 5-minute candles: '+candleError.message+'. No paper entry or broker order.');
@@ -2392,7 +2431,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    }
   }catch(error){
    showQuoteFailure(error.message||'UPSTOX_LIVE_DATA_UNAVAILABLE');
-   set('liveEma','—');set('liveVwap','—');set('liveRsiMomentum','—');set('simpleDecision','WAIT');
+   set('liveEma','—');set('liveVwap','—');set('liveRsiMomentum','—');set('liveCandleMeta','WAIT · '+(error.message||'UPSTOX_LIVE_DATA_UNAVAILABLE'));set('simpleDecision','WAIT');
    set('simpleDecisionReason','Upstox live quotes unavailable or stale: '+(error.message||'DATA_UNAVAILABLE')+'. No paper entry or broker order.');
    set('upstoxState','WAIT · DATA NOT VERIFIED');
   }finally{busy=false;}
