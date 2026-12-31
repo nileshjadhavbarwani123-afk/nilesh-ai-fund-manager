@@ -25,3 +25,13 @@ test("live candle selector changes immediately request the selected timeframe", 
   assert.match(script, /addEventListener\('change',\(\)=>refreshCandles\(\)\)/);
   assert.match(script, /refreshCandles\(\);\s*\/\/ Initial verified history load/);
 });
+
+
+test("live candle endpoint receives interval and range as JSON payload", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf('<script id="upstox-live-dashboard-refresh">');
+  const end = html.indexOf("</script>", start);
+  const script = html.slice(start, end);
+  assert.match(script, /api\('\/api\/upstox\/nifty-candles',\{interval,range\}\)/);
+  assert.doesNotMatch(script, /api\('\/api\/upstox\/nifty-candles',\{method:'POST'/);
+});
