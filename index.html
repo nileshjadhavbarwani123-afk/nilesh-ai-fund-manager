@@ -2473,6 +2473,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  }
  const candleInterval=$('candleInterval'),candleRange=$('candleRange');
  [candleInterval,candleRange].forEach(control=>control?.addEventListener('change',()=>refreshCandles()));
+ refreshCandles(); // Historical chart should load even when the exchange is closed.
  loadExpiry().then(refresh).catch(error=>{set('liveDataStatus','WAIT · '+error.message);set('upstoxState','WAIT · CHECK TOKEN / ACCESS');});
  setInterval(refresh,15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});

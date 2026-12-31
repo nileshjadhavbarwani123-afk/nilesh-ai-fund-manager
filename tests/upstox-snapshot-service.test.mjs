@@ -207,3 +207,21 @@ test("rejects unsupported candle interval or chart range without calling provide
   assert.equal(invalidRange.reason, "UPSTOX_CANDLE_REQUEST_INVALID");
   assert.equal(called, false);
 });
+
+test("loads the latest weekday session for a one-day chart when opened on Saturday", async () => {
+  const nowMs = Date.parse("2027-01-09T10:00:00+05:30");
+  let request;
+  const client = {
+    async getIntradayCandles(args) {
+      request = args;
+      return { candles: [
+        ["2027-01-08T15:20:00+05:30", 26000, 26020, 25990, 26010, 1000, 0],
+        ["2027-01-08T15:25:00+05:30", 26010, 26030, 26000, 26020, 1200, 0]
+      ] };
+    }
+  };
+  const result = await getUpstoxNiftyCandles({ client, nowMs, interval: 5, range: "1D" });
+  assert.equal(result.accepted, true, result.reason);
+  assert.equal(request.toDate, "2027-01-08");
+  assert.equal(request.fromDate, "2027-01-08");
+});
