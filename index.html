@@ -2460,6 +2460,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if(snapshot.accepted!==true||snapshot.sourceVerified!==true||!snapshot.snapshot)throw new Error(snapshot.reason||'UPSTOX_CANDLE_SNAPSHOT_NOT_ACCEPTED');
     const x=snapshot.snapshot;
     // Chart timeframe is independently controlled by the candle selectors.
+    latestMarketRegime=snapshot.microstructure?.marketRegime||null;
     renderMicrostructure(snapshot.microstructure);
     set('liveEma',Number(x.ema9).toFixed(2)+' / '+Number(x.ema21).toFixed(2));
     set('liveVwap',Number(x.vwap).toFixed(2));set('liveRsiMomentum',Number(x.rsi).toFixed(1)+' / '+Number(x.momentum).toFixed(2));
