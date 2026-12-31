@@ -2404,6 +2404,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    set('liveNiftySpot',fmt(indexQuote.ltp));set('liveAtmCe',fmt(ceQuote.ltp));set('liveAtmPe',fmt(peQuote.ltp));
    set('liveDataStatus',(quoteFresh?'LIVE QUOTES':'STALE QUOTES · '+Math.round(quoteAgeMs/1000)+'s')+' · '+new Date(indexQuote.providerEventTime).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}));
    set('upstoxState','LIVE QUOTES VERIFIED');
+   // Preserve visible provider prices for diagnosis, but never send stale quotes
+   // to the paper engine. Keep the explicit reason for logs and dashboard status.
+   const staleReason='UPSTOX_LIVE_QUOTES_STALE';
+   if(!quoteFresh){
+    set('liveCandleMeta','WAIT · '+staleReason+' · chart not refreshed');
+    set('liveEma','WAIT · STALE QUOTES');set('liveVwap','WAIT · STALE QUOTES');set('liveRsiMomentum','WAIT · STALE QUOTES');
+    set('simpleDecision','WAIT');
+    set('simpleDecisionReason',staleReason+' · provider prices are display-only; no paper entry or broker order.');
+    set('liveDataStatus','STALE QUOTES · '+staleReason);set('upstoxState','WAIT · STALE QUOTES');
+    return;
+   }
    // Indicators and AI decision require an independently accepted candle snapshot.
    try{
     const snapshot=await api('/api/upstox/nifty-paper-snapshot',{expiry});
