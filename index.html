@@ -2401,6 +2401,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   set('liveNiftySpot','—');set('liveAtmCe','—');set('liveAtmPe','—');
  }
  async function refreshCandles(){
+  if(candleBusy)return;
+  candleBusy=true;
   try{
    const interval=Number($('candleInterval')?.value||5),range=$('candleRange')?.value||'1W';
    const data=await api('/api/upstox/nifty-candles',{method:'POST',body:JSON.stringify({interval,range})});
@@ -2409,13 +2411,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }catch(error){
    const meta=$('liveCandleMeta');
    if(meta)meta.textContent='WAIT · '+(error.message||'UPSTOX_CANDLE_FEED_UNAVAILABLE');
-  }
+  }finally{candleBusy=false;}
  }
  async function refresh(){
   if(busy)return;
   if(!inSession()){set('liveDataStatus','MARKET CLOSED · LIVE QUOTES PAUSED');return;}
   busy=true;
-  refreshCandles();
   try{
    if(!expiry)await loadExpiry();
    // Keep quote refresh independent from the candle/indicator pipeline.
@@ -2487,10 +2488,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  }
  const candleInterval=$('candleInterval'),candleRange=$('candleRange');
  [candleInterval,candleRange].forEach(control=>control?.addEventListener('change',()=>refreshCandles()));
- refreshCandles(); // Historical chart should load even when the exchange is closed.
+ refreshCandles(); // Initial verified history load, including outside market hours.
+ setInterval(refreshCandles,15000); // Poll the open OHLC bar independently of quote/AI refresh.
  loadExpiry().then(refresh).catch(error=>{set('liveDataStatus','WAIT · '+error.message);set('upstoxState','WAIT · CHECK TOKEN / ACCESS');});
  setInterval(refresh,15000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCandles();refresh();}});
 })();
 </script>
 </body></html>
