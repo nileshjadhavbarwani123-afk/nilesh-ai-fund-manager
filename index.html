@@ -2367,7 +2367,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value])), mins=Number(p.hour)*60+Number(p.minute);
   return !['Sat','Sun'].includes(p.weekday)&&mins>=555&&mins<=930;
  };
- let expiry='',busy=false;
+ let expiry='',busy=false,lockedStrike=null;
  async function loadExpiry(){
   const d=await api('/api/upstox/option-contracts',{});
   if(!d.accepted||!Array.isArray(d.expiries)||!d.expiries.length)throw new Error(d.reason||'UPSTOX_EXPIRY_UNAVAILABLE');
@@ -2379,16 +2379,32 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   set('liveDataStatus','WAIT · '+reason);
   set('liveNiftySpot','—');set('liveAtmCe','—');set('liveAtmPe','—');
  }
+ async function refreshCandles(){
+  try{
+   const data=await api('/api/upstox/nifty-candles',{});
+   if(data.accepted!==true||data.sourceVerified!==true||!Array.isArray(data.candles))throw new Error(data.reason||'UPSTOX_CANDLE_FEED_NOT_ACCEPTED');
+   renderLiveCandles(data.candles,data.candleDiagnostics);
+  }catch(error){
+   const meta=$('liveCandleMeta');
+   if(meta)meta.textContent='WAIT · '+(error.message||'UPSTOX_CANDLE_FEED_UNAVAILABLE');
+  }
+ }
  async function refresh(){
   if(busy)return;
   if(!inSession()){set('liveDataStatus','MARKET CLOSED · LIVE QUOTES PAUSED');return;}
   busy=true;
+  refreshCandles();
   try{
    if(!expiry)await loadExpiry();
    // Keep quote refresh independent from the candle/indicator pipeline.
    const chain=await api('/api/upstox/option-chain',{expiry});
    if(chain.accepted!==true||!Array.isArray(chain.atmContracts)||chain.atmContracts.length<3)throw new Error(chain.reason||'UPSTOX_OPTION_CHAIN_INCOMPLETE');
-   const atm=chain.atmContracts[0];
+   const atm=(lockedStrike===null?null:chain.atmContracts.find(row=>Number(row.strike)===Number(lockedStrike)))||chain.atmContracts[0];
+   lockedStrike=Number(atm.strike);
+   const ceLabel=$('liveAtmCe')?.parentElement?.querySelector('.qt-label');
+   const peLabel=$('liveAtmPe')?.parentElement?.querySelector('.qt-label');
+   if(ceLabel)ceLabel.textContent='ATM CE PREMIUM · '+lockedStrike;
+   if(peLabel)peLabel.textContent='ATM PE PREMIUM · '+lockedStrike;
    const keys=['NSE_INDEX|Nifty 50',...chain.atmContracts.flatMap(row=>[row.CE?.instrumentKey,row.PE?.instrumentKey]).filter(Boolean)];
    if(keys.length!==7)throw new Error('UPSTOX_ATM_CONTRACT_KEYS_INCOMPLETE');
    const quoteData=await api('/api/upstox/quotes',{instrumentKeys:keys});
