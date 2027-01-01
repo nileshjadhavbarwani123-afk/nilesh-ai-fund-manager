@@ -120,6 +120,15 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
  <div style="font-size:13px;color:#d8e7f6;margin-top:5px">Hosted dashboard mein Groww aur Upstox ke read-only connection checks available hain. Jab tak provider snapshot fresh aur verified na ho, decision WAIT rahega. Live broker orders disabled hain.</div>
 </section>
 <div class="notice" style="margin:0 0 12px"><b>COMBINED SECURE BUILD · ROUND 204:</b> Is single HTML file ko Chrome mein kholkar dashboard dekhein. Data isi browser ke local storage mein save hota hai; browser data clear karne se pehle JSON backup export karein. Demo prices synthetic hain; verified Groww/NSE live feed aur real orders connected nahi hain. Annual ₹2 lakh target aspiration hai, quota nahi.</div>
+<section class="section card" id="marketDataProviderControl" style="margin:12px 0;border:1px solid rgba(84,217,232,.45)">
+ <div class="row"><div><h2 class="section-title">AI MARKET DATA SOURCE</h2><div class="small">Choose exactly one broker feed for AI. Groww and Upstox credentials and data remain separate.</div></div><span class="pill" id="activeProviderBadge">UPSTOX ACTIVE</span></div>
+ <div class="controls" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+  <button id="growwProviderOn" type="button">GROWW · ON</button><button id="growwProviderOff" type="button">GROWW · OFF</button>
+  <button id="upstoxProviderOn" class="primary" type="button">UPSTOX · ON</button><button id="upstoxProviderOff" type="button">UPSTOX · OFF</button>
+ </div>
+ <div id="activeProviderMessage" class="small" role="status" aria-live="polite" style="margin-top:9px">AI data source: UPSTOX. Only Upstox candles, quotes and snapshots are eligible. Groww data is never mixed into this feed.</div>
+ <p class="small" style="margin-top:8px">Safety: only one provider can be active for AI at a time. Turning one ON automatically turns the other OFF. Turning the active provider OFF pauses new AI snapshots. If the selected provider has no verified data, AI stays WAIT; there is no automatic fallback.</p>
+</section>
 <section class="section card" id="secureGrowwConnect" style="margin:12px 0"><div class="row"><div><h2 class="section-title">Secure Groww Connect</h2><div class="small">Backend session · Read-only · Live orders disabled</div></div><span class="pill" id="secureGrowwState">NOT CONNECTED</span></div><p class="small">Secure setup: Groww credentials sirf Render ke private Environment settings mein rakhein. Dashboard mein API token paste na karein. App khulte hi backend connection status automatically check hota hai.</p><div class="small" id="secureGrowwMessage" role="status" aria-live="polite">Credentials are configured only in Render Environment; this dashboard does not store broker secrets. Set GROWW_ACCESS_TOKEN for a manually renewed token, or GROWW_API_KEY + GROWW_API_SECRET for server-side token generation. API approval and Live Data entitlement are checked separately. No broker orders are enabled.</div><div class="section" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#344054)"><b>Read-only NIFTY Market Data</b><p class="small">Sirf Groww backend se aaya asli response dikhaya jayega. Is data se abhi BUY/SELL signal generate nahi hota.</p><div class="controls"><input id="growwTradingSymbol" value="NIFTY" maxlength="40" aria-label="Groww trading symbol" placeholder="Groww trading symbol"><select id="growwSegment" aria-label="Market segment"><option value="CASH">CASH</option><option value="FNO" selected>FNO</option></select><button id="growwUnderlyingBtn" type="button" disabled>Read NIFTY Index</button><button id="growwSnapshotReadinessBtn" type="button">Check AI Snapshot Readiness</button><button id="growwQuoteBtn" type="button" disabled>Read Option Quote</button></div><div class="controls" style="margin-top:8px"><input id="growwExpiry" type="date" aria-label="NIFTY option expiry"><select id="growwOptionSide" aria-label="Option type"><option value="CE">Find ATM CE</option><option value="PE">Find ATM PE</option></select><button id="growwExpiryBtn" type="button" disabled>Load Expiries</button><button id="growwChainBtn" type="button" disabled>Find ATM Contract</button><button id="growwCoverageBtn" type="button" disabled>Check 3 CE + 3 PE Coverage</button><button id="growwDecisionBtn" type="button" disabled>Run AI Snapshot + Decision</button></div><pre id="growwMarketResult" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto" aria-live="polite">WAIT · Waiting for server-side Groww credentials and approved data entitlement. No market data verified.</pre></div></section>
 <section class="section card" id="upstoxConnect" style="margin:12px 0;border:1px solid rgba(84,217,232,.28)">
  <div class="row"><div><h2 class="section-title">Upstox Analytics Token · Read-only Connect</h2><div class="small">NIFTY contracts · Option chain · Full quotes · No broker orders</div></div><span class="pill" id="upstoxState">CHECKING</span></div>
@@ -2332,6 +2341,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 (()=>{'use strict';
  const $=id=>document.getElementById(id), status=$('liveDataStatus');
  if(!status)return;
+ let selectedProvider='upstox';
+ try{selectedProvider=localStorage.getItem('nilesh.activeMarketDataProvider.v1')||'upstox';}catch(_){}
+ if(selectedProvider!=='upstox'){status.textContent=selectedProvider==='groww'?'GROWW SELECTED · UPSTOX FEED PAUSED':'NO DATA PROVIDER SELECTED · AI PAUSED';return;}
  const api=async(path,body)=>{
   const response=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{Accept:'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(25000)});
   const data=await response.json().catch(()=>({}));
@@ -2491,10 +2503,43 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  const candleInterval=$('candleInterval'),candleRange=$('candleRange');
  [candleInterval,candleRange].forEach(control=>control?.addEventListener('change',()=>refreshCandles()));
  refreshCandles(); // Initial verified history load, including outside market hours.
- setInterval(refreshCandles,15000); // Poll the open OHLC bar independently of quote/AI refresh.
+ setInterval(refreshCandles,5000); // Refresh real provider OHLC data every 5 seconds; never synthesize bars.
  loadExpiry().then(refresh).catch(error=>{set('liveDataStatus','WAIT · '+error.message);set('upstoxState','WAIT · CHECK TOKEN / ACCESS');});
- setInterval(refresh,15000);
+ setInterval(refresh,5000); // Keep quote/snapshot timestamps inside the strict paper-engine freshness window.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCandles();refresh();}});
+})();
+</script>
+<script id="market-data-provider-control">
+(()=>{'use strict';
+ const KEY='nilesh.activeMarketDataProvider.v1';
+ const $=id=>document.getElementById(id);
+ const read=()=>{try{return localStorage.getItem(KEY)||'upstox';}catch(_){return 'none';}};
+ const write=value=>{try{localStorage.setItem(KEY,value);}catch(_){} location.reload();};
+ const render=()=>{
+  const active=read();
+  const badge=$('activeProviderBadge'),message=$('activeProviderMessage');
+  if(badge)badge.textContent=active==='none'?'NO PROVIDER · PAUSED':active.toUpperCase()+' ACTIVE';
+  if(message)message.textContent=active==='upstox'
+   ?'AI data source: UPSTOX. Only Upstox candles, quotes and verified snapshots are eligible. Groww data is not mixed.'
+   :active==='groww'
+    ?'AI data source: GROWW. Groww is selected exclusively. Current Groww Live Data entitlement must be verified; otherwise AI stays WAIT. Upstox feed is paused.'
+    :'No provider selected. AI remains WAIT and both broker feeds are paused.';
+  ['growwProviderOn','growwProviderOff','upstoxProviderOn','upstoxProviderOff'].forEach(id=>{const b=$(id);if(b)b.disabled=false;});
+  const gOn=$('growwProviderOn'),gOff=$('growwProviderOff'),uOn=$('upstoxProviderOn'),uOff=$('upstoxProviderOff');
+  if(gOn)gOn.classList.toggle('primary',active==='groww');if(gOff)gOff.disabled=active!=='groww';
+  if(uOn)uOn.classList.toggle('primary',active==='upstox');if(uOff)uOff.disabled=active!=='upstox';
+ };
+ $('growwProviderOn')?.addEventListener('click',()=>write('groww'));
+ $('growwProviderOff')?.addEventListener('click',()=>{if(read()==='groww')write('none');});
+ $('upstoxProviderOn')?.addEventListener('click',()=>write('upstox'));
+ $('upstoxProviderOff')?.addEventListener('click',()=>{if(read()==='upstox')write('none');});
+ // Prevent accidental manual requests against the inactive provider panel.
+ const growwActions=new Set(['growwUnderlyingBtn','growwSnapshotReadinessBtn','growwQuoteBtn','growwExpiryBtn','growwChainBtn','growwCoverageBtn','growwDecisionBtn']);
+ document.addEventListener('click',event=>{
+  const id=event.target?.closest?.('button')?.id;
+  if(growwActions.has(id)&&read()!=='groww'){event.preventDefault();event.stopImmediatePropagation();const out=$('growwMarketResult');if(out)out.textContent='GROWW IS NOT THE ACTIVE AI DATA SOURCE. Select GROWW · ON first. No data request or paper trade was made.';}
+ },true);
+ render();
 })();
 </script>
 </body></html>
