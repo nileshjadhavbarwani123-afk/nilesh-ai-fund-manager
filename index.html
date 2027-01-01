@@ -60,6 +60,15 @@ body.simple-mode #quickTrade > .qt-grid,
 body.simple-mode #quickTrade > #liveCandlePanel{display:grid}
 body.simple-mode #quickTrade > #liveCandlePanel{display:block}
 body.simple-mode #simpleAdvancedToggle{width:100%;margin-top:8px}
+/* Round 224: keep the home screen limited to the decision dashboard and live candles. */
+body.simple-mode .wrap > header.top,
+body.simple-mode #round190LaunchStatus,
+body.simple-mode .wrap > .notice,
+body.simple-mode .quicknav,
+body.simple-mode .view-mode-note,
+body.simple-mode .footer{display:none!important}
+body.simple-mode #quickTrade > .qt-actions{display:none!important}
+body.simple-mode #quickTrade > #liveCandlePanel .qt-actions{display:flex!important}
 </style></head>
 <body data-release="Round 220" data-mode="PAPER_ONLY" class="simple-mode">
 <noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
