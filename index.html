@@ -60,15 +60,28 @@ body.simple-mode #quickTrade > .qt-grid,
 body.simple-mode #quickTrade > #liveCandlePanel{display:grid}
 body.simple-mode #quickTrade > #liveCandlePanel{display:block}
 body.simple-mode #simpleAdvancedToggle{width:100%;margin-top:8px}
-/* Round 224: keep the home screen limited to the decision dashboard and live candles. */
-body.simple-mode .wrap > header.top,
-body.simple-mode #round190LaunchStatus,
+/* Round 225: simple home = NIFTY dashboard + live candles; other tools stay in advanced view. */
+body.simple-mode #simpleDecisionPanel{display:none!important}
+body.simple-mode .wrap > section:not(#quickTrade){display:none!important}
 body.simple-mode .wrap > .notice,
-body.simple-mode .quicknav,
+body.simple-mode #round190LaunchStatus,
+body.simple-mode nav.quicknav a,
 body.simple-mode .view-mode-note,
 body.simple-mode .footer{display:none!important}
+body.simple-mode nav.quicknav{display:flex!important;justify-content:flex-end;padding:0;margin:0}
+body.simple-mode nav.quicknav #viewModeToggle{display:inline-flex!important}
+body.simple-mode #quickTrade{display:block!important}
 body.simple-mode #quickTrade > .qt-actions{display:none!important}
+body.simple-mode #quickTrade > .qt-actions:nth-of-type(1){display:flex!important}
+body.simple-mode #quickTrade > .qt-actions:nth-of-type(1) button#qtMore{display:none!important}
+body.simple-mode #quickTrade > .qt-actions:nth-of-type(2),
+body.simple-mode #quickTrade > #qtApprovalCard,
+body.simple-mode #quickTrade > #qtStatus,
+body.simple-mode #quickTrade > #qtDemoStatus{display:none!important}
+body.simple-mode #quickTrade > .qt-grid{display:grid!important}
+body.simple-mode #quickTrade > #liveCandlePanel{display:block!important}
 body.simple-mode #quickTrade > #liveCandlePanel .qt-actions{display:flex!important}
+body.simple-mode #quickTrade > #liveCandlePanel .qt-actions button{display:none!important}
 </style></head>
 <body data-release="Round 220" data-mode="PAPER_ONLY" class="simple-mode">
 <noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
@@ -1689,7 +1702,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  advancedIds.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('advanced-section')});
  const advancedHeadings=['Paper trade journal','Millisecond Event Collector'];
  document.querySelectorAll('section').forEach(section=>{const h=section.querySelector('h2');if(h&&advancedHeadings.some(x=>h.textContent.trim().startsWith(x)))section.classList.add('advanced-section')});
- const setMode=full=>{body.classList.toggle('simple-view',!full);button.textContent=full?'Simple view':'Full technical view';button.setAttribute('aria-pressed',String(full));note.textContent=full?'Full technical view: all diagnostics, data tools and engine details are visible.':'Simple view: key signals and safety controls are shown. Technical panels are tucked away, not deleted.';try{localStorage.setItem('nileshAIFundManager.viewMode',full?'full':'simple')}catch(_){}};
+ const setMode=full=>{body.classList.toggle('simple-view',!full);body.classList.toggle('simple-mode',!full);button.textContent=full?'Simple view':'Full technical view';button.setAttribute('aria-pressed',String(full));note.textContent=full?'Full technical view: all diagnostics, data tools and engine details are visible.':'Simple view: key signals and safety controls are shown. Technical panels are tucked away, not deleted.';try{localStorage.setItem('nileshAIFundManager.viewMode',full?'full':'simple')}catch(_){}};
  let full=false;try{full=localStorage.getItem('nileshAIFundManager.viewMode')==='full'}catch(_){}
  setMode(full);button.addEventListener('click',()=>setMode(body.classList.contains('simple-view')));
 })();
