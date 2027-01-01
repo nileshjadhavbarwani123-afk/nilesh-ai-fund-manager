@@ -2470,7 +2470,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    // Indicators and AI decision require an independently accepted candle snapshot.
    try{
     const snapshot=await api('/api/upstox/nifty-paper-snapshot',{expiry});
-    if(snapshot.accepted!==true||snapshot.sourceVerified!==true||!snapshot.snapshot)throw new Error(snapshot.reason||'UPSTOX_CANDLE_SNAPSHOT_NOT_ACCEPTED');
+    if(snapshot.accepted!==true||snapshot.sourceVerified!==true||!snapshot.snapshot){const stage=snapshot.diagnostics?.stage;throw new Error((snapshot.reason||'UPSTOX_CANDLE_SNAPSHOT_NOT_ACCEPTED')+(stage?' · stage '+stage:''));}
     const x=snapshot.snapshot;
     // Chart timeframe is independently controlled by the candle selectors.
     latestMarketRegime=snapshot.microstructure?.marketRegime||null;
