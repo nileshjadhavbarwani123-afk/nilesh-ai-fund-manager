@@ -161,8 +161,8 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
 <section class="section card" id="marketDataProviderControl" style="margin:12px 0;border:1px solid rgba(84,217,232,.45)">
  <div class="row"><div><h2 class="section-title">AI MARKET DATA SOURCE</h2><div class="small">Choose exactly one broker feed for AI. Groww and Upstox credentials and data remain separate.</div></div><span class="pill" id="activeProviderBadge">UPSTOX ACTIVE</span></div>
  <div class="controls" style="margin-top:10px;gap:8px;flex-wrap:wrap">
-  <button id="growwProviderOn" type="button">GROWW · ON</button><button id="growwProviderOff" type="button">GROWW · OFF</button>
-  <button id="upstoxProviderOn" class="primary" type="button">UPSTOX · ON</button><button id="upstoxProviderOff" type="button">UPSTOX · OFF</button>
+  <button id="growwProviderToggle" type="button" aria-pressed="false">GROWW · OFF</button>
+  <button id="upstoxProviderToggle" type="button" aria-pressed="false">UPSTOX · OFF</button>
  </div>
  <div id="activeProviderMessage" class="small" role="status" aria-live="polite" style="margin-top:9px">AI data source: UPSTOX. Only Upstox candles, quotes and snapshots are eligible. Groww data is never mixed into this feed.</div>
  <p class="small" style="margin-top:8px">Safety: only one provider can be active for AI at a time. Turning one ON automatically turns the other OFF. Turning the active provider OFF pauses new AI snapshots. If the selected provider has no verified data, AI stays WAIT; there is no automatic fallback.</p>
@@ -2553,6 +2553,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  const $=id=>document.getElementById(id);
  const read=()=>{try{return localStorage.getItem(KEY)||'upstox';}catch(_){return 'none';}};
  const write=value=>{try{localStorage.setItem(KEY,value);}catch(_){} location.reload();};
+ const toggle=provider=>write(read()===provider?'none':provider);
  const render=()=>{
   const active=read();
   const badge=$('activeProviderBadge'),message=$('activeProviderMessage');
@@ -2562,20 +2563,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    :active==='groww'
     ?'AI data source: GROWW. Groww is selected exclusively. Current Groww Live Data entitlement must be verified; otherwise AI stays WAIT. Upstox feed is paused.'
     :'No provider selected. AI remains WAIT and both broker feeds are paused.';
-  ['growwProviderOn','growwProviderOff','upstoxProviderOn','upstoxProviderOff'].forEach(id=>{const b=$(id);if(b)b.disabled=false;});
-  const gOn=$('growwProviderOn'),gOff=$('growwProviderOff'),uOn=$('upstoxProviderOn'),uOff=$('upstoxProviderOff');
-  if(gOn)gOn.classList.toggle('primary',active==='groww');if(gOff)gOff.disabled=active!=='groww';
-  if(uOn)uOn.classList.toggle('primary',active==='upstox');if(uOff)uOff.disabled=active!=='upstox';
+  const g=$('growwProviderToggle'),u=$('upstoxProviderToggle');
+  if(g){g.textContent=active==='groww'?'GROWW · ON':'GROWW · OFF';g.setAttribute('aria-pressed',String(active==='groww'));g.classList.toggle('primary',active==='groww');}
+  if(u){u.textContent=active==='upstox'?'UPSTOX · ON':'UPSTOX · OFF';u.setAttribute('aria-pressed',String(active==='upstox'));u.classList.toggle('primary',active==='upstox');}
  };
- $('growwProviderOn')?.addEventListener('click',()=>write('groww'));
- $('growwProviderOff')?.addEventListener('click',()=>{if(read()==='groww')write('none');});
- $('upstoxProviderOn')?.addEventListener('click',()=>write('upstox'));
- $('upstoxProviderOff')?.addEventListener('click',()=>{if(read()==='upstox')write('none');});
+ $('growwProviderToggle')?.addEventListener('click',()=>toggle('groww'));
+ $('upstoxProviderToggle')?.addEventListener('click',()=>toggle('upstox'));
  // Prevent accidental manual requests against the inactive provider panel.
  const growwActions=new Set(['growwUnderlyingBtn','growwSnapshotReadinessBtn','growwQuoteBtn','growwExpiryBtn','growwChainBtn','growwCoverageBtn','growwDecisionBtn']);
  document.addEventListener('click',event=>{
   const id=event.target?.closest?.('button')?.id;
-  if(growwActions.has(id)&&read()!=='groww'){event.preventDefault();event.stopImmediatePropagation();const out=$('growwMarketResult');if(out)out.textContent='GROWW IS NOT THE ACTIVE AI DATA SOURCE. Select GROWW · ON first. No data request or paper trade was made.';}
+  if(growwActions.has(id)&&read()!=='groww'){event.preventDefault();event.stopImmediatePropagation();const out=$('growwMarketResult');if(out)out.textContent='GROWW IS NOT THE ACTIVE AI DATA SOURCE. Turn GROWW ON first. No data request or paper trade was made.';}
  },true);
  render();
 })();
