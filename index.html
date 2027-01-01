@@ -44,6 +44,22 @@ body.simple-view .quicknav a:not([href="#overview"]):not([href="#autoPaperEngine
 .brand-type small{font-size:9px;font-weight:850;letter-spacing:2.2px;color:#79e9ff;margin-top:4px}
 .brand-build{font-size:9px;font-weight:800;letter-spacing:1px;color:#9ab6cf;border-left:1px solid rgba(70,180,220,.35);padding-left:9px;margin-left:2px}
 @media(max-width:480px){.brand-mark{width:37px;height:37px;flex-basis:37px}.brand-type strong{font-size:15px}.brand-build{display:none}}
+</style><style id="round223-clean-dashboard">
+/* Round 223: keep the landing screen focused on dashboard + verified live candles. */
+body.simple-mode .quicknav,
+body.simple-mode .view-mode-note,
+body.simple-mode #round190LaunchStatus,
+body.simple-mode .wrap > .notice,
+body.simple-mode .footer{display:none!important}
+body.simple-mode #quickTrade > .qt-actions,
+body.simple-mode #quickTrade > #qtApprovalCard,
+body.simple-mode #quickTrade > #qtStatus,
+body.simple-mode #quickTrade > .qt-note,
+body.simple-mode #quickTrade > p{display:none!important}
+body.simple-mode #quickTrade > .qt-grid,
+body.simple-mode #quickTrade > #liveCandlePanel{display:grid}
+body.simple-mode #quickTrade > #liveCandlePanel{display:block}
+body.simple-mode #simpleAdvancedToggle{width:100%;margin-top:8px}
 </style></head>
 <body data-release="Round 220" data-mode="PAPER_ONLY" class="simple-mode">
 <noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
@@ -2301,7 +2317,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 
 <script id="round174-simple-ui-script">
-(()=>{const b=document.getElementById('simpleAdvancedToggle');if(!b)return;b.addEventListener('click',()=>{const simple=document.body.classList.toggle('simple-mode');b.textContent=simple?'Connection & Advanced Settings खोलें':'मुख्य सरल स्क्रीन पर लौटें';if(!simple)document.getElementById('secureGrowwConnect')?.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});});})();
+(()=>{const b=document.getElementById('simpleAdvancedToggle');if(!b)return;b.addEventListener('click',()=>{const simple=document.body.classList.toggle('simple-mode');b.textContent=simple?'MORE SETTINGS':'BACK TO DASHBOARD';if(!simple)document.getElementById('secureGrowwConnect')?.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});});})();
 </script>
 <script id="demo-data-check-ui">
 (()=> {
