@@ -82,7 +82,71 @@ body.simple-mode #quickTrade > .qt-grid{display:grid!important}
 body.simple-mode #quickTrade > #liveCandlePanel{display:block!important}
 body.simple-mode #quickTrade > #liveCandlePanel .qt-actions{display:flex!important}
 body.simple-mode #quickTrade > #liveCandlePanel .qt-actions button{display:none!important}
-</style></head>
+</style>
+<style id="round224-groww-clean-dashboard">
+/* Round 224: clean Groww-inspired home dashboard; advanced tools remain intact. */
+body.simple-mode #quickTrade{
+  padding:clamp(12px,2.5vw,20px);
+  border:1px solid rgba(119,170,255,.22);
+  border-radius:18px;
+  background:linear-gradient(180deg,rgba(16,31,50,.98),rgba(9,22,38,.98));
+  box-shadow:0 12px 32px rgba(0,0,0,.2);
+}
+body.simple-mode #quickTrade>.row:first-child{padding:2px 2px 12px;border-bottom:1px solid rgba(150,180,210,.13)}
+body.simple-mode #quickTrade .qt-signal{font-size:clamp(28px,7vw,38px);letter-spacing:.2px}
+body.simple-mode #quickTrade>.qt-grid:first-of-type{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;
+}
+body.simple-mode #quickTrade>.qt-grid:first-of-type>.qt-box:nth-child(-n+4){display:none!important}
+body.simple-mode #quickTrade>.qt-grid:first-of-type>.qt-box{
+  padding:11px;border-radius:12px;background:rgba(24,43,66,.72);
+}
+body.simple-mode #quickTrade>.qt-grid:first-of-type .qt-value{font-size:16px}
+body.simple-mode #quickTrade>#liveQuoteGrid{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0;
+}
+body.simple-mode #liveQuoteGrid>.qt-box{padding:10px;border-radius:12px;background:rgba(24,43,66,.62)}
+body.simple-mode #liveQuoteGrid>.qt-box:nth-child(4),
+body.simple-mode #liveQuoteGrid>.qt-box:nth-child(5),
+body.simple-mode #liveQuoteGrid>.qt-box:nth-child(6){display:none!important}
+body.simple-mode #liveQuoteGrid>.qt-box .qt-value{font-size:15px}
+body.simple-mode #liveQuoteGrid>.qt-box:last-child{grid-column:1/-1}
+body.simple-mode #liveCandlePanel{
+  padding:12px!important;margin-top:10px!important;
+  border:1px solid rgba(119,170,255,.18)!important;
+  border-radius:14px!important;background:rgba(8,20,35,.7);
+}
+body.simple-mode #liveCandlePanel .row{align-items:flex-start}
+body.simple-mode #liveCandleTitle{font-size:14px;letter-spacing:.2px}
+body.simple-mode #liveCandleChart{height:clamp(190px,48vw,270px)!important;border-radius:10px}
+body.simple-mode #liveCandlePanel .qt-actions{gap:7px}
+body.simple-mode #liveCandlePanel select{padding:8px 10px;font-size:12px}
+body.simple-mode #liveCandlePanel>p{margin:7px 0 0}
+body.simple-mode #simpleDecisionPanel{
+  display:block!important;margin:12px 0 0!important;padding:14px!important;
+  border-radius:16px;border:1px solid rgba(119,170,255,.2);
+  background:linear-gradient(160deg,rgba(18,35,56,.98),rgba(10,23,39,.98));
+}
+body.simple-mode #simpleDecisionPanel .decision-main{font-size:25px}
+body.simple-mode #simpleDecisionPanel .simple-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+body.simple-mode #simpleDecisionPanel .simple-metric{padding:10px;background:rgba(24,43,66,.6);border-color:rgba(150,180,210,.13)}
+body.simple-mode #simpleDecisionPanel .simple-metric:nth-child(4),
+body.simple-mode #simpleDecisionPanel>p:not(#simpleDecisionReason){display:none!important}
+body.simple-mode #simpleDecisionPanel #simpleDecisionReason{margin:8px 0;font-size:12px}
+body.simple-mode #simpleAdvancedToggle{margin-top:8px;padding:9px 12px;font-size:12px}
+@media(max-width:420px){
+ body.simple-mode #quickTrade>.qt-grid:first-of-type,
+ body.simple-mode #quickTrade>#liveQuoteGrid{gap:6px}
+ body.simple-mode #quickTrade>.qt-grid:first-of-type>.qt-box,
+ body.simple-mode #liveQuoteGrid>.qt-box{padding:8px}
+ body.simple-mode #quickTrade .qt-label{font-size:10px}
+ body.simple-mode #quickTrade>.qt-grid:first-of-type .qt-value,
+ body.simple-mode #liveQuoteGrid>.qt-box .qt-value{font-size:13px}
+ body.simple-mode #simpleDecisionPanel .simple-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+
+</head>
 <body data-release="Round 220" data-mode="PAPER_ONLY" class="simple-mode">
 <noscript><div style="position:sticky;top:0;z-index:99999;padding:14px;background:#7f1d1d;color:#fff;font:16px system-ui">JavaScript is disabled. Enable JavaScript in Chrome to run NILESH AI Fund Manager.</div></noscript>
 <script>
