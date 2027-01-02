@@ -2683,4 +2683,75 @@ body.simple-mode section:has(textarea){display:none!important}
  else applyWritingToolsDisclosure();
 })();
 </script>
+
+<style id="round226-horizontal-dashboard">
+/* Round 226: four swipeable dashboard panels; no option-chain panel on the home row. */
+#nileshSwipeDash{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:3px 2px 12px;margin:10px 0 14px;scrollbar-width:none}
+#nileshSwipeDash::-webkit-scrollbar{display:none}
+#nileshSwipeDash>.nilesh-dash-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border:1px solid rgba(119,170,255,.2);border-radius:18px;background:linear-gradient(160deg,rgba(16,31,50,.98),rgba(9,22,38,.98));padding:12px;box-shadow:var(--shadow)}
+#nileshSwipeDash .nilesh-slide-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-weight:850;letter-spacing:.2px}
+#nileshSwipeDash #quickTrade{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#nileshSwipeDash #liveCandlePanel{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#nileshSwipeDash #simpleDecisionPanel{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#nileshSwipeDash .nilesh-paper-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#nileshSwipeDash .nilesh-paper-stat{padding:13px;border:1px solid rgba(120,160,205,.14);border-radius:12px;background:rgba(24,43,66,.65);min-width:0}
+#nileshSwipeDash .nilesh-paper-stat b{display:block;margin-top:5px;font-size:18px;overflow-wrap:anywhere}
+#nileshSwipeDash .nilesh-slide-dots{display:flex;align-items:center;justify-content:center;gap:9px;padding:2px 0 4px}
+#nileshSwipeDash .nilesh-slide-dots button{width:9px;height:9px;min-width:9px;padding:0;border:0;border-radius:50%;background:#60738a;opacity:.65}
+#nileshSwipeDash .nilesh-slide-dots button[aria-current="true"]{background:var(--green);opacity:1;transform:scale(1.2)}
+#nileshSwipeDash .nilesh-slide-count{text-align:center;color:var(--muted);font-size:11px;margin-top:3px}
+body.simple-mode .wrap>#nileshSwipeDash{display:block!important}
+body.simple-mode .wrap>#nileshSwipeDash>.nilesh-dash-slide{display:block!important}
+body.simple-mode .wrap>#nileshSwipeDash #quickTrade>.qt-actions{display:none!important}
+body.simple-mode .wrap>#nileshSwipeDash #quickTrade>.qt-actions:has(#qtStart){display:none!important}
+body.simple-mode .wrap>#nileshSwipeDash #liveCandlePanel .qt-actions{display:flex!important}
+body.simple-mode .wrap>#nileshSwipeDash #liveCandlePanel .qt-actions button{display:none!important}
+body.simple-mode .wrap>#nileshSwipeDash #simpleDecisionPanel{display:block!important}
+body.simple-mode .wrap>#nileshSwipeDash #simpleDecisionPanel .simple-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:420px){#nileshSwipeDash>.nilesh-dash-slide{padding:10px}#nileshSwipeDash .nilesh-paper-stat{padding:10px}}
+</style>
+<script id="round226-horizontal-dashboard">
+(()=>{'use strict';
+ const build=()=>{
+  const wrap=document.querySelector('.wrap'),quick=document.getElementById('quickTrade'),decision=document.getElementById('simpleDecisionPanel'),candle=document.getElementById('liveCandlePanel');
+  if(!wrap||!quick||!decision||!candle||document.getElementById('nileshSwipeDash'))return;
+  const makeSlide=(title,n)=>{const slide=document.createElement('section');slide.className='nilesh-dash-slide';slide.setAttribute('aria-label',title);const heading=document.createElement('div');heading.className='nilesh-slide-heading';const label=document.createElement('span');label.textContent=title;const number=document.createElement('span');number.className='small';number.textContent=String(n).padStart(2,'0')+' / 04';heading.append(label,number);slide.appendChild(heading);return slide;};
+  const row=document.createElement('div');row.id='nileshSwipeDash';row.setAttribute('aria-label','Swipeable four-panel dashboard');
+  const overview=makeSlide('MARKET OVERVIEW',1),chart=makeSlide('LIVE CANDLESTICK',2),ai=makeSlide('AI CONTROL ROOM',3),paper=makeSlide('PAPER TRADING REPORT',4);
+  const candleHome=candle.parentNode;
+  candleHome.insertBefore(candle,quick.nextSibling);
+  overview.appendChild(quick);chart.appendChild(candle);ai.appendChild(decision);
+  const paperGrid=document.createElement('div');paperGrid.className='nilesh-paper-stat-grid';
+  const stats=[
+   ['VIRTUAL CAPITAL','₹10,000','nileshPaperCapital'],
+   ['PAPER P&L','₹0.00','nileshPaperPnl'],
+   ['PAPER ENTRIES TODAY','0 / 2','nileshPaperEntries'],
+   ['OPEN PAPER POSITION','NONE','nileshPaperPosition']
+  ];
+  stats.forEach(([label,value,id])=>{const box=document.createElement('div');box.className='nilesh-paper-stat';const l=document.createElement('span');l.className='small';l.textContent=label;const v=document.createElement('b');v.id=id;v.textContent=value;box.append(l,v);paperGrid.appendChild(box);});
+  const note=document.createElement('p');note.className='small';note.textContent='Paper mode only · Broker orders disabled · Actual entries appear only after verified market data and risk checks.';
+  paper.append(paperGrid,note);
+  row.append(overview,chart,ai,paper);
+  const dots=document.createElement('div');dots.className='nilesh-slide-dots';dots.setAttribute('aria-label','Dashboard pages');
+  const count=document.createElement('div');count.className='nilesh-slide-count';count.id='nileshSlideCount';count.textContent='1 / 4';
+  const buttons=[];
+  for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show dashboard '+(i+1));b.setAttribute('aria-current',i===0?'true':'false');b.addEventListener('click',()=>row.children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'}));dots.appendChild(b);buttons.push(b);}
+  const anchor=quick.parentNode;
+  anchor.insertBefore(row,quick);
+  anchor.insertBefore(dots,row.nextSibling);
+  anchor.insertBefore(count,dots.nextSibling);
+  let scheduled=false;
+  row.addEventListener('scroll',()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;const i=Math.max(0,Math.min(3,Math.round(row.scrollLeft/Math.max(1,row.clientWidth))));buttons.forEach((b,n)=>b.setAttribute('aria-current',n===i?'true':'false'));count.textContent=(i+1)+' / 4';});},{passive:true});
+  const sync=()=>{
+   const copy=(source,target,fallback)=>{const el=document.getElementById(source),out=document.getElementById(target);if(out)out.textContent=el?.textContent?.trim()||fallback;};
+   copy('autoEntries','nileshPaperEntries','0 / 2');copy('autoPosition','nileshPaperPosition','NONE');
+   const bal=document.getElementById('simpleBalance');if(bal)document.getElementById('nileshPaperCapital').textContent=bal.textContent.replace('LOCAL ONLY · ','');
+   const pnl=document.getElementById('simplePnl');if(pnl)document.getElementById('nileshPaperPnl').textContent=pnl.textContent;
+  };
+  sync();setInterval(sync,1500);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
+})();
+</script>
+
 </body></html>
