@@ -2741,4 +2741,21 @@ body.simple-mode .wrap>#nileshSwipeDash #simpleDecisionPanel .simple-metrics{gri
 })();
 </script>
 
+
+<style id="round227-compact-swipe-panels">
+/* Keep the four panels horizontal in simple mode and reduce oversized card spacing. */
+body.simple-mode .wrap>#nileshSwipeDash{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:8px!important}
+body.simple-mode .wrap>#nileshSwipeDash>.nilesh-dash-slide{display:block!important;flex:0 0 100%!important;width:100%!important;min-width:100%!important;box-sizing:border-box!important;padding:8px!important;border-radius:14px!important}
+#nileshSwipeDash .nilesh-slide-heading{font-size:13px!important;margin:0 0 6px!important}
+#nileshSwipeDash .nilesh-paper-stat-grid{gap:6px!important}
+#nileshSwipeDash .nilesh-paper-stat{padding:8px!important;border-radius:10px!important}
+#nileshSwipeDash .nilesh-paper-stat b{font-size:15px!important;margin-top:3px!important}
+#nileshSwipeDash .nilesh-slide-count{margin-top:1px!important}
+#nileshSwipeDash{margin:6px 0 8px!important;padding:2px 1px 6px!important}
+@media(max-width:420px){
+ body.simple-mode .wrap>#nileshSwipeDash>.nilesh-dash-slide{padding:7px!important}
+ #nileshSwipeDash .nilesh-paper-stat{padding:7px!important}
+}
+</style>
+
 </body></html>
