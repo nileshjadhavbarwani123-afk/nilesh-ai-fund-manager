@@ -35,3 +35,8 @@ test("live candle endpoint receives interval and range as JSON payload", async (
   assert.match(script, /api\('\/api\/upstox\/nifty-candles',\{interval,range\}\)/);
   assert.doesNotMatch(script, /api\('\/api\/upstox\/nifty-candles',\{method:'POST'/);
 });
+
+test("chart clearly distinguishes 15-second data refresh from one-minute candle size", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /id="candleRefreshInfo"[^>]*>DATA REFRESH · 15s · MIN CANDLE · 1m</);
+});
