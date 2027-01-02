@@ -2720,7 +2720,8 @@ body.simple-mode .wrap>#nileshSwipeDash #simpleDecisionPanel .simple-metrics{gri
   const row=document.createElement('div');row.id='nileshSwipeDash';row.setAttribute('aria-label','Swipeable four-panel dashboard');
   const overview=makeSlide('MARKET OVERVIEW',1),chart=makeSlide('LIVE CANDLESTICK',2),ai=makeSlide('AI CONTROL ROOM',3),paper=makeSlide('PAPER TRADING REPORT',4);
   row.append(overview,chart,ai,paper);
-  anchor.insertBefore(row,quick);
+  // Put the complete swipe dashboard at the very top of the app, before the status card and brand header.
+  wrap.insertBefore(row,wrap.firstElementChild);
   overview.appendChild(quick);chart.appendChild(candle);ai.appendChild(decision);
   const paperGrid=document.createElement('div');paperGrid.className='nilesh-paper-stat-grid';
   const stats=[['VIRTUAL CAPITAL','₹10,000','nileshPaperCapital'],['PAPER P&L','₹0.00','nileshPaperPnl'],['PAPER ENTRIES TODAY','0 / 2','nileshPaperEntries'],['OPEN PAPER POSITION','NONE','nileshPaperPosition']];
