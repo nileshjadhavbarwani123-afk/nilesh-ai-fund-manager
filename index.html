@@ -276,7 +276,7 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
    <label class="small" for="candleInterval">Candle interval</label>
    <select id="candleInterval" aria-label="Candle interval"><option value="1">1 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select>
    <label class="small" for="candleRange">Chart range</label>
-   <select id="candleRange" aria-label="Chart range"><option value="1D" selected>1 day</option><option value="1W">1 week</option><option value="1M">1 month</option><option value="6M">6 months</option><option value="1Y">1 year</option><option value="5Y">5 years</option></select>
+   <select id="candleRange" aria-label="Chart range"><option value="1D">1 day</option><option value="1W" selected>1 week</option><option value="1M">1 month</option><option value="6M">6 months</option><option value="1Y">1 year</option><option value="5Y">5 years</option></select>
   </div>
   <canvas id="liveCandleChart" width="1200" height="520" style="width:100%;height:360px;margin-top:8px"></canvas>
   <p class="small">Exchange OHLC bars only. If candle data is stale or unavailable, the chart is labelled WAIT; no synthetic bars are substituted.</p>
@@ -2611,7 +2611,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  const candleInterval=$('candleInterval'),candleRange=$('candleRange');
  [candleInterval,candleRange].forEach(control=>control?.addEventListener('change',()=>refreshCandles()));
  refreshCandles(); // Initial verified history load, including outside market hours.
- setInterval(refreshCandles,5000); // Refresh real provider OHLC data every 5 seconds; never synthesize bars.
+ setInterval(refreshCandles,15000); // Refresh provider OHLC data independently; never synthesize bars.
  loadExpiry().then(refresh).catch(error=>{set('liveDataStatus','WAIT · '+error.message);set('upstoxState','WAIT · CHECK TOKEN / ACCESS');});
  setInterval(refresh,5000); // Keep quote/snapshot timestamps inside the strict paper-engine freshness window.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCandles();refresh();}});
