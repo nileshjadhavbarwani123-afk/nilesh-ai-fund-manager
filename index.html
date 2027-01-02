@@ -2580,6 +2580,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </script>
 <style>
 /* Round 199: keep long-form writing tools out of the primary dashboard until requested. */
+/* Round 200: hide the writing-tool disclosure cards on the simple home screen; keep them available in advanced view. */
+body.simple-mode .writing-tools-disclosure{display:none!important}
+body.simple-mode section:has(textarea){display:none!important}
+
 .writing-tools-disclosure{margin:12px 0;border:1px solid rgba(120,150,180,.28);border-radius:13px;background:rgba(12,24,38,.62);overflow:hidden}
 .writing-tools-disclosure>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:650;color:var(--text,#e8f1fa);display:flex;align-items:center;gap:9px}
 .writing-tools-disclosure>summary::-webkit-details-marker{display:none}
