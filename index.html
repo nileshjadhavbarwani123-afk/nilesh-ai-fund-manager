@@ -2715,39 +2715,26 @@ body.simple-mode .wrap>#nileshSwipeDash #simpleDecisionPanel .simple-metrics{gri
  const build=()=>{
   const wrap=document.querySelector('.wrap'),quick=document.getElementById('quickTrade'),decision=document.getElementById('simpleDecisionPanel'),candle=document.getElementById('liveCandlePanel');
   if(!wrap||!quick||!decision||!candle||document.getElementById('nileshSwipeDash'))return;
+  const anchor=quick.parentNode;
   const makeSlide=(title,n)=>{const slide=document.createElement('section');slide.className='nilesh-dash-slide';slide.setAttribute('aria-label',title);const heading=document.createElement('div');heading.className='nilesh-slide-heading';const label=document.createElement('span');label.textContent=title;const number=document.createElement('span');number.className='small';number.textContent=String(n).padStart(2,'0')+' / 04';heading.append(label,number);slide.appendChild(heading);return slide;};
   const row=document.createElement('div');row.id='nileshSwipeDash';row.setAttribute('aria-label','Swipeable four-panel dashboard');
   const overview=makeSlide('MARKET OVERVIEW',1),chart=makeSlide('LIVE CANDLESTICK',2),ai=makeSlide('AI CONTROL ROOM',3),paper=makeSlide('PAPER TRADING REPORT',4);
-  const candleHome=candle.parentNode;
-  candleHome.insertBefore(candle,quick.nextSibling);
+  row.append(overview,chart,ai,paper);
+  anchor.insertBefore(row,quick);
   overview.appendChild(quick);chart.appendChild(candle);ai.appendChild(decision);
   const paperGrid=document.createElement('div');paperGrid.className='nilesh-paper-stat-grid';
-  const stats=[
-   ['VIRTUAL CAPITAL','₹10,000','nileshPaperCapital'],
-   ['PAPER P&L','₹0.00','nileshPaperPnl'],
-   ['PAPER ENTRIES TODAY','0 / 2','nileshPaperEntries'],
-   ['OPEN PAPER POSITION','NONE','nileshPaperPosition']
-  ];
+  const stats=[['VIRTUAL CAPITAL','₹10,000','nileshPaperCapital'],['PAPER P&L','₹0.00','nileshPaperPnl'],['PAPER ENTRIES TODAY','0 / 2','nileshPaperEntries'],['OPEN PAPER POSITION','NONE','nileshPaperPosition']];
   stats.forEach(([label,value,id])=>{const box=document.createElement('div');box.className='nilesh-paper-stat';const l=document.createElement('span');l.className='small';l.textContent=label;const v=document.createElement('b');v.id=id;v.textContent=value;box.append(l,v);paperGrid.appendChild(box);});
   const note=document.createElement('p');note.className='small';note.textContent='Paper mode only · Broker orders disabled · Actual entries appear only after verified market data and risk checks.';
   paper.append(paperGrid,note);
-  row.append(overview,chart,ai,paper);
   const dots=document.createElement('div');dots.className='nilesh-slide-dots';dots.setAttribute('aria-label','Dashboard pages');
   const count=document.createElement('div');count.className='nilesh-slide-count';count.id='nileshSlideCount';count.textContent='1 / 4';
   const buttons=[];
   for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show dashboard '+(i+1));b.setAttribute('aria-current',i===0?'true':'false');b.addEventListener('click',()=>row.children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'}));dots.appendChild(b);buttons.push(b);}
-  const anchor=quick.parentNode;
-  anchor.insertBefore(row,quick);
-  anchor.insertBefore(dots,row.nextSibling);
-  anchor.insertBefore(count,dots.nextSibling);
+  anchor.insertBefore(dots,row.nextSibling);anchor.insertBefore(count,dots.nextSibling);
   let scheduled=false;
   row.addEventListener('scroll',()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;const i=Math.max(0,Math.min(3,Math.round(row.scrollLeft/Math.max(1,row.clientWidth))));buttons.forEach((b,n)=>b.setAttribute('aria-current',n===i?'true':'false'));count.textContent=(i+1)+' / 4';});},{passive:true});
-  const sync=()=>{
-   const copy=(source,target,fallback)=>{const el=document.getElementById(source),out=document.getElementById(target);if(out)out.textContent=el?.textContent?.trim()||fallback;};
-   copy('autoEntries','nileshPaperEntries','0 / 2');copy('autoPosition','nileshPaperPosition','NONE');
-   const bal=document.getElementById('simpleBalance');if(bal)document.getElementById('nileshPaperCapital').textContent=bal.textContent.replace('LOCAL ONLY · ','');
-   const pnl=document.getElementById('simplePnl');if(pnl)document.getElementById('nileshPaperPnl').textContent=pnl.textContent;
-  };
+  const sync=()=>{const copy=(source,target,fallback)=>{const el=document.getElementById(source),out=document.getElementById(target);if(out)out.textContent=el?.textContent?.trim()||fallback;};copy('autoEntries','nileshPaperEntries','0 / 2');copy('autoPosition','nileshPaperPosition','NONE');const bal=document.getElementById('simpleBalance');if(bal)document.getElementById('nileshPaperCapital').textContent=bal.textContent.replace('LOCAL ONLY · ','');const pnl=document.getElementById('simplePnl');if(pnl)document.getElementById('nileshPaperPnl').textContent=pnl.textContent;};
   sync();setInterval(sync,1500);
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
