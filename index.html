@@ -275,6 +275,7 @@ body:not(.simple-mode) #simpleDecisionPanel{display:block}
   <div class="qt-actions" style="margin:8px 0;align-items:center">
    <label class="small" for="candleInterval">Candle interval</label>
    <select id="candleInterval" aria-label="Candle interval"><option value="1">1 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select>
+   <span class="small" id="candleRefreshInfo" title="REST candle history refreshes every 15 seconds; the selected candle size remains at least one minute.">DATA REFRESH · 15s · MIN CANDLE · 1m</span>
    <label class="small" for="candleRange">Chart range</label>
    <select id="candleRange" aria-label="Chart range"><option value="1D">1 day</option><option value="1W" selected>1 week</option><option value="1M">1 month</option><option value="6M">6 months</option><option value="1Y">1 year</option><option value="5Y">5 years</option></select>
   </div>
