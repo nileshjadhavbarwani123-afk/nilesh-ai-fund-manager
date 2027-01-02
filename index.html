@@ -2578,4 +2578,41 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  render();
 })();
 </script>
+<style>
+/* Round 199: keep long-form writing tools out of the primary dashboard until requested. */
+.writing-tools-disclosure{margin:12px 0;border:1px solid rgba(120,150,180,.28);border-radius:13px;background:rgba(12,24,38,.62);overflow:hidden}
+.writing-tools-disclosure>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:650;color:var(--text,#e8f1fa);display:flex;align-items:center;gap:9px}
+.writing-tools-disclosure>summary::-webkit-details-marker{display:none}
+.writing-tools-disclosure>summary:before{content:'＋';display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(100,160,200,.14)}
+.writing-tools-disclosure[open]>summary:before{content:'−'}
+.writing-tools-disclosure>.writing-tools-content{padding:0 10px 10px}
+</style>
+<script>
+/* Non-essential sections containing long-form text areas stay collapsed.
+   Opening the disclosure preserves all existing controls and their IDs. */
+(()=> {
+ const applyWritingToolsDisclosure=()=>{
+  document.querySelectorAll('section').forEach(section=>{
+   if(section.closest('details.writing-tools-disclosure')) return;
+   const areas=section.querySelectorAll('textarea');
+   if(!areas.length) return;
+   const heading=section.querySelector('h1,h2,h3');
+   const label=(heading?.textContent||section.getAttribute('aria-label')||'Writing tools').trim().replace(/\\s+/g,' ');
+   const details=document.createElement('details');
+   details.className='writing-tools-disclosure';
+   const summary=document.createElement('summary');
+   summary.textContent='Open when needed · '+label;
+   const content=document.createElement('div');
+   content.className='writing-tools-content';
+   const parent=section.parentNode;
+   parent.insertBefore(details,section);
+   details.appendChild(summary);
+   details.appendChild(content);
+   content.appendChild(section);
+  });
+ };
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyWritingToolsDisclosure,{once:true});
+ else applyWritingToolsDisclosure();
+})();
+</script>
 </body></html>
